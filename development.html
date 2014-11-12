@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Web Development & Coding | JAGP.ME</title>
+   
+    	<!-- Bootstrap -->
+    	<link href="bootstrap/css/bootstrap.min.css" rel="stylesheet">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+     <script src="https://ajax.googleapis.com/ajax/libs/jquery/1.7.1/jquery.min.js"></script>
+     <script src="http://w3resource.com/twitter-bootstrap/twitter-bootstrap-v2/js/bootstrap-tooltip.js"></script>
+     <script src="http://w3resource.com/twitter-bootstrap/twitter-bootstrap-v2/js/bootstrap-popover.js"></script>
+     	<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
+          <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
+          <!--[if lt IE 9]>
+               <script src="https://oss.maxcdn.com/libs/html5shiv/3.7.0/html5shiv.js"></script>
+               <script src="https://oss.maxcdn.com/libs/respond.js/1.3.0/respond.min.js"></script>
+          <![endif]-->
+
+     <!-- JAGP.ME profile -->
+     <script src="Events.js"></script>
+     <script src="Magnifier.js"></script>
+	<link rel="stylesheet" type="text/css" href="magnifier.css">
+	<link rel="stylesheet" type="text/css" href="media-carousel.css">
+	<script src="profile.js"></script>
+     <link rel="stylesheet" type="text/css" href="profile.css">
+	<link rel="icon" type="image/png" href="img/favicon.png">
+
+	<!-- Google analytics -->
+	<script>  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)})(window,document,'script','//www.google-analytics.com/analytics.js','ga'); ga('create', 'UA-23040358-1', 'jagp.me'); ga('send', 'pageview'); </script>
+</head>
+
+<body>
+
+	<!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
+	<script src="https://code.jquery.com/jquery.js"></script>
+	<!-- Include all compiled plugins (below), or include individual files as needed -->
+	<script src="bootstrap/js/bootstrap.min.js"></script>
+     <script> $(function (){ $(".more-info").popover(); }); </script>
+	<script type="text/javascript">var evt = new Event(),m = new Magnifier(evt);</script>   
+	<script> $(function(){ $("#invisible-content").load("work-modals-development.html"); }); </script>
+   
+
+     <div class="forehead container">
+          <div class="row">
+               <div class="col-xs-1"><div class="vertical-stripe"></div></div>
+               <div class="col-xs-2"></div>
+               <div class="col-xs-9"></div>
+          </div>
+		<div class="row">
+          	<div class="col-xs-4"><h1 id="logo"><i><a href="main.html">jagp.me</a></i></h1></div>
+               <div class="col-xs-1"></div>   
+               <div class="col-xs-7">   
+				<h1><small id="identity" class="first-letter-bold">Jared Ashton Gourley Parmenter</small></h1> 
+               </div> 
+          </div><!-- row -->
+	</div> <!-- forehead container -->
+     
+     <!-- Page Content -->
+
+    <div class="container content">
+          <div class="row">
+			<div class="col-md-1 col-lg-1"></div>
+               <div class="col-xs-12 col-md-10 col-lg-10">
+               	<h3 class="text-center">My Work <small> Web Development & Coding</small></h3>
+                    <div id="carousel-example-generic" class="carousel slide" data-ride="false" data-interval="10000" wrap="false"> 
+                         <!-- Indicators -->
+                                            
+                         <!-- Wrapper for slides -->
+                         <div class="carousel-inner">
+
+						<!-- Development slides -->
+                              <div class="item active"> 
+                              	<img src="img/development-students-backend-thumb.png" alt="">
+                                   <div class="carousel-caption" > 
+                                   	<div class="work-details">
+                                        	<span class="work-year">2012</span>                                      
+                                             <dl class="dl-horizontal"><dt>Project</dt><dd>Students Site <small>Extended Development</small></dd></dl>
+                                             <dl class="dl-horizontal"><dt>Client</dt><dd>Dodge College of Film and Media Arts</dd></dl>                                      
+                                        </div>                                      
+								<div class="work-actions">                                                                               
+                                        	<button class="btn btn-info more-info" data-toggle="modal" data-target="#students-design-info"><img src="img/icon-info.png"></button>
+                              		</div>
+                                   </div>
+                              </div>
+                         	<div class="item"> 
+                              	<img src="img/development-students-rss-thumb.png" alt="">
+                                   <div class="carousel-caption" > 
+                                   	<div class="work-details">
+                                        	<span class="work-year">2013</span>                                      
+                                             <dl class="dl-horizontal"><dt>Project</dt><dd>Plasma Screen Integration <small>Data Management</small></dd></dl>
+                                             <dl class="dl-horizontal"><dt>Client</dt><dd>Dodge College of Film and Media Arts</dd></dl>                                      
+                                        </div>
+                                        <div class="work-actions">
+                                        	<button class="btn btn-info more-info" data-toggle="modal" data-target="#students-rss-info"><img src="img/icon-info.png"></button>
+                              		</div>
+                                   </div>
+                              </div>
+                         	<div class="item"> 
+                              	<img src="img/development-pipes-formatting-thumb.png" alt="">
+                                   <div class="carousel-caption" > 
+                                   	<div class="work-details">
+                                        	<span class="work-year">2013</span>                                      
+                                             <dl class="dl-horizontal"><dt>Project</dt><dd>Custom WordPress Importing <small>Chaining APIs</small></dd></dl>
+                                             <dl class="dl-horizontal"><dt>Client</dt><dd>Dodge College of Film and Media Arts</dd></dl>                                      
+                                        </div>
+                                        <div class="work-actions">
+                                        	<button class="btn btn-info more-info" data-toggle="modal" data-target="#students-pipes-info"><img src="img/icon-info.png"></button>
+                              		</div>
+                                   </div>
+                              </div>
+                         	<div class="item"> 
+                              	<img src="img/development-ftv-backend-thumb.png" alt="">
+                                   <div class="carousel-caption" > 
+                                   	<div class="work-details">
+                                        	<span class="work-year"> 2010-3</span>                                      
+                                             <dl class="dl-horizontal"><dt>Project</dt><dd>Brochure Website <small>Maintenance </small></dd></dl>
+                                             <dl class="dl-horizontal"><dt>Client</dt><dd>Dodge College of Film and Media Arts</dd></dl>
+                                        </div>                                      
+								<div class="work-actions">                                        
+                                        	<button class="btn btn-info more-info" data-toggle="modal" data-target="#ftv-backend-info"><img src="img/icon-info.png"></button>
+                              		</div>
+                                   </div>
+                              </div>                                                  
+
+<!-- New Content Placeholder 
+                         	<div class="item"> 
+                              	<img src="img/development-zombie-thumb.png" alt="">
+                                   <div class="carousel-caption" > 
+                                   	<div class="work-details">
+                                        	<span class="work-year">2012</span>                                      
+                                             <dl class="dl-horizontal"><dt>Project</dt><dd>Zombie Hunt <small>Mobile iPhone Game</small></dd></dl>
+                                             <dl class="dl-horizontal"><dt>Client</dt><dd>We're Alive Podcast</dd></dl>   
+                                        </div>
+                                        <div class="work-actions">                                   
+                                        	<button class="btn btn-info more-info" data-toggle="modal" data-target="#zombie-info"><img src="img/icon-info.png"></button>
+                              		</div>
+                                   </div>
+                              </div>
+-->
+                              <!-- Development slides (/Item) -->
+                         </div> <!--Carousel-inner / Slide Wrapper-->
+                         
+                         <!-- Controls --> 
+                         <a class="left carousel-control" href="#carousel-example-generic" data-slide="prev">&#8249;</a> 
+                         <a class="right carousel-control" href="#carousel-example-generic" data-slide="next">&#8250;</a>
+                          
+				               
+               	</div><!-- Carousel  -->
+              	</div><!-- Column -->
+          	<div class="col-md-1 col-lg-1"></div>               
+
+   		</div><!-- Row -->
+     <!-- content container -->
+     
+     <!-- Navbar -->
+     <nav class="navbar navbar-inversed navbar-fixed-bottom" role="navigation">
+          <div class="navbar-header">
+               <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#profile-collapse-navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="current-page">Coding </span><span class="glyphicon glyphicon-plus-sign">  </span>
+               </button>
+               <a class="navbar-brand" href="#"></a>
+          </div>
+          <!-- Collect the nav links, forms, and other content for toggling -->
+          <div class="collapse navbar-collapse" id="profile-collapse-navbar">
+               <ul class="nav navbar-nav navbar-right">
+                   	<li><a href="main.html"> Home </a></li>
+                    <li><a href="http://about.me/jagp" target="_blank"> About </a></li>
+                    <li><a href="contact.html"> Contact </a></li>
+                    <li class="dropdown active">
+                    	<a href="#" class="dropdown-toggle" data-toggle="dropdown">My Work</a>
+                         <ul class="dropdown-menu"><li class="active"><a href="development.html">Development</a></li>
+                              <li><a href="design.html">Design</a></li>
+                              <li><a href="writing.html">Writing</a></li>
+                         </ul>
+                    </li>         
+                    <li class="dropdown">
+                         <a href="#" class="dropdown-toggle" data-toggle="dropdown">Weblife</a>
+                         <ul class="dropdown-menu">
+                              <li class="divider"></li>
+                              <li class="dropdown-header">Personal</li>
+                              <li class="divider"></li>
+                              <li><a href="http://twitter.com/jared_parmenter">Twitter</a></li>
+                              <li><a href="http://facebook.com/4jagp">Facebook</a></li>
+                              <li><a href="https://plus.google.com/u/0/b/100799424661362109589/">G+</a></li>
+                              <li><a href="http://www.linkedin.com/profile/view?id=73410531">LinkedIn</a></li>
+                              <li><a href="http://www.pinterest.com/jagp/">Pinterest</a></li>
+                              <li><a href="http://www.reddit.com/user/jagp/">Reddit</a></li>
+                              <li><a href="https://www.youtube.com/playlist?list=FL16yomCOCNBmZvOSIgs1D5w">YouTube</a></li>
+                              <li><a href="http://www.last.fm/user/AVtime">Last.FM</a></li>
+                              <li class="divider"></li>
+                              <li class="dropdown-header">Professional</li>
+                              <li class="divider"></li>
+                              <li><a href="http://blogs.chapman.edu/dodge/author/parmente/">Blog</a></li>
+                              <li><a href="http://twitter.com/CU_DodgeCollege">Twitter</a></li>
+                              <li><a href="http://facebook.com/DodgeCollege">Facebook</a></li>
+                         </ul>
+                    </li>
+               </ul>
+          </div> <!-- ./.navbar-collapse -->
+     </nav>
+     <!-- Navbar -->
+     
+     
+  
+<div id="invisible-content"></div>
+   
+
+</body>
+  
+</html>
