@@ -1,0 +1,305 @@
+@charset "utf-8";
+/* CSS Document */
+
+
+.inline { display: inline; }
+
+#logo { margin-top: 0; margin-bottom: 0;}
+
+body {
+	font-family:Arial, Helvetica, sans-serif;
+	padding-bottom: 8rem;
+}
+
+#logo, .vertical-stripe 
+{ 	background-color: #0099cc; }
+
+#logo a
+{	color: white; }
+
+
+#logo, #identity, 
+.navbar a,
+.navbar .current-page, 
+.carousel-caption small,
+.carousel-caption dt  
+{ text-transform:uppercase; }
+
+.first-letter { font-weight: bolder; color: #DDD;} 
+
+#logo { width: 16rem; height: 5rem; font-size: 2.1rem;}
+.vertical-stripe { 	height: 1rem; width: 1.5rem;}
+small#identity { font-size: 1.8rem; }
+
+#logo {
+	position: relative;
+	font-weight: bolder;
+
+	border-bottom: 2px solid white;
+	border-right: 2px solid white;
+	-webkit-box-shadow: 8px 8px 0px 0 #696969;
+	box-shadow: 8px 8px 0px 0 #696969;
+}
+
+#logo a {
+	position: absolute;
+	top: 30%;
+	left: 20%;
+}
+
+small#identity  { float: right; }
+
+.navbar { 
+	padding-right: 10%;
+	border-top: 2px solid gray;
+	font-size: 150%;
+	background-color: #CCC;
+	min-height: 30px;
+}
+.navbar a, .navbar .current-page, .dropdown li a {
+	color: black;
+	font-weight:bolder;
+}
+
+.navbar li a:hover, .dropdown a.dropdown-toggle:hover, .dropdown.active.open a.dropdown-toggle, .dropdown.active a.dropdown-toggle:hover { background-color: #E8E800; }
+.navbar-nav > .active > a, .dropdown-menu>.active>a, .dropdown.active a.dropdown-toggle { background-color: #FFFF00; color: black;}
+
+.navbar-nav .open .dropdown-menu > li > a { max-width: 60%; margin-left: 15%; padding-left: 5%; padding-right: 5%;}
+.navbar-nav > li > a { max-width: 75%; }
+
+li.dropdown-header a { padding-left: 0px; }
+.navbar-toggle { 
+	margin: 0px auto;
+	padding: .5rem inherit;
+}
+.dropdown-menu {
+	border: 1.5px solid black;
+	min-width: 0px;
+	min-width: 100%
+}
+li.dropdown-header, li .dropdown-header a {margin-top: 2px;}
+.dropdown-menu .divider { margin-bottom: 1x; }
+.navbar li { line-height: 8px; }
+.navbar-header {height: 10px; }
+
+------------------- / Layout Elements by Page ---------------------
+
+--- / Clearing Bootstrap Elements --
+
+.row div h3 { padding-top: 1000px; }
+.content .row div h3 { padding-top: 0px; }
+.work-details, dl, dd, dt { margin-bottom: 0px; } 
+.carousel-caption { margin-left: 0%; bottom: 0px; text-shadow: none; 	position: inherit inherit 0 0; }
+.work-details dd { padding-left: 0px; }
+.carousel-control { background-image: none;}
+.work-actions { margin: inherit 0; padding: inherit 0;}
+
+
+.bio { font-size: 100%; margin-top: 2rem;} 
+.bio .col-xs-7 p { font-size: 2.2rem;  padding: 2.1rem;}
+.bio p { font-size: 1.6rem; }
+.bio .well { padding: .95rem; }
+
+.featured-projects ul {
+	text-align: justify;
+	padding-left: 0px;
+}
+.featured-projects h2 { font-size: 180%;}
+.featured-projects li { list-style: none; text-align: center; font-size: 100%;}
+.featured-projects ul { width: 70%; margin: 0 auto; }
+
+
+.carousel-inner { 
+	padding-top: 0px;
+	border: 4px solid #D6D6D6; 
+	border-radius: 0 0 1.0rem 0;
+	webkit-border-radius: 0 0 1.1rem 0;
+	-moz-border-radius: 0 0 1.2rem 0;
+}
+
+.carousel-caption { 
+	width: 91%;
+	left: 10%;
+	padding: 1rem 0 .5rem 0;
+	background-color: rgba(204,204,204,.97);	
+	border-top: .3rem solid #09C; 
+	border-left: .3rem solid #09C; 
+	border-radius: 1.5rem 0px 1.5rem 0px;
+	-webkit-border-radius: 1.5rem 0px 1.5rem 0px;		
+}
+.work-details { width: 90%; float: left; text-align:left; vertical-align: center; margin-right: 0; padding-right: 0;}
+.work-actions {
+  position: absolute;
+  right: 0;
+  top: 33.3333%;
+  width: 10%;
+}
+.work-actions button { padding: 8px; border-radius: 100px; background-color: rgba(0,0,0,0); border-color: rgba(0,0,0,0)}
+.work-actions button img {  width:25px; height:25px;}
+.work-details .work-year { float:right; margin-right: 35%; font-weight: bold; color: #808080; }
+.work-details dt, .work-details dd { margin-left: 2%; }
+.work-details dt { width: 15%; text-align: right;}
+.work-details dd { width: 80%; text-align: left; }
+.work-details dd, .work-details dt { display:inline;}
+
+.carousel-caption dt { color: #09C; }
+.carousel-caption dd { color: #4E4E4E; font-weight: lighter; }
+.carousel-caption button {  }
+
+.carousel-caption dt, .carousel-caption .work-year { font-size: .85rem; }
+.carousel-caption dd { font-size: 1.3rem;}
+.carousel-caption dl dd small { color: gray; padding-left: 5%; text-transform: none;}
+
+.modal-title { margin-bottom: 10px; }
+.modal-header { position: relative;}
+.modal-content { position: relative; }
+.modal-sidebar { 
+	font-size: 90%; 
+	width: 35%;
+	line-heght: 1rem;
+	padding-left: 7%;
+	margin-top: 1rem;
+	padding-right: 2%;
+}
+.modal .well { margin-left: 3%; margin-right: 3%;}
+.modal-client { position: absolute; bottom: 0%; right: 2%; }
+.modal-sidebar small { 	margin-left: -17%;}
+.modal-sidebar ul { list-style: none;}
+.modal-body { width: 100%; padding-bottom: 0; font-size: 90%;}
+.modal-sidebar h6, .modal-sidebar a, .modal-sidebar p { 
+	font-size: 90%; 
+	margin-top: 2px; 
+	margin-bottom: 1px;
+}
+.modal .carousel-inner {
+	border: 4px solid #0099CC;
+	border-radius: 0;
+	box-shadow: 13px 13px 0 2px #555;
+	margin-left:  -5px;
+	margin-bottom: 15px;
+}
+.modal .carousel .item {
+	margin-bottom: 10px;
+	margin-top: 10px;
+}
+.modal .col-md-6 { 
+	margin-left: 0;
+	margin-right: 5%;
+	padding-left: 5%;
+	padding-right: 0;
+	width: 44%;
+}
+.modal-images { width: 100%; padding: inherit 30px; margin-left: 0px; margin-right: 0px;}
+.media-carousel a.thumbnail { margin-bottom: 0;}
+.element-image-holder { position: relative; }
+.col-md-6.element-image-holder img { padding-bottom: 10px; width: 200px; }
+.modal .col-md-6 { height: 200px;}
+.element-image-holder a {
+	position: absolute;
+	top: 50%;
+	height: 200px;
+	margin-top: -100px;
+}
+
+.element-image-holder a img { height: inherit; }
+
+.item .detail h3, 
+.item .detail a { display: inline; }
+
+.input-group-addon label { min-width: 65px; }
+input-group:first-child span { background-color: white; }
+
+
+
+@media (min-width: 767px) { 
+	#logo { width: 15rem; height: 4.8rem; font-size: 1.9875rem;
+		border-bottom: 1.5px solid white;
+		border-right: 1.5px solid white;
+		-webkit-box-shadow: 7.5px 7.5px 0px 0 #696969;
+		box-shadow: 7.5px 7.5px 0px 0 #696969;
+	}
+	.vertical-stripe { 	height: .9125rem; width: 1.40625rem; }
+	small#identity { font-size: 1.8rem; }
+	.navbar li { font-size: 90%; }
+
+	.content .row div h3 { padding-top: 1rem;}	
+	.bio { margin-top: 3rem; margin-bottom: 6.5rem; }
+	.bio p { font-size: 170%;}
+
+	.work-details dd, .dl-horizontal dt { display:inherit; }
+	.work-details dd { margin-left: 20%; }
+	.work-details dt { margin-left: 0%; }
+	.featured-projects .col-lg-4 { width: inherit; padding-right: inherit;}
+	.carousel-caption { border-radius: 2rem 0 0 0;}	
+	.carousel-caption dt, .carousel-caption .work-year { font-size: 1.1rem; }
+	.carousel-caption dd { font-size: 2.2rem;}
+	.navbar-nav .open .dropdown-menu > li > a { margin-left: inherit; max-width: inherit; }
+	.navbar-nav > li > a { max-width: inherit; }
+}
+
+
+@media (min-width: 992px) { 
+	.body { padding-bottom: 6rem; }
+	.content { padding-bottom: 2rem;  }
+	.bio p { font-size: 170%; margin-bottom: 3.5rem;}
+	.bio { margin-top: 3rem; }
+	.navbar li { font-size: 109%; }
+	.carousel-caption { border-radius: 2.75rem 0 0 0; border-width: .41rem;}	
+	.content .row div h3 { padding-top: 1rem;}	
+	.carousel-caption dt, .carousel-caption .work-year { font-size: 1.2rem; }
+	.carousel-caption dd { font-size: 2.5rem;}
+	.media-carousel .col-md-6 { }
+
+	
+}
+
+
+@media (min-width: 1170px) { 
+	.body { padding-bottom: 4rem; }
+	.content { padding-bottom: 3rem;  }
+	.bio p { font-size: 190%; margin-bottom:3.8rem;}	
+	.bio { margin-bottom: 1.5rem; }
+	.featured-projects .col-lg-4 { width: 33.3333%; }
+	.featured-projects .col-lg-4 li { width: 100%; }
+	.navbar li { font-size: 117%; }	
+	.carousel-caption { border-radius: 2.75rem 0 0 0; border-width: .45rem;}	
+	.content .row div h3 { padding-top: 0rem;}	
+	.carousel-caption dt, .carousel-caption .work-year { font-size: 1.3rem; }
+	.carousel-caption dd { font-size: 1.8rem;}
+	.work-actions { width: 10%; }
+	.work-details { width: 90%; }
+	.work-details dd { margin-left: 11%; } 
+	.work-details .dl-horizontal dt { margin-left: -5%; padding-top: 5.5px;}
+}
+
+
+@media (min-width: 1400px) { 
+	.content { padding-bottom: 4rem; }
+	.bio p { font-size: 200%;}
+	.bio .well { margin-bottom: 4rem;}
+	.bio .col-lg-2 { width: 25%; margin-left: 4.16666666665%;}
+	.navbar li { font-size: 125%; }
+	.carousel-caption { border-width: .55rem;}	
+	.content .row div h3 { padding-top: 0rem;}	
+
+}
+
+@media (max-width: 400px) {
+	#logo { width: 10rem; height: 3.125rem; font-size: 1.3125rem;
+		border-bottom: 1px solid white;
+		border-right: 1px solid white;
+		-webkit-box-shadow: 5px 5px 0px 0 #696969;
+		box-shadow: 5px 5px 0px 0 #696969;
+	}
+	.vertical-stripe { 	height: .625rem; width: .9375rem; }
+	small#identity { font-size: 1.125rem; margin-top: -15px; margin-left: 15%;}
+	.bio { margin-top: 1.2rem; }
+	.bio p { font-size: .9rem;}
+	.bio .col-xs-7 p { margin-left: -10px; font-size: 1.2rem; width: 100%; padding: 15px;}
+	.navbar { font-size: 110%; }
+	.navbar button { margin-top: 0px; padding-right: 0%; } 
+	.navbar-nav>li>a {  line-height: .1rem; }
+	.carousel-caption dt, .carousel-caption .work-year { font-size: .6rem; }
+	.carousel-caption dd { font-size: .9rem; }
+	
+}

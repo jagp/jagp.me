@@ -1,0 +1,24 @@
+/*     Header     */
+/*----------------*/
+$header-height: 62px;
+
+.navbar { 
+    max-height: $header-height;
+}
+.identity, .navbar ul { 
+    margin-top: .5rem;
+    margin-bottom: 1rem;
+}
+.identity {
+    padding: .75rem 1.5rem .5rem 1.5rem;
+    margin-left: 10vw;
+
+    border-bottom: 2px solid white;
+    border-right: 2px solid white;
+    -webkit-box-shadow: 5px 5px 0px 0 $darkgrey;
+    box-shadow: 5px 5px 0px 0 $darkgrey;    
+}
+.navbar ul, .navbar button {
+    margin-right: 10vw !important;
+}
+

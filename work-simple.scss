@@ -1,0 +1,92 @@
+/* Resets */
+header, section, div, ul, nav, h1 { margin-top: 0; margin-bottom: 0; }
+.navbar-brand, .navbar ul, .navbar li {
+    margin: 0; 
+    padding: 0; 
+}
+
+
+@import "colors";
+@import "fonts";
+@import "header";
+@import "temp";
+
+header { margin-bottom: 2em;}
+
+
+/*------ Transitions ------ */
+a {
+    transition: color .5s, background-color .7s;
+}
+
+
+/*------ Layout ------ */
+$gutter: 15px;
+
+.intro { 
+    padding-top: 5%;
+}
+.intro .text {
+    text-align: center;
+    width: 40%;
+    margin: 5% auto;
+    @media screen and (max-width: 850px) {
+        width: 80%;
+        font-size: 1.0rem; //12/16
+    }
+    @media screen and (max-width: 600px) {
+        width: 90%;
+        font-size: .85rem; //12/16
+    }    
+}
+.headshot {
+    text-align: center;
+    height: 12.5rem;
+    @media screen and (max-width: 800px) {
+        height: 11rem;
+    }
+    @media screen and (max-width: 500px) {
+        height: 9rem;
+    }        
+}
+.headshot img {
+    max-height: 100%;
+    border-radius: 50%;
+    border: 10px $darkgrey solid;
+}
+.banner { 
+    padding: 4rem 10vw;
+}
+.banner aside {
+    display: none;
+}
+.banner h1 { 
+    line-height: .5;
+}
+.banner p { 
+    width: 55%;
+    margin-top: 1rem;
+    a { 
+        text-decoration: underline;
+    }
+    @media screen and (max-width: 1000px) {
+        width: 80%;
+    }    
+    @media screen and (max-width: 600px) {
+        width: inherit;
+    }
+}
+.work-grid {
+    padding-bottom: $gutter;
+}
+.work-grid img { 
+    width: 100%;
+    margin-top: $gutter;
+}
+.socialmedia { 
+    text-align: center; 
+}
+.socialmedia span { 
+    margin: 0 2%; 
+}
+

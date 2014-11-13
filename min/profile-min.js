@@ -1,0 +1,1 @@
+window.onload=function(){for(var e=document.getElementsByClassName("first-letter-bold"),n=0;n<e.length;n++)e[n].innerHTML=e[n].innerHTML.replace(/\b([a-z])([a-z]+)?\b/gim,"<span class='first-letter'>$1</span>$2")};
