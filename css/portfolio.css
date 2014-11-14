@@ -165,6 +165,106 @@ figcaption {
 figcaption:hover {
   opacity: 1; }
 
+.modal {
+  font-size: .8rem; }
+
+/* ---------- MODAL STYLES -------------*/
+.modal-title {
+  margin-bottom: 10px; }
+
+.modal-header {
+  position: relative; }
+
+.modal-content {
+  position: relative; }
+
+.modal-sidebar {
+  width: 35%;
+  line-heght: 1rem;
+  padding-left: 7%;
+  margin-top: 1rem;
+  padding-right: 2%; }
+
+.modal .well {
+  margin-left: 3%;
+  margin-right: 3%; }
+
+.modal-client {
+  position: absolute;
+  bottom: 0%;
+  right: 2%; }
+
+.modal-sidebar small {
+  margin-left: -17%; }
+
+.modal-sidebar ul {
+  list-style: none; }
+
+.modal-body {
+  width: 100%;
+  padding-bottom: 0; }
+
+.modal-sidebar h6, .modal-sidebar a, .modal-sidebar p {
+  margin-top: 2px;
+  margin-bottom: 1px; }
+
+.modal .carousel-inner {
+  border: 4px solid #0099CC;
+  border-radius: 0;
+  box-shadow: 13px 13px 0 2px #555;
+  margin-left: -5px;
+  margin-bottom: 15px; }
+
+.modal .carousel .item {
+  margin-bottom: 10px;
+  margin-top: 10px; }
+
+.modal .col-md-6 {
+  margin-left: 0;
+  margin-right: 5%;
+  padding-left: 5%;
+  padding-right: 0;
+  width: 44%; }
+
+.modal-images {
+  width: 100%;
+  padding: inherit 30px;
+  margin-left: 0px;
+  margin-right: 0px; }
+
+.media-carousel a.thumbnail {
+  margin-bottom: 0; }
+
+.element-image-holder {
+  position: relative; }
+
+.col-md-6.element-image-holder img {
+  padding-bottom: 10px;
+  width: 200px; }
+
+.modal .col-md-6 {
+  height: 200px; }
+
+.element-image-holder a {
+  position: absolute;
+  top: 50%;
+  height: 200px;
+  margin-top: -100px; }
+
+.element-image-holder a img {
+  height: inherit; }
+
+/*-----------CAROUSEL-----------*/
+.carousel-control {
+  background-image: none !important; }
+
+.carousel-inner {
+  padding-top: 0px;
+  border: 4px solid #D6D6D6;
+  border-radius: 0 0 1.0rem 0;
+  webkit-border-radius: 0 0 1.1rem 0;
+  -moz-border-radius: 0 0 1.2rem 0; }
+
 header {
   margin-bottom: 2em; }
 

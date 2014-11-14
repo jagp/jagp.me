@@ -34,31 +34,6 @@
 		"shouldRunBless": 0,
 		"useLibsass": 0
 		},
-	"\/_header-old.scss": {
-		"createSourceMap": 0,
-		"debugStyle": 0,
-		"decimalPrecision": 10,
-		"fileType": 4,
-		"ignore": 1,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/_header-old.scss",
-		"outputAbbreviatedPath": "\/css\/_header-old.css",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 0,
-		"shouldRunAutoprefixer": 0,
-		"shouldRunBless": 0,
-		"useLibsass": 0
-		},
-	"\/_header.css": {
-		"fileType": 16,
-		"ignore": 1,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/_header.css",
-		"outputAbbreviatedPath": "No Output Path",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0
-		},
 	"\/_header.scss": {
 		"createSourceMap": 0,
 		"debugStyle": 0,
@@ -75,31 +50,15 @@
 		"shouldRunBless": 0,
 		"useLibsass": 0
 		},
-	"\/_navbar-old.scss": {
+	"\/_old-css.scss": {
 		"createSourceMap": 0,
 		"debugStyle": 0,
 		"decimalPrecision": 10,
 		"fileType": 4,
 		"ignore": 1,
 		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/_navbar-old.scss",
-		"outputAbbreviatedPath": "\/css\/_navbar-old.css",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 0,
-		"shouldRunAutoprefixer": 0,
-		"shouldRunBless": 0,
-		"useLibsass": 0
-		},
-	"\/_navbar.scss": {
-		"createSourceMap": 0,
-		"debugStyle": 0,
-		"decimalPrecision": 10,
-		"fileType": 4,
-		"ignore": 1,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/_navbar.scss",
-		"outputAbbreviatedPath": "\/css\/_navbar.css",
+		"inputAbbreviatedPath": "\/_old-css.scss",
+		"outputAbbreviatedPath": "\/css\/_old-css.css",
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0,
 		"outputStyle": 0,
@@ -2848,17 +2807,6 @@
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0
 		},
-	"\/header.js": {
-		"fileType": 64,
-		"ignore": 0,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/header.js",
-		"outputAbbreviatedPath": "\/min\/header-min.js",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 1,
-		"syntaxCheckerStyle": 1
-		},
 	"\/img\/background-keyboard.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -3849,6 +3797,17 @@
 		"outputPathIsSetByUser": 0,
 		"processed": 0
 		},
+	"\/img\/headshot-square.png": {
+		"fileType": 32768,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 123841,
+		"inputAbbreviatedPath": "\/img\/headshot-square.png",
+		"outputAbbreviatedPath": "\/img\/headshot-square.png",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
 	"\/img\/headshot.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -3948,16 +3907,14 @@
 		"outputPathIsSetByUser": 0,
 		"processed": 0
 		},
-	"\/jquery.grid-a-licious.js": {
-		"fileType": 64,
+	"\/index.html": {
+		"fileType": 8192,
 		"ignore": 0,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/jquery.grid-a-licious.js",
-		"outputAbbreviatedPath": "\/min\/jquery.grid-a-licious-min.js",
+		"ignoreWasSetByUser": 1,
+		"inputAbbreviatedPath": "\/index.html",
+		"outputAbbreviatedPath": "No Output Path",
 		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 1,
-		"syntaxCheckerStyle": 1
+		"outputPathIsSetByUser": 0
 		},
 	"\/min\/header-min.js": {
 		"fileType": 64,
@@ -3981,14 +3938,16 @@
 		"outputStyle": 1,
 		"syntaxCheckerStyle": 1
 		},
-	"\/old-profile.css": {
-		"fileType": 16,
+	"\/portfolio.js": {
+		"fileType": 64,
 		"ignore": 0,
 		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/old-profile.css",
-		"outputAbbreviatedPath": "No Output Path",
+		"inputAbbreviatedPath": "\/portfolio.js",
+		"outputAbbreviatedPath": "\/min\/portfolio-min.js",
 		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0
+		"outputPathIsSetByUser": 0,
+		"outputStyle": 1,
+		"syntaxCheckerStyle": 1
 		},
 	"\/work-simple.css": {
 		"fileType": 16,
