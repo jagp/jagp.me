@@ -2807,6 +2807,35 @@
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0
 		},
+	"\/css\/media-carousel.css": {
+		"fileType": 16,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"inputAbbreviatedPath": "\/css\/media-carousel.css",
+		"outputAbbreviatedPath": "No Output Path",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0
+		},
+	"\/css\/portfolio.css": {
+		"fileType": 16,
+		"ignore": 1,
+		"ignoreWasSetByUser": 0,
+		"inputAbbreviatedPath": "\/css\/portfolio.css",
+		"outputAbbreviatedPath": "No Output Path",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0
+		},
+	"\/header.js": {
+		"fileType": 64,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"inputAbbreviatedPath": "\/header.js",
+		"outputAbbreviatedPath": "\/min\/header-min.js",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"outputStyle": 1,
+		"syntaxCheckerStyle": 1
+		},
 	"\/img\/background-keyboard.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -2851,13 +2880,24 @@
 		"outputPathIsSetByUser": 0,
 		"processed": 0
 		},
-	"\/img\/design-ufva-thumb.png": {
+	"\/img\/design-ufva-mobile-thumb-b.png": {
+		"fileType": 32768,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 0,
+		"inputAbbreviatedPath": "\/img\/design-ufva-mobile-thumb-b.png",
+		"outputAbbreviatedPath": "\/img\/design-ufva-mobile-thumb-b.png",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
+	"\/img\/design-ufva-mobile-thumb.png": {
 		"fileType": 32768,
 		"ignore": 0,
 		"ignoreWasSetByUser": 0,
 		"initialSize": 445625,
-		"inputAbbreviatedPath": "\/img\/design-ufva-thumb.png",
-		"outputAbbreviatedPath": "\/img\/design-ufva-thumb.png",
+		"inputAbbreviatedPath": "\/img\/design-ufva-mobile-thumb.png",
+		"outputAbbreviatedPath": "\/img\/design-ufva-mobile-thumb.png",
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0,
 		"processed": 0
@@ -3625,7 +3665,7 @@
 		"fileType": 32768,
 		"ignore": 0,
 		"ignoreWasSetByUser": 0,
-		"initialSize": 55301,
+		"initialSize": 445625,
 		"inputAbbreviatedPath": "\/img\/elements\/ufva-treatment-1.png",
 		"outputAbbreviatedPath": "\/img\/elements\/ufva-treatment-1.png",
 		"outputPathIsOutsideProject": 0,
@@ -3636,7 +3676,7 @@
 		"fileType": 32768,
 		"ignore": 0,
 		"ignoreWasSetByUser": 0,
-		"initialSize": 63416,
+		"initialSize": 55301,
 		"inputAbbreviatedPath": "\/img\/elements\/ufva-treatment-2.png",
 		"outputAbbreviatedPath": "\/img\/elements\/ufva-treatment-2.png",
 		"outputPathIsOutsideProject": 0,
@@ -3949,35 +3989,17 @@
 		"outputStyle": 1,
 		"syntaxCheckerStyle": 1
 		},
-	"\/work-simple.css": {
-		"fileType": 16,
-		"ignore": 1,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/work-simple.css",
-		"outputAbbreviatedPath": "No Output Path",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0
-		},
-	"\/work-simple.html": {
-		"fileType": 8192,
-		"ignore": 0,
-		"ignoreWasSetByUser": 1,
-		"inputAbbreviatedPath": "\/work-simple.html",
-		"outputAbbreviatedPath": "No Output Path",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0
-		},
-	"\/work-simple.scss": {
+	"\/portfolio.scss": {
 		"createSourceMap": 0,
 		"debugStyle": 0,
 		"decimalPrecision": 10,
 		"fileType": 4,
 		"ignore": 0,
 		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/work-simple.scss",
-		"outputAbbreviatedPath": "\/work-simple.css",
+		"inputAbbreviatedPath": "\/portfolio.scss",
+		"outputAbbreviatedPath": "\/css\/portfolio.css",
 		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 1,
+		"outputPathIsSetByUser": 0,
 		"outputStyle": 0,
 		"shouldRunAutoprefixer": 0,
 		"shouldRunBless": 0,
