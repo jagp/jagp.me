@@ -16,17 +16,21 @@ $(document).ready( function() {
 		easing:"easeInOutCubic"
 	};
 	
-	$("a[href=" + scrollToNavs[0] + "]").on('click', function() {
+	$("a[href=" + scrollToNavs[0] + "]").on('click', function(e) {
 		$('#contact').animatescroll(scrollingOptions);
+		e.preventDefault();
 	});
-	$("a[href=" + scrollToNavs[1] + "]").on('click', function() {
+	$("a[href=" + scrollToNavs[1] + "]").on('click', function(e) {
 		$('#work').animatescroll(scrollingOptions);
+		e.preventDefault();
 	});
-	$("a[href=" + scrollToNavs[2] + "]").on('click', function() {
+	$("a[href=" + scrollToNavs[2] + "]").on('click', function(e) {
 		$('#about').animatescroll(scrollingOptions);
+		e.preventDefault();
 	});
-	$("a[href=" + scrollToNavs[3] + "]").on('click', function() {
+	$("a[href=" + scrollToNavs[3] + "]").on('click', function(e) {
 		$('.intro').animatescroll(scrollingOptions);
+		e.preventDefault();
 	});
     
 });
