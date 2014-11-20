@@ -2825,17 +2825,6 @@
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0
 		},
-	"\/header.js": {
-		"fileType": 64,
-		"ignore": 0,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/header.js",
-		"outputAbbreviatedPath": "\/min\/header-min.js",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 1,
-		"syntaxCheckerStyle": 1
-		},
 	"\/img\/background-keyboard.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -3386,6 +3375,17 @@
 		"outputPathIsSetByUser": 0,
 		"processed": 0
 		},
+	"\/img\/elements\/illwatchanything-design.png": {
+		"fileType": 32768,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 53454,
+		"inputAbbreviatedPath": "\/img\/elements\/illwatchanything-design.png",
+		"outputAbbreviatedPath": "\/img\/elements\/illwatchanything-design.png",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
 	"\/img\/elements\/illwatchanything-telluride-thumb.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -3404,6 +3404,28 @@
 		"initialSize": 1.48247e+06,
 		"inputAbbreviatedPath": "\/img\/elements\/illwatchanything-telluride.png",
 		"outputAbbreviatedPath": "\/img\/elements\/illwatchanything-telluride.png",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
+	"\/img\/elements\/mml-mockup.jpg": {
+		"fileType": 16384,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 28813,
+		"inputAbbreviatedPath": "\/img\/elements\/mml-mockup.jpg",
+		"outputAbbreviatedPath": "\/img\/elements\/mml-mockup.jpg",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
+	"\/img\/elements\/mml-navigation.jpg": {
+		"fileType": 16384,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 22402,
+		"inputAbbreviatedPath": "\/img\/elements\/mml-navigation.jpg",
+		"outputAbbreviatedPath": "\/img\/elements\/mml-navigation.jpg",
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0,
 		"processed": 0
@@ -3903,6 +3925,17 @@
 		"outputPathIsSetByUser": 0,
 		"processed": 0
 		},
+	"\/img\/MML-thumb.jpg": {
+		"fileType": 16384,
+		"ignore": 0,
+		"ignoreWasSetByUser": 0,
+		"initialSize": 70438,
+		"inputAbbreviatedPath": "\/img\/MML-thumb.jpg",
+		"outputAbbreviatedPath": "\/img\/MML-thumb.jpg",
+		"outputPathIsOutsideProject": 0,
+		"outputPathIsSetByUser": 0,
+		"processed": 0
+		},
 	"\/img\/writing-expertise-2000.png": {
 		"fileType": 32768,
 		"ignore": 0,
@@ -3956,23 +3989,12 @@
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0
 		},
-	"\/min\/header-min.js": {
+	"\/min\/portfolio-min.js": {
 		"fileType": 64,
 		"ignore": 1,
 		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/min\/header-min.js",
-		"outputAbbreviatedPath": "\/min\/min\/header-min-min.js",
-		"outputPathIsOutsideProject": 0,
-		"outputPathIsSetByUser": 0,
-		"outputStyle": 1,
-		"syntaxCheckerStyle": 1
-		},
-	"\/min\/profile-min.js": {
-		"fileType": 64,
-		"ignore": 1,
-		"ignoreWasSetByUser": 0,
-		"inputAbbreviatedPath": "\/min\/profile-min.js",
-		"outputAbbreviatedPath": "\/min\/min\/profile-min-min.js",
+		"inputAbbreviatedPath": "\/min\/portfolio-min.js",
+		"outputAbbreviatedPath": "\/min\/min\/portfolio-min-min.js",
 		"outputPathIsOutsideProject": 0,
 		"outputPathIsSetByUser": 0,
 		"outputStyle": 1,
