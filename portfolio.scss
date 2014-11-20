@@ -24,19 +24,15 @@ a, span {
 /*------ Layout ------ */
 $gutter: 15px;
 
-header { margin-bottom: 2em;}
-.navbar li.active { 
-    background-color: $lightgrey;
-}
-
-
 .intro { 
+    min-height: 100vh;
     padding-top: 5%;
+    padding-bottom: 5%;
 }
 .intro .text {
     text-align: center;
     width: 40%;
-    margin: 5% auto;
+    margin: 5% auto 0 auto;
     @media screen and (max-width: 850px) {
         width: 80%;
         font-size: 1.0rem; //12/16

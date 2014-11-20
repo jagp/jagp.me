@@ -1,12 +1,3 @@
 
 *.scssc
-
-*.scssc
-
-.sass-cache/922bbd9a3959bd9b780d6f39b793069384b298e3/_header.scssc
-
-*.scssc
-
-.sass-cache/922bbd9a3959bd9b780d6f39b793069384b298e3/_temp.scssc
-
-.sass-cache/922bbd9a3959bd9b780d6f39b793069384b298e3/portfolio.scssc
+.sass-cache/

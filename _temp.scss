@@ -8,15 +8,3 @@ body {
     $complement1: adjust-hue($base, -140deg);
     $complement2: adjust-hue($base, 140deg);
 }
-
-figure { 
-    position: relative; 
-}
-figcaption { 
-    position: absolute; 
-    bottom: 0%;
-    opacity: 0;
-}
-figcaption:hover {
-    opacity: 1;
-}

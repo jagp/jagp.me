@@ -19,6 +19,9 @@ header, section, div, ul, nav, h1 {
 .identity a {
   color: white; }
 
+.navbar ul a:hover {
+  background-color: white; }
+
 /* --------- Page Content --------*/
 .intro {
   background: #EDEDED; }
@@ -145,22 +148,11 @@ section {
 .navbar ul, .navbar button {
   margin-right: 10vw !important; }
 
-.navbar ul a:hover {
-  background-color: white; }
+header {
+  margin-bottom: 2em; }
 
 body {
   position: relative; }
-
-figure {
-  position: relative; }
-
-figcaption {
-  position: absolute;
-  bottom: 0%;
-  opacity: 0; }
-
-figcaption:hover {
-  opacity: 1; }
 
 .modal {
   font-size: .8rem; }
@@ -267,19 +259,15 @@ a, span {
   transition: color .5s, background-color .7s; }
 
 /*------ Layout ------ */
-header {
-  margin-bottom: 2em; }
-
-.navbar li.active {
-  background-color: #b1b1b1; }
-
 .intro {
-  padding-top: 5%; }
+  min-height: 100vh;
+  padding-top: 5%;
+  padding-bottom: 5%; }
 
 .intro .text {
   text-align: center;
   width: 40%;
-  margin: 5% auto; }
+  margin: 5% auto 0 auto; }
   @media screen and (max-width: 850px) {
     .intro .text {
       width: 80%;
