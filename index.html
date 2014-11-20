@@ -10,6 +10,7 @@
 
     <link rel="stylesheet" href="bower_components/bootstrap/css/bootstrap.css">
     <link rel="stylesheet" type="text/css" href="css/portfolio.css">
+    <link rel="stylesheet" href="css/fontello.css">
 
     <script src="https://code.jquery.com/jquery.js"></script>
     <script src="bower_components/bootstrap/js/modal.js"></script>
@@ -18,7 +19,7 @@
 
 </head>
 
-<body data-spy="scroll" data-target="profile-collapse-navbar">
+<body>
     <header>
         <!-- Navbar -->
         <nav class="navbar navbar-inversed navbar-fixed-top" role="navigation">
@@ -35,9 +36,9 @@
             </div>
             <div class="collapse navbar-collapse" id="profile-collapse-navbar">
                 <ul class="nav navbar-nav navbar-right">
-                    <li><a href="#" target="_blank">About</a></li>
-                    <li><a href="#">Work</a></li>
-                    <li><a href="#">Contact</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#work">Work</a></li>
+                    <li><a href="#contact">Contact</a></li>
                 </ul><!-- Navbar Links -->
             </div> <!-- Navbar-collapse -->
         </nav><!-- Navbar -->        
@@ -59,7 +60,7 @@
         </div>
     </section>
     
-    <section class="past banner">
+    <section class="past banner" id="about">
         <h1>In the Past <small> I've created <em>oodles</em> of content for the web.</small></h1>
         <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
         <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
@@ -67,7 +68,7 @@
         <!--<p>Check out my most recent projects, below; print <a href="#">my resume</a>; or learn more about <a href="#">my skills</a>.</p>-->
     </section>
 
-    <section class="work-grid">
+    <section class="work-grid" id="work">
         <div class="container">
             <div class="row">
                 <figure class="col-xs-12 col-sm-6 col-lg-4">
@@ -127,15 +128,14 @@
         <p>I'm also taking the GEDs and may be applying to Graduate schools this winter.</p>
     </section>
 
-    <section class="socialmedia banner">
+    <section class="socialmedia banner" id="contact">
         <div class="btn-group btn-group-justified">
-            <span class="glyphicon glyphicon-headphones"></span>
-            <span class="glyphicon glyphicon-picture"></span>
-            <span class="glyphicon glyphicon-fire"></span>
-            <span class="glyphicon glyphicon-briefcase"></span>
+            <a href="http://twitter.com/jared_parmenter" target="new"><span class="icon-twitter-bird"></span></a>
+            <a href="https://github.com/jagp" target="new"><span class="icon-github-1"></span></a>
+            <a href="https://www.linkedin.com/profile/view?id=73410531" target="new"><span class="icon-linkedin"></span></a>
+            <a href="mailto:jared.parmenter@gmail.com" target="_blank" onClick="javascript:window.open('mailto:jared.parmenter@gmail.com', 'mail');event.preventDefault()" ><span class="icon-mail-alt"></span></a>
         </div>
     </section>
-
 
     <section class="future banner">
         <h1>In the future<small> I'd love to work with you. </small></h1>

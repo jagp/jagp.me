@@ -148,9 +148,6 @@ section {
 .navbar ul a:hover {
   background-color: white; }
 
-header {
-  display: none; }
-
 body {
   position: relative; }
 
@@ -265,14 +262,17 @@ figcaption:hover {
   webkit-border-radius: 0 0 1.1rem 0;
   -moz-border-radius: 0 0 1.2rem 0; }
 
-header {
-  margin-bottom: 2em; }
-
 /*------ Transitions ------ */
-a {
+a, span {
   transition: color .5s, background-color .7s; }
 
 /*------ Layout ------ */
+header {
+  margin-bottom: 2em; }
+
+.navbar li.active {
+  background-color: #b1b1b1; }
+
 .intro {
   padding-top: 5%; }
 
@@ -336,4 +336,7 @@ a {
   text-align: center; }
 
 .socialmedia span {
-  margin: 0 2%; }
+  margin: 0 4%;
+  font-size: 2rem; }
+  .socialmedia span:hover {
+    color: #1295ff; }

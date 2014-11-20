@@ -12,17 +12,23 @@ header, section, div, ul, nav, h1 { margin-top: 0; margin-bottom: 0; }
 @import "temp";
 @import "old-css";
 
-header { margin-bottom: 2em;}
+
 
 
 /*------ Transitions ------ */
-a {
+a, span {
     transition: color .5s, background-color .7s;
 }
 
 
 /*------ Layout ------ */
 $gutter: 15px;
+
+header { margin-bottom: 2em;}
+.navbar li.active { 
+    background-color: $lightgrey;
+}
+
 
 .intro { 
     padding-top: 5%;
@@ -88,6 +94,10 @@ $gutter: 15px;
     text-align: center; 
 }
 .socialmedia span { 
-    margin: 0 2%; 
+    margin: 0 4%;
+    font-size: 2rem;
+    &:hover {
+        color: $accent;
+    }
 }
 
