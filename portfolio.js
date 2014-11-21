@@ -9,7 +9,8 @@ $(document).ready( function() {
 	}
 
 	var scrollToNavs = ["#contact", "#work", "#about", "#"];
-	var scrollAdjust = $('.navbar').height();
+	var scrollAdjust = 49; //$('.navbar').height();
+	//console.log("scrollAdjust = " + scrollAdjust);
 	var scrollingOptions = {
 		padding:scrollAdjust, 
 		scrollSpeed:1500, 
@@ -32,8 +33,41 @@ $(document).ready( function() {
 		$('.intro').animatescroll(scrollingOptions);
 		e.preventDefault();
 	});
+
+	window.addEventListener('scroll', function(){
+	    var distanceY = window.pageYOffset || document.documentElement.scrollTop,
+	        shrinkOn = ($(".intro").outerHeight() - scrollAdjust);
+	    if ((distanceY >= shrinkOn - scrollAdjust*2) && (distanceY < shrinkOn)) {
+			$("header").removeClass("secret");
+			$("header").addClass("hider");
+		}
+	    else if (distanceY >= shrinkOn) {
+	    	$("header").removeClass("hider");
+	    	$("header").removeClass("secret");
+	    }
+    });
     
 });
+
+/* from tinyastro's profile site
+
+      	    function init() {
+      	        window.addEventListener('scroll', function(e){
+      	            var distanceY = window.pageYOffset || document.documentElement.scrollTop,
+      	                shrinkOn = 500,
+      	                header = document.querySelector("header");
+      	            if (distanceY > shrinkOn) {
+      	                classie.add(header,"smaller");
+      	            } else {
+      	                if (classie.has(header,"smaller")) {
+      	                    classie.remove(header,"smaller");
+      	                }
+      	            }
+      	        });
+      	    }
+      	    window.onload = init();
+
+*/
 
 /* DOES NOT WORK, defines functions within a loop. Refactor to a function-builder in the future
 	var scrollToNavs = ["#contact", "#work", "#about"];

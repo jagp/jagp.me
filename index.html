@@ -11,19 +11,22 @@
     <link rel="stylesheet" href="bower_components/bootstrap/css/bootstrap.css">
     <link rel="stylesheet" type="text/css" href="css/portfolio.css">
     <link rel="stylesheet" href="css/fontello.css">
+    <link rel="stylesheet" href="bower_components/animate.css/animate.css">
 
     <script src="https://code.jquery.com/jquery.js"></script>
     <script src="bower_components/bootstrap/js/modal.js"></script>
     <script src="bower_components/bootstrap/js/carousel.js"></script>
     <script src="bower_components/animatescroll/animatescroll.js"></script>
+    <script src="bower_components/WOW/dist/wow.min.js" type="text/javascript"></script><script>wow = new WOW();wow.init();</script> 
     <script src="min/portfolio-min.js"></script>
-
 </head>
 
 <body>
-    <header>
+
+    <header class="fixer secret">
+    
         <!-- Navbar -->
-        <nav class="navbar navbar-inversed navbar-fixed-top" role="navigation">
+        <nav class="navbar navbar-inversed" role="navigation">
             <div class="navbar-header">
                 <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#profile-collapse-navbar">
                     <span class="sr-only">Toggle navigation</span>
@@ -42,7 +45,8 @@
                     <li><a href="#contact">Contact</a></li>
                 </ul><!-- Navbar Links -->
             </div> <!-- Navbar-collapse -->
-        </nav><!-- Navbar -->        
+        </nav><!-- Navbar -->
+    
     </header>
 
     <section class="intro fullscreen">
@@ -55,21 +59,25 @@
             <p>I am a <strong>front-end developer</strong>, <strong>writer</strong>, and <strong>digital media</strong> specialist.</p>
             <p>I have a passion for minimal, responsive designs which put content first. </p>
             <p>I love puzzles, problem solving, and bringing technology to life.</p>
-            <a href="#work"><button class="btn btn-info">See My Work</button></a>
+            <a href="#about"><button class="btn btn-info">Meet Me</button></a>
         </div>
     </section>
+
+
     
     <section class="past banner" id="about">
-        <h1>In the Past <small> I've created <em>oodles</em> of content for the web.</small></h1>
-        <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
-        <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
-        <button class="btn btn-info">Learn more about my skills</button>
+      <div class="wow fadeInRight" data-wow-duration="1s" data-wow-delay=".5s">
+          <h1>In the Past <small> I've created <em>oodles</em> of content for the web.</small></h1>
+          <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
+          <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
+          <button class="btn btn-info">Learn more about my skills</button>
+      </div>
     </section>
 
     <section class="work-grid" id="work">
         <div class="container">
             <div class="row">
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInLeft">
                     <a href="#mml-info" data-toggle="modal">
                         <img src="img/mml-thumb.jpg">
                     </a>
@@ -79,12 +87,12 @@
                         <img src="img/design-HFD-thumb.png">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInRight" wow-data-offset="300">
                     <a href="#ufva-website-info" data-toggle="modal">
                         <img src="img/design-ufva-website-thumb.png">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInLeft" wow-data-offset="300">
                     <a href="#ufva-mobile-info" data-toggle="modal">
                         <img src="img/design-ufva-mobile-thumb-b.png">
                     </a>
@@ -94,12 +102,12 @@
                         <img src="img/design-busanwest-2013.png">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInRight" wow-data-offset="300">
                     <a href="#students-rss-info" data-toggle="modal">
                         <img src="img/development-students-rss-thumb.png">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInLeft" wow-data-offset="300">
                     <a href="#writing-dodge-blog-info" data-toggle="modal">
                         <img src="img/writing-wordpress-backend-thumb.png">
                     </a>
@@ -109,7 +117,7 @@
                         <img src="img/writing-illwatchanything-thumb.png">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4 wow fadeInRight" wow-data-offset="300">
                     <a href="#expertise2000-info" data-toggle="modal">
                         <img src="img/writing-expertise-2000.png">
                     </a>
@@ -118,7 +126,7 @@
         </div>
     </section>
 
-    <section class="present banner">
+    <section class="present banner wow fadeInRight" data-wow-offset="100" data-wow-duration="1.5s" data-wow-delay=".25s">
         <aside>I am in a constant state of learning.</aside>
         <h1>Presently<small>I'm buffing my web design and development skills.</small></h1>
         <p>My most recent projects have been overhauling this personal site, and getting creative with <a href="#work">Mi Mexico Lindo</a>'s simple restaurant design.</p>
@@ -135,7 +143,7 @@
         </div>
     </section>
 
-    <section class="future banner">
+    <section class="future banner wow fadeInUp" data-wow-delay=".25s">
         <h1>In the future<small> I'd love to work with you. </small></h1>
         <p>Please feel free to reach out on social media, or <a href="mailto:jared.parmenter@gmail.com">contact me directly</a>.</p>
     </section>
