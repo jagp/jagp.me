@@ -135,7 +135,7 @@ section {
 /*     Header     */
 /*----------------*/
 .navbar {
-  max-height: 62px; }
+  padding-top: .25rem; }
 
 .identity {
   padding: .75rem 1.5rem .5rem 1.5rem;
@@ -146,7 +146,8 @@ section {
   box-shadow: 5px 5px 0px 0 #555555; }
 
 .navbar ul, .navbar button {
-  margin-right: 10vw !important; }
+  margin-right: 10vw !important;
+  /* Bootstrap Override */ }
 
 header {
   transition: 1s;

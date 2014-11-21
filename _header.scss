@@ -6,7 +6,8 @@
 $header-height: 62px;
 
 .navbar { 
-    max-height: $header-height;
+    //max-height: $header-height;
+    padding-top: .25rem;
 }
 .identity, .navbar ul { 
     //margin-top: .5rem;
@@ -22,6 +23,6 @@ $header-height: 62px;
     box-shadow: 5px 5px 0px 0 $darkgrey;    
 }
 .navbar ul, .navbar button {
-    margin-right: 10vw !important;
+    margin-right: 10vw !important; /* Bootstrap Override */
 }
 //header { margin-bottom: 2em;}
