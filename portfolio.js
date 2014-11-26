@@ -1,22 +1,23 @@
-
-
 $(document).ready( function() {	
 
-	// Creates a <span> for the first letter of each word in a "first-letter-bold" div, for styling purposes
-	var elements = document.getElementsByClassName("first-letter-bold");
-	for (var i=0; i<elements.length; i++){
-		elements[i].innerHTML = elements[i].innerHTML.replace(/\b([a-z])([a-z]+)?\b/gim, "<span class='first-letter'>$1</span>$2");
-	}
-
-	var scrollToNavs = ["#contact", "#work", "#about", "#"];
-	var scrollAdjust = 49; //$('.navbar').height();
-	//console.log("scrollAdjust = " + scrollAdjust);
-	var scrollingOptions = {
-		padding:scrollAdjust, 
-		scrollSpeed:1500, 
-		easing:"easeInOutCubic"
-	};
+	var elementsToSpan= document.getElementsByClassName("first-letter-bold"),
+	    navbarHeight = $(".navbar").height(),
+        introHeight = $(".intro").outerHeight(),
+        revealNavbarDistance = introHeight - ( 1.1 * navbarHeight),
+        header = $("header"),
+        scrollToNavs = ["#contact", "#work", "#about", "#"],
+        scrollingOptions = {
+    		padding: navbarHeight, 
+    		scrollSpeed:1500, 
+    		easing:"easeInOutCubic"
+        };
 	
+    // Creates a <span> for the first letter of each word in a "first-letter-bold" div, for styling purposes
+    for (var i=0; i<elementsToSpan.length; i++){
+        elementsToSpan[i].innerHTML = elementsToSpan[i].innerHTML.replace(/\b([a-z])([a-z]+)?\b/gim, "<span class='first-letter'>$1</span>$2");
+    }
+
+    //Adds animatescroll listeners to in-page navigation links
 	$("a[href=" + scrollToNavs[0] + "]").on('click', function(e) {
 		$('#contact').animatescroll(scrollingOptions);
 		e.preventDefault();
@@ -34,40 +35,17 @@ $(document).ready( function() {
 		e.preventDefault();
 	});
 
+    //Adds a listener for scroll position related to hiding/showing navbar 
 	window.addEventListener('scroll', function(){
-	    var distanceY = window.pageYOffset || document.documentElement.scrollTop,
-	        shrinkOn = ($(".intro").outerHeight() - scrollAdjust);
-	    if ((distanceY >= shrinkOn - scrollAdjust*2) && (distanceY < shrinkOn)) {
-			$("header").removeClass("secret");
-			$("header").addClass("hider");
-		}
-	    else if (distanceY >= shrinkOn) {
-	    	$("header").removeClass("hider");
-	    	$("header").removeClass("secret");
-	    }
+	    var distanceY = window.pageYOffset || document.documentElement.scrollTop;
+	    if (distanceY > revealNavbarDistance) {
+			if (!header.hasClass("shower")) { header.addClass("shower"); }
+		} else {
+            if (header.hasClass("shower")) { header.removeClass("shower"); }
+        }
     });
     
 });
-
-/* from tinyastro's profile site
-
-      	    function init() {
-      	        window.addEventListener('scroll', function(e){
-      	            var distanceY = window.pageYOffset || document.documentElement.scrollTop,
-      	                shrinkOn = 500,
-      	                header = document.querySelector("header");
-      	            if (distanceY > shrinkOn) {
-      	                classie.add(header,"smaller");
-      	            } else {
-      	                if (classie.has(header,"smaller")) {
-      	                    classie.remove(header,"smaller");
-      	                }
-      	            }
-      	        });
-      	    }
-      	    window.onload = init();
-
-*/
 
 /* DOES NOT WORK, defines functions within a loop. Refactor to a function-builder in the future
 	var scrollToNavs = ["#contact", "#work", "#about"];

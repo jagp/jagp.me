@@ -134,6 +134,19 @@ section {
 
 /*     Header     */
 /*----------------*/
+header {
+  transition: 1s;
+  transform: translateY(-60px); }
+
+.shower {
+  transform: translateY(0px); }
+
+.fixer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 100; }
+
 .navbar {
   padding-top: .25rem; }
 
@@ -149,44 +162,6 @@ section {
   margin-right: 10vw !important;
   /* Bootstrap Override */ }
 
-header {
-  transition: 1s;
-  transform: translateY(0); }
-
-.hider {
-  transform: translateY(-60px); }
-
-.fixer {
-  position: fixed;
-  left: 0;
-  right: 0;
-  z-index: 100; }
-
-.secret {
-  display: none; }
-
-/*
-.fixer { 
-	position: fixed; 
-	left: 0;
-	right: 0;
-	z-index: 100;
-	animation-name: slide;
-	animation-duration: .5s;
-}
-
-@keyframes slide {
-  0% {
-  	opacity: 0;
-    transform: translateY(-20px);
-  }
-
-  100% {
-    opacity: 1;
-    transform: translateY(0px);
-  }
-}
-*/
 body {
   position: relative; }
 
