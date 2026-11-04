@@ -1,0 +1,23 @@
+{
+  // Tech Triage — static page + email endpoint (POST /api/send).
+  "name": "jagp-triage",
+  "main": "src/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  // Requires Email Routing enabled on jagp.me, with the destination address
+  // verified there. The binding can only deliver to this one address.
+  "send_email": [
+    {
+      "name": "TRIAGE_EMAIL",
+      "destination_address": "jared.parmenter@gmail.com"
+    }
+  ],
+  "vars": {
+    "SENDER_NAME": "Tech Triage",
+    "SENDER_ADDRESS": "triage@jagp.me",
+    "DEST_ADDRESS": "jared.parmenter@gmail.com"
+  }
+}

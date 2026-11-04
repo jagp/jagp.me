@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>body{margin:0}</style></head><body>
+<title>What Seems to Be the Problem?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: client-facing version of the discovery flowchart. Tabs: guided questions / flowchart (one-page print) / question list / examples. No prices; effort shown in hours. */
+:root{
+  --bg:#f4eee2; --panel:#faf6ee; --ink:#141a26; --muted:#5b6782; --rule:#d6ccb8;
+  --accent:#c2531f; --dfy:#c2531f; --dwy:#35508f; --diy:#2f7a55; --alarm:#a3261b;
+  --chip-fg:#fff; --cream2:#e7dcc6; --accent-ink:#a3401a;
+  --f-display:"Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --f-body:"Lora", Georgia, serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#14171e; --panel:#1c2029; --ink:#ece6d9; --muted:#9aa5bf; --rule:#343a48;
+  --accent:#e0743e; --dfy:#e0743e; --dwy:#7d9ae0; --diy:#5fb88a; --alarm:#ef6a5a; --chip-fg:#14171e; --cream2:#2a303c; --accent-ink:#e8834f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14171e; --panel:#1c2029; --ink:#ece6d9; --muted:#9aa5bf; --rule:#343a48;
+  --accent:#e0743e; --dfy:#e0743e; --dwy:#7d9ae0; --diy:#5fb88a; --alarm:#ef6a5a; --chip-fg:#14171e; --cream2:#2a303c; --accent-ink:#e8834f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:16px;padding-block:20px 48px}
+.eyebrow{font:600 11px/1.2 var(--f-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(28px,4.4vw,42px)/1.1 var(--f-display);margin:.25em 0 .2em;text-wrap:balance}
+h1 em{font-style:italic;font-weight:600}
+h2{font:700 22px/1.2 var(--f-display);margin:0 0 10px}
+.sub{color:var(--muted);max-width:68ch;margin:0}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;border-bottom:2px solid var(--ink);padding-bottom:12px}
+.key{display:flex;gap:8px;flex-wrap:wrap;font:12px var(--f-mono);color:var(--muted);align-items:center}
+.tabs{display:flex;gap:4px;margin:16px 0 20px;flex-wrap:wrap}
+.tabs button{font:600 12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;background:transparent;color:var(--muted);border:1px solid var(--rule);padding:8px 14px;border-radius:2px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip{display:inline-block;font:600 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 7px;border-radius:999px;border:1.5px solid currentColor;white-space:nowrap}
+.chip.dfy{color:var(--dfy)} .chip.dwy{color:var(--dwy)} .chip.diy{color:var(--diy)} .chip.alarm{color:var(--alarm)}
+.leafchip{display:inline-block;font:600 10.5px/1 var(--f-mono);letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:2px;color:var(--chip-fg);white-space:nowrap}
+.leafchip.dfy{background:var(--dfy)} .leafchip.dwy{background:var(--dwy)} .leafchip.diy{background:var(--diy)} .leafchip.alarm{background:var(--alarm)}
+.goto{display:inline-block;font:600 11px/1 var(--f-mono);padding:4px 7px;border:1.5px solid var(--ink);border-radius:2px;white-space:nowrap}
+.runner{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px}
+@media (max-width:820px){.runner{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--panel);border:1px solid var(--rule);padding:24px;min-width:0}
+.qnum{font:600 12px var(--f-mono);color:var(--accent);letter-spacing:.12em;text-transform:uppercase}
+.qtext{font:600 clamp(23px,3vw,32px)/1.25 var(--f-display);margin:8px 0 6px;text-wrap:balance}
+.why{font:12px/1.4 var(--f-mono);color:var(--muted);margin:0 0 18px}
+.answers{display:grid;gap:8px}
+.ans{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font:16px/1.3 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--rule);padding:12px 14px;border-radius:2px;cursor:pointer}
+.ans:hover{border-color:var(--ink)}
+.ans.unsure{border-style:dashed;color:var(--muted)}
+.probe{margin-top:16px;border-left:3px solid var(--accent);padding:4px 0 4px 14px}
+.probe .qtext{font-size:clamp(20px,2.5vw,25px)}
+.side{display:grid;gap:14px;align-content:start;min-width:0}
+.side h3{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.crumbs{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:13px}
+.crumbs li{border-bottom:1px dotted var(--rule);padding-bottom:6px}
+.crumbs b{font:600 11px var(--f-mono);color:var(--accent);margin-right:6px}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:8px 12px;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:2px;cursor:pointer}
+.btn[disabled]{opacity:.35;cursor:default}
+.leaf h2{font-size:clamp(30px,4vw,38px);margin:4px 0 2px}
+.leaf .kind{font-style:italic;color:var(--muted);margin:0 0 14px}
+.facts{display:grid;grid-template-columns:150px minmax(0,1fr);gap:8px 16px;margin:0}
+.facts dt{font:600 11px/1.6 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.facts dd{margin:0}
+.facts dd.time{font-variant-numeric:tabular-nums;font-weight:600}
+.facts dd.next{border-left:3px solid var(--accent);padding-left:10px}
+@media (max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}.facts dt{margin-top:6px}}
+.chart{background:var(--panel);border:1px solid var(--rule);padding:14px;overflow-x:auto}
+.lane{display:grid;grid-template-columns:92px repeat(5,minmax(170px,1fr));gap:10px;align-items:stretch;margin-bottom:10px;min-width:1000px}
+.lane-label{font:600 10.5px/1.3 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-right:2px solid var(--ink);padding-right:8px;display:flex;align-items:center}
+.lane.fast .lane-label{color:var(--alarm);border-color:var(--alarm)}
+.card{border:1px solid var(--rule);background:var(--bg);padding:8px 9px;font-size:12px;line-height:1.3}
+.card.alarm{border-color:var(--alarm)}
+.card .n{font:600 11px var(--f-mono);color:var(--accent)}
+.card .q{font:600 14px/1.25 var(--f-display);margin:2px 0 6px}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.card li{display:flex;justify-content:space-between;gap:6px;align-items:baseline;border-top:1px dotted var(--rule);padding-top:3px}
+.card li span:first-child{min-width:0}
+.card .pr{margin-top:5px;padding-top:4px;border-top:1px dashed var(--muted);font-size:11px;color:var(--muted)}
+.card .pr i{color:var(--ink)}
+.card .pr .row{display:flex;justify-content:space-between;gap:6px;align-items:baseline;margin-top:2px}
+.empty{border:none;background:none}
+.rules{font:11px/1.45 var(--f-mono);color:var(--muted);padding:6px 4px}
+.rules b{color:var(--ink)}
+.leaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:14px}
+.lf{border-top:4px solid var(--ink);background:var(--bg);padding:8px 10px;font-size:12px;line-height:1.35}
+.lf.dfy{border-color:var(--dfy)} .lf.dwy{border-color:var(--dwy)} .lf.diy{border-color:var(--diy)} .lf.alarm{border-color:var(--alarm)}
+.lf h4{font:700 17px/1.15 var(--f-display);margin:0}
+.lf .tag{font:10px var(--f-mono);color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.lf p{margin:4px 0 0}
+.lf p b{font:600 9.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.lf .time{font-weight:600;font-variant-numeric:tabular-nums}
+.script{list-style:none;padding:0;margin:0;display:grid;gap:10px;max-width:880px}
+.script>li{background:var(--panel);border:1px solid var(--rule);padding:12px 14px}
+.script .sq{font:600 19px/1.3 var(--f-display)}
+.script .sq b{font:600 13px var(--f-mono);color:var(--accent);margin-right:8px}
+.script .dim{font:11.5px var(--f-mono);color:var(--muted);margin:2px 0 6px}
+.script ul{margin:0;padding-left:18px;font-size:14px}
+.script .pb{font-style:italic}
+.traces{display:grid;gap:12px;max-width:980px}
+.tr{background:var(--panel);border:1px solid var(--rule);padding:14px 16px;display:grid;gap:8px}
+.tr .ask{font:600 17px/1.35 var(--f-display)}
+.tr .ask b{font:600 12px var(--f-mono);color:var(--accent);margin-right:8px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px}
+.step{border:1px solid var(--rule);background:var(--bg);padding:3px 8px;border-radius:2px}
+.step b{font:600 11px var(--f-mono);color:var(--accent);margin-right:4px}
+.arrow{color:var(--muted)}
+.fixnote{font-size:13.5px;color:var(--muted);margin:0}
+.foot{margin-top:28px;font:11px var(--f-mono);color:var(--muted);border-top:1px solid var(--rule);padding-top:10px}
+body.printmode .wrap{max-width:none;padding:0}
+body.printmode .tabs, body.printmode .no-print{display:none!important}
+body.printmode .chart{border:none;padding:0;background:none;overflow:visible}
+body.printmode .lane{min-width:0}
+body.printmode .leaves{grid-template-columns:repeat(9,minmax(0,1fr))}
+body.printmode .foot{margin-top:8px}
+@media print{
+  .tabs,.no-print,[data-view]:not([data-view="chart"]){display:none!important}
+  [data-view="chart"]{display:block!important}
+  .leaves{grid-template-columns:repeat(9,minmax(0,1fr))}
+  .lane{min-width:0}
+}
+.flag{display:inline-block;font:600 10px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 6px;border:1.5px dashed var(--accent);color:var(--accent);border-radius:2px;white-space:nowrap;margin-left:4px}
+.parts{display:grid;gap:18px}
+.part{border-top:1px solid var(--rule);padding-top:14px}
+.part:first-child{border-top:none;padding-top:0}
+.partlbl{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.card.size{border:1.5px dashed var(--accent)}
+body.printmode .leaves{grid-template-columns:repeat(6,minmax(0,1fr))}
+@media print{.leaves{grid-template-columns:repeat(6,minmax(0,1fr))!important}}
+.status{font:600 10px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;padding:3px 6px;border-radius:2px;border:1px solid var(--muted);color:var(--muted)}
+.status.fixed{border-color:var(--accent);color:var(--accent)}
+
+.facts dd.rec{font:600 19px/1.35 var(--f-display)}
+.leaf>h2{font:600 12px var(--f-mono)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 14px!important}
+.facts{grid-template-columns:190px minmax(0,1fr)}
+
+.facts dd.time{font-weight:400;font-variant-numeric:normal}
+
+.tracker{margin-top:18px;background:var(--panel);border:1px solid var(--rule);padding:14px 18px}
+.tracker h3{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:0 0 8px}
+.tracker ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tracker li{border-bottom:1px dotted var(--rule);padding-bottom:6px}
+.tracker li b{font:600 12px var(--f-mono);color:var(--accent);margin-right:6px}
+.tracker li.pending{color:var(--muted)} .tracker li.now{color:var(--ink)}
+.tracker .iss{color:var(--muted);font-size:13px}
+.ans.multi{display:flex;align-items:center;justify-content:flex-start;gap:10px;flex-wrap:wrap;cursor:default}
+.ans.multi select{font:600 15px var(--f-mono);padding:6px 8px;background:var(--panel);color:var(--ink);border:1px solid var(--ink);border-radius:2px}
+.ans.multi .btn{margin-left:auto}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px 20px;margin-top:10px}
+.grp h4{font:600 11px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.grp .ans{padding:9px 12px;font-size:15px}
+.grp.other{grid-column:1/-1;border-top:1px solid var(--rule);padding-top:14px}
+.nextissue{margin-top:20px} .btn.primary{background:var(--ink);color:var(--bg)}
+.alldone{margin:18px 0 0;font-style:italic;color:var(--muted)}
+.tabs[hidden],.tracker[hidden]{display:none}
+
+.head + .tabs[hidden] + section{margin-top:20px}
+.leaf>.qnum{margin-bottom:4px}
+
+.ctrls[hidden]{display:none}
+
+/* single-page app frame */
+html:has(body.spa),body.spa{height:100%}
+body.spa{overflow:hidden;margin:0}
+body.spa .wrap{height:100%;display:flex;flex-direction:column;padding-block:14px 8px}
+body.spa .head{flex:none;padding-bottom:10px}
+body.spa h1{font-size:clamp(24px,3.4vw,34px);margin:.15em 0 .1em}
+body.spa section[data-view="run"]{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+body.spa section[data-view="run"][hidden]{display:none}
+body.spa .runner{flex:1;min-height:0;grid-template-rows:minmax(0,1fr)}
+body.spa .stage{overflow-y:auto;overscroll-behavior:contain;padding-bottom:0;position:relative}
+body.spa .side{overflow-y:auto;min-height:0}
+body.spa .tracker{flex:none;max-height:28vh;overflow-y:auto;margin-top:0}
+body.spa .foot{flex:none;margin-top:6px;padding-top:6px}
+.dock{position:sticky;bottom:0;margin:18px -24px 0;padding:12px 24px 16px;background:var(--panel);border-top:1px solid var(--rule);z-index:2}
+.dock.bare{border-top:none;padding:0 24px 16px;background:transparent;pointer-events:none}
+.dock .grp.other{border-top:none;padding-top:0}
+.dock .grp.other .ans{border-style:dashed;font-weight:600}
+.scrollhint{position:absolute;left:50%;top:-50px;transform:translate(-50%,6px);width:38px;height:38px;border-radius:50%;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:600 18px/1 var(--f-mono);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.dock.hint .scrollhint{opacity:.9;pointer-events:auto;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.scrollhint{transition:none}}
+@media (max-width:820px){
+  body.spa .runner{grid-template-rows:minmax(0,1fr) auto;gap:10px}
+  body.spa .side h3, body.spa .side .crumbs{display:none}
+  body.spa .tracker{max-height:22vh}
+}
+body.spa .tracker{padding:10px 16px} body.spa .tracker ol{gap:3px} body.spa .tracker li{padding-bottom:3px}
+
+body.compact .head .eyebrow, body.compact #intro{display:none}
+body.compact .head{padding-bottom:6px;border-bottom-width:1px}
+body.compact h1{font-size:20px;margin:0}
+
+.dock:not(.bare){background:var(--ink);color:var(--bg);border-top:none;margin-top:34px}
+.ortab{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:76px;height:38px;border-radius:38px 38px 0 0;background:var(--ink);color:var(--bg);font:italic 600 16px/1 var(--f-display);text-align:center;padding-top:12px}
+.dock .grp.other .ans{background:transparent;color:var(--bg);border:1.5px dashed var(--bg);opacity:.95}
+.dock .grp.other .ans:hover{border-style:solid;opacity:1}
+.dock .grp.other .ans:focus-visible{outline-color:var(--bg)}
+.dock:not(.bare) .scrollhint{left:auto;right:0;transform:translate(0,6px);background:var(--panel);color:var(--ink);top:-58px}
+.dock:not(.bare) .dock.hint .scrollhint{transform:translate(0,0)}
+.okline{font:italic 15px/1.4 var(--f-body);margin:-2px 0 10px}
+
+.ortab{border:none;cursor:default;padding:0}
+.ortab .t,.ortab .a{position:absolute;left:0;right:0;top:12px;transition:opacity .35s ease,transform .35s ease,filter .35s ease}
+.ortab .a{font:600 20px/1 var(--f-mono);top:9px;opacity:0;transform:translateY(-6px);filter:blur(3px)}
+.dock.hint .ortab{cursor:pointer}
+.dock.hint .ortab .t{opacity:0;transform:translateY(6px);filter:blur(3px)}
+.dock.hint .ortab .a{opacity:1;transform:none;filter:none}
+@media (prefers-reduced-motion:reduce){.ortab .t,.ortab .a{transition:opacity .2s;transform:none!important;filter:none!important}}
+
+.stagecol{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0}
+body.spa .stagecol .stage{flex:1;min-height:0}
+.ctrls.thin{justify-content:space-between;flex-wrap:nowrap}
+.btn.icon{padding:1px 14px;font:600 17px/1.5 var(--f-mono);letter-spacing:0}
+.btn.icon[disabled]{opacity:.3}
+body.spa .ctrls.thin[hidden]{display:flex;visibility:hidden}
+body.spa .tracker{height:auto;max-height:clamp(70px,20vh,150px);padding-top:0}
+body.spa .tracker h3{position:sticky;top:0;background:var(--panel);padding-top:10px;margin:0;padding-bottom:6px;z-index:1}
+@media (max-width:820px){ body.spa .side{display:none} body.spa .runner{grid-template-rows:minmax(0,1fr)} }
+
+.dock:not(.bare){background:var(--cream2);color:var(--ink)}
+.ortab{background:var(--accent);color:var(--chip-fg)}
+.dock .grp.other .ans{color:var(--ink);border-color:var(--ink);background:var(--panel)}
+.dock .grp.other .ans:focus-visible{outline-color:var(--accent)}
+.ctrl-label{flex:1;min-width:0;text-align:center;align-self:center}
+.ctrl-label .qnum{margin:0;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.spa section[data-view="run"]{margin-top:0}
+body.spa .head{margin-bottom:0}
+body.spa.compact .wrap{gap:0}
+body.spa .head + .tabs[hidden] + section[data-view="run"]{margin-top:0}
+body.spa .stage{padding-top:18px}
+
+.leaf.danger{display:grid;gap:12px}
+.dz-head{display:flex;align-items:center;gap:16px}
+.stopsvg{width:72px;height:72px;flex:none}
+.dz-eyebrow{font:600 11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--alarm)}
+.leaf.danger h2.dz-title{font:700 clamp(22px,3vw,28px)/1.2 var(--f-display)!important;letter-spacing:0!important;text-transform:none!important;color:var(--ink)!important;margin:2px 0 0!important}
+.dz-p{margin:0;max-width:62ch}
+.dz-label{font-weight:600;margin-top:4px}
+#dzText{width:100%;font:15px/1.45 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;resize:vertical}
+#dzText:focus{outline:2px solid var(--accent);outline-offset:1px}
+.dz-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.dz-send{text-decoration:none}
+.dz-alt{font-size:13px;color:var(--muted)} .dz-email{user-select:all;color:var(--ink);font-family:var(--f-mono);font-size:12.5px}
+
+.qhint{margin:0 0 8px;color:var(--muted);font-size:15px;max-width:62ch}
+.why i{font-family:var(--f-body);font-size:13px}
+
+.qhint .hl{display:block;padding-left:1.4em}
+
+.dxhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+.dxhead h2{font:600 12px var(--f-mono)!important;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0!important}
+.dxcat{font:700 clamp(18px,2.4vw,24px)/1.2 var(--f-display);text-align:right}
+
+/* critique fixes */
+.qnum,.partlbl,.dxhead h2,.tracker li b,.eyebrow{color:var(--accent-ink)!important}
+@media (max-width:600px){.facts{grid-template-columns:minmax(0,1fr)!important;gap:2px 0}.facts dt{margin-top:12px}.facts dt:first-child{margin-top:0}}
+body.q0 .side{visibility:hidden}
+body.q0.spa .stage{align-self:start}
+.ans.multi{cursor:pointer}
+@media (pointer:coarse){.btn.icon{min-height:44px;min-width:52px}}
+.partlbl{margin-bottom:6px}
+.leaf .facts + .parts{margin-top:18px}
+.tracker .rname{font-weight:600}
+.cta{margin-top:26px;padding-top:18px;border-top:2px solid var(--ink);display:grid;gap:10px}
+.cta-h{font:700 22px/1.25 var(--f-display);margin:0}
+.cta-p{margin:0;max-width:62ch}
+.cta-label{font-weight:600;font-size:14px}
+#ctaNote{width:100%;font:15px/1.45 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:2px;padding:10px 12px;resize:vertical}
+#ctaNote:focus{outline:2px solid var(--accent);outline-offset:1px}
+#ctaSend{text-decoration:none}
+.qtext:focus,.dxhead:focus,.dz-title:focus{outline:none}
+body.q0.spa .stagecol .stage{flex:0 0 auto;max-height:100%}
+
+.summary{display:grid;gap:6px}
+.sm-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.sm-list li{border:1px solid var(--rule);background:var(--bg);padding:12px 14px;display:grid;gap:4px}
+.sm-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.sm-top b{font:600 12px var(--f-mono);letter-spacing:.06em;color:var(--accent-ink)}
+.sm-name{font:700 18px/1.2 var(--f-display);text-align:right}
+.sm-iss{font-size:13px;color:var(--muted)}
+.sm-rec{margin:2px 0 0}
+.sm-disc{font:600 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dwy)}
+.cta-check{display:flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;width:max-content}
+.cta-check input{width:18px;height:18px;accent-color:var(--accent)}
+.cta-row[hidden]{display:none}
+#ctaNote{width:100%;font:15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:2px;padding:9px 12px}
+
+body.sumview .side{visibility:hidden}
+
+.dxhead{flex-direction:column;align-items:flex-start;gap:2px}
+.dxcat{text-align:left}
+.sm-top{flex-direction:column;align-items:flex-start;gap:2px}
+.sm-name{text-align:left}
+
+.dxhead{display:grid!important;grid-template-columns:190px minmax(0,1fr);column-gap:16px;align-items:baseline}
+.dxhead .dxcat{text-align:left}
+@media (max-width:600px){.dxhead{grid-template-columns:minmax(0,1fr)}}
+
+.sendrow{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px;margin-top:4px}
+.sendrow .from{flex:1 1 240px;max-width:360px;display:grid;gap:4px}
+.sendrow input[type=email]{width:100%;font:15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--ink);border-radius:2px;padding:9px 12px}
+.sendrow input[type=email]:focus{outline:2px solid var(--accent);outline-offset:1px}
+.sendrow .err{margin:0;font-size:13px;color:var(--alarm);min-height:0}
+.sendrow .err.ok{color:var(--dwy)}
+.sendrow .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
+.sendrow .send[aria-busy="true"]{opacity:.7;cursor:progress}
+.sendrow .send{text-decoration:none;cursor:pointer;white-space:nowrap;align-self:flex-start;padding-block:11px}
+.sendrow .send[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+
+/* top issue strip */
+body.spa .tracker{order:-1;flex:none;max-height:none;overflow:visible;margin:0;padding:6px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--rule)}
+body.spa .tracker[hidden]{display:none}
+body.spa .tracker h3{position:static;margin:0;padding:0;background:none;white-space:nowrap}
+.tscroll{height:62px;overflow-y:auto;scroll-behavior:smooth;position:relative}
+.tscroll ol{list-style:none;margin:0;padding:17px 0;display:grid;gap:0}
+.tscroll li{height:28px;line-height:28px;border-bottom:none!important;padding:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.tscroll li.now{color:var(--ink);font-weight:600}
+.tscroll li.done:not(.now){color:var(--muted)}
+.tscroll.more-up{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 20px);mask-image:linear-gradient(to bottom,transparent 0,#000 20px)}
+.tscroll.more-down{-webkit-mask-image:linear-gradient(to top,transparent 0,#000 20px);mask-image:linear-gradient(to top,transparent 0,#000 20px)}
+.tscroll.more-up.more-down{-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 18px,#000 calc(100% - 18px),transparent 100%)}
+body.spa section[data-view="run"]{gap:8px}
+
+/* tracker merged into the control strip */
+.ctrls.thin{align-items:center}
+.ctrl-mid{flex:1;min-width:0;display:flex;justify-content:center}
+.ctrl-mid .ctrl-label[hidden]{display:none}
+body.spa .ctrl-mid .tracker{display:block;width:100%;max-width:560px;padding:0;margin:0;border:none;background:none;grid-template-columns:none}
+body.spa .ctrl-mid .tracker[hidden]{display:none}
+.ctrl-mid .tscroll{height:58px;text-align:center}
+.ctrl-mid .tscroll ol{padding:15px 0}
+.ctrl-mid .tscroll.more-up{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.4) 0,#000 16px);mask-image:linear-gradient(to bottom,rgba(0,0,0,.4) 0,#000 16px)}
+.ctrl-mid .tscroll.more-down{-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.4) 0,#000 16px);mask-image:linear-gradient(to top,rgba(0,0,0,.4) 0,#000 16px)}
+.ctrl-mid .tscroll.more-up.more-down{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.4) 0,#000 16px,#000 calc(100% - 16px),rgba(0,0,0,.4) 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.4) 0,#000 16px,#000 calc(100% - 16px),rgba(0,0,0,.4) 100%)}
+
+.fallback{margin-top:12px;border:1px solid var(--rule);border-left:3px solid var(--accent);background:var(--bg);padding:12px 14px;display:grid;gap:8px}
+.fallback[hidden],.linkbtn[hidden]{display:none}
+.fb-h{margin:0;font-weight:600}
+.fb-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center}
+.fb-row.fb-body{align-items:start}
+.fb-k{font:600 11px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.fb-v{font-family:var(--f-mono);font-size:13px;user-select:all;overflow-wrap:anywhere}
+.fallback textarea{width:100%;font:13px/1.45 var(--f-mono);color:var(--ink);background:var(--panel);border:1px solid var(--rule);padding:8px;resize:vertical}
+.fb-copy{padding:5px 10px;font-size:11px}
+.linkbtn{background:none;border:none;padding:0;margin-top:8px;font:14px var(--f-body);color:var(--accent-ink);text-decoration:underline;cursor:pointer;justify-self:start}
+@media (max-width:520px){.fb-row{grid-template-columns:minmax(0,1fr) auto}.fb-k{grid-column:1/-1}}
+
+</style>
+<div class="wrap">
+<header class="head"><div>
+<div class="eyebrow">Jared Parmenter Consulting · Tech Triage</div>
+<h1>What seems to be <em>the problem?</em></h1>
+<p class="sub no-print" id="intro"></p>
+</div></header>
+<nav class="tabs" role="tablist" aria-label="Views"><button role="tab" id="tab-run" data-tab="run" aria-selected="true">Answer the questions</button><button role="tab" id="tab-chart" data-tab="chart" aria-selected="false">Flowchart</button><button role="tab" id="tab-script" data-tab="script" aria-selected="false">All questions</button><button role="tab" id="tab-traces" data-tab="traces" aria-selected="false">Examples</button></nav>
+<section data-view="run"><div class="runner"><div class="stagecol"><div class="ctrls thin"><button class="btn icon" id="back" aria-label="Back" title="Back">←</button><div class="ctrl-mid"><div class="ctrl-label" id="ctrlLabel"></div><div class="tracker" id="tracker" hidden></div></div><button class="btn icon" id="restart" aria-label="Start over" title="Start over">↻</button></div><div class="stage" id="stage"></div><div id="live" class="sr" aria-live="polite"></div></div>
+<aside class="side"><div><h3>Answers so far</h3><ol class="crumbs" id="crumbs"></ol></div></aside></div></section>
+<section data-view="chart" hidden><div class="chart" id="chart"></div><div class="leaves" id="leaves"></div></section>
+<section data-view="script" hidden><ol class="script" id="script"></ol></section>
+<section data-view="traces" hidden><div class="traces" id="traces"></div></section>
+<p class="foot">Time estimates are typical, not quotes. Every engagement is confirmed in writing before work starts.</p>
+</div>
+<script>
+const C={"store": "fsp-tab", "flag": "\u2691 existing mess", "qword": "Question", "why": "Why I ask:", "unsure": "Not sure", "probeWord": "follow-up", "probeHead": "Follow-up", "sizeName": "Size check", "sizeNote": "Only asked if what you have now needs sorting.", "thenResult": "your result", "startHint": "Your answers for this issue will appear here.", "part1": "Step 1", "part2": "Step 2", "dtNeeds": "What you provide", "dtDeliv": "What you get", "dtCost": "Time", "dtNext": "What happens next", "lfNeeds": "You provide", "lfDeliv": "You get", "lfCost": "Time", "showNext": false, "lanes": {"fast": "First things first", "me": "Just you", "team": "Your team"}, "rules": "<b>How to read this.</b> Start at Q1. Each answer points to another question or to a colored box, a recommended first step. Not sure? Try the italic follow-up. If what you have now needs sorting (<b>\u2691</b>), the size check (S) comes before your result: a modest cleanup becomes part 1 of a two-part plan, and a big one starts with a Checkup.", "nextHead": "Next step", "dtRec": "My recommendation", "dtHow": "How long", "dtGet": "What you get", "dtNeed": "What I need from you", "hideTabs": true, "dtPrice": "", "dtMine": "", "spa": true, "multi": true, "issues": [{"group": "Learning", "items": [["I want to get better at a skill", "3"], ["Using AI", "3"], ["Learning code", "3"], ["Demonstrating proficiency / pursuing certification with an app", "3"]]}, {"group": "Design & web", "items": [["I need a new website design", "DESIGN_FE"], ["I need help with a logo", "DESIGN_FE"], ["My website is too slow", "DESIGN_BE"], ["I want a new feature for my website", "DESIGN_BE"], ["Updating my WordPress website", "DESIGN_BE"]]}, {"group": "Accounts & access", "items": [["Regaining access to an account", "2"], ["Handling passwords / 2-factor authentication", "3"], ["Family / parents' access", "4"]]}, {"group": "Email, files & sync", "items": [["A problem with my email", "1"], ["Syncing issue (email, calendars, files)", "3"], ["Backing up my devices securely", "3"], ["Disorganization", "3", true]]}, {"group": "Software", "items": [["Installing or setting up software", "3"], ["Accessibility", "3"], ["Using Google / Outlook / AWS platforms", "3"]]}, {"group": "Devices & security", "items": [["Hardware related", "DANGER"], ["Viruses / malware", "DANGER"], ["Computer crashing", "DANGER"], ["Installing new hardware", "3"]]}, {"group": "", "other": true, "items": [["My problem doesn't really fit any of these", "1"]]}], "introTpl": "Let's figure out what kind of issue(s) you're experiencing.", "pickNote": "It's OK if not \u2014 this tool will help you articulate the problem.", "danger": {"title": "This isn't work I take on", "paras": ["I've chosen not to do this kind of work. There are too many things that can go wrong outside my control, it doesn't pay well as an hourly job, and, more importantly, I don't enjoy it.", "If you're stuck and not sure where to begin, I'm open to a paid consultation where I help you isolate the problem as best I can. I make no guarantees about the outcome, and I require payment up front."], "prompt": "You can submit this issue for me to consider. If so, explain the situation here:", "placeholder": "What's happening, when it started, and what you've tried so far.", "button": "Email this to Jared", "altPre": "Or email me directly:", "email": "jared.parmenter@gmail.com", "summary": "Danger zone: outside the work I take on. A paid, no-guarantee consultation may be possible."}, "dtDisc": "Discovery call", "discYes": "Yes \u2014 a free 15-minute call before any billed work starts.", "discNo": "Not needed \u2014 we can get started right away.", "cta": {"head": "Your summary", "title": "Email these results to Jared", "lead": "This sends your answers and my recommendations to me so we can pick a starting point.", "call": "At least one of these needs a free 15-minute discovery call.", "check": "Add a message", "placeholder": "Your name, another way to reach you, and anything else I should know", "button": "Email results to Jared", "subject": "What seems to be the problem? \u2014 my summary"}, "fallback": {"lead": "Oops \u2014 I can't seem to generate an email for you in this environment yet. Paste this into your email client:"}, "hideQnum": true};
+const L={"RESCUE": {"name": "Rescue", "kind": "Emergency response", "who": "alarm", "whoTag": "I do it \u00b7 urgent", "rec": "I contain the problem right away, then we secure your accounts.", "how": "A few hours to 2 days. I usually start within 24 hours.", "get": "A secure setup again, and a short note on what happened.", "need": "Access to your devices, your recovery email and phone, and permission to reset passwords.", "disc": false}, "FIX": {"name": "On-the-spot fix", "kind": "A single, well-defined task", "who": "dfy", "whoTag": "I do it", "rec": "I fix the issue for you.", "how": "Usually a few hours, done the same day to within a week. You get a flat quote first.", "get": "The issue is resolved, plus a short note on what I changed.", "need": "The device, your logins, and the account holder's OK.", "disc": false}, "AUTO": {"name": "Automation setup", "kind": "Set it up so it runs itself", "who": "dfy", "whoTag": "I do it", "rec": "I set things up so the issue takes care of itself.", "how": "Usually a few hours. You get a flat quote first.", "get": "Folders, rules, and syncing that keep things tidy without you, plus a one-page note on how it works.", "need": "Your device, your logins, and 20 minutes to agree on the rules.", "disc": false}, "CLEANUP": {"name": "Cleanup", "kind": "Sorting out what's there now", "who": "dfy", "whoTag": "I do it", "rec": "First, I sort out what you have now.", "how": "Usually a few hours. You get a flat quote first.", "get": "Everything sorted into a structure we agree on, plus a note on what moved where.", "need": "Access to the files or accounts, and 30 minutes to agree on what to keep.", "disc": false}, "COACHING": {"name": "Coaching", "kind": "One-on-one sessions", "who": "dwy", "whoTag": "Together \u2192 on your own", "rec": "One-on-one coaching, so you can handle the issue yourself.", "how": "Usually 4 one-hour sessions over 1\u20133 months, by phone, Zoom, or in person.", "get": "A skill you keep, plus a personal checklist.", "need": "Your time, a little practice between sessions, and your real files and accounts.", "disc": false}, "CARE": {"name": "Care", "kind": "Ongoing support", "who": "dfy", "whoTag": "I do it + together", "rec": "Ongoing support: I handle the issue for you each month.", "how": "A few reserved hours a month, 3-month minimum.", "get": "A written list of what's covered, and a monthly summary.", "need": "One point of contact and standing access.", "disc": false}, "CHECKUP_ME": {"name": "Checkup", "kind": "A planning session \u00b7 for one person", "who": "dwy", "whoTag": "Together", "rec": "We conduct a Checkup to determine what you want changed.", "how": "About 1 hour, by phone or Zoom.", "get": "A plan of attack.", "need": "Your time and attention.", "disc": false}, "CHECKUP_TEAM": {"name": "Team checkup", "kind": "A planning engagement \u00b7 for a team", "who": "dwy", "whoTag": "Together", "rec": "Team checkup: I meet with each person involved and map how the work gets done today.", "how": "", "get": "An estimate for a short-term contract.", "need": "A sit-down or video meeting with each person uniquely affected.", "disc": true}, "BUILD": {"name": "Build", "kind": "A custom tool or automation", "who": "dfy", "whoTag": "I do it", "rec": "I build a custom tool or automation for your team.", "how": "Usually 2\u20138 weeks. You get a fixed quote first.", "get": "A working solution, a quick-reference guide, and a handoff session.", "need": "An owner who signs off, real sample data, and system access.", "disc": true}, "WORKSHOP": {"name": "Workshop", "kind": "Team training", "who": "diy", "whoTag": "I teach you", "rec": "A hands-on training session for your team.", "how": "Usually a half-day, with 1\u20132 weeks to prepare.", "get": "A live session, exercises, a reference sheet, and a recording.", "need": "Time on the team's calendar, an attendee list, and real work examples.", "disc": true}, "MURKY": {"name": "Not sure yet", "kind": "Start with a Checkup", "who": "dwy", "whoTag": "Together", "rec": "We start with a Checkup to figure out what you actually need.", "how": "About 1 hour, by phone or Zoom. For a team, 2\u20134 weeks.", "get": "A plan of attack.", "need": "Your time and attention.", "disc": false}, "DANGER": {"name": "Danger zone", "kind": "Outside what I take on", "who": "alarm", "whoTag": "Danger zone", "rec": "Danger zone: not work I take on.", "how": "", "get": "", "need": ""}, "DESIGN_FE": {"name": "Design", "kind": "Front-end design work", "who": "dfy", "whoTag": "I do it", "rec": "Front-end design work: a new look for your website, or a logo.", "how": "A logo takes days; a new site design usually takes 3\u20138 weeks. You get a fixed quote first.", "get": "The finished design, live, plus a short handoff.", "need": "Your goals, any brand materials, and a few examples you like.", "disc": true}, "DESIGN_BE": {"name": "Back-end development", "kind": "Back-end web work", "who": "dfy", "whoTag": "I do it", "rec": "Back-end web work: speeding up your site, adding a feature, or updating WordPress.", "how": "Small fixes take days; larger features take a few weeks. You get a fixed quote first.", "get": "The fix or feature, live and tested, plus a short handoff.", "need": "Access to your site and hosting, and a description of what isn't working.", "disc": true}};
+const Q={"1": {"lane": "fast", "q": "Which best describes the issue?", "dim": "Anything urgent comes first, and an existing mess changes the plan", "a": [["Something's broken or acting strange", "2"], ["Everything works, but something's gotten out of hand", "3", true], ["I want something new, or to get better at something", "3"]], "probe": {"q": "Does everything still work the way it did last week?", "a": [["No, something stopped working", "2"], ["Yes, but there's a pile of old stuff", "3", true], ["Yes, I just want more from my tech", "3"]]}}, "2": {"lane": "fast", "q": "Has the issue come with odd logins, charges, pop-ups, or missing files?", "dim": "Telling a security problem from an aging device", "a": [["Yes", "RESCUE"], ["No, just slow or glitchy", "FIX"]], "probe": {"q": "Do you reuse one password across accounts?", "a": [["Yes", "RESCUE"], ["No", "FIX"]]}}, "3": {"lane": "fast", "q": "Does the issue affect only you, or other people too?", "dim": "Help for one person or for a team", "a": [["Just me / my household", "4"], ["A team or staff", "8"]], "probe": {"q": "Who else deals with the issue in a normal week?", "a": [["Nobody", "4"], ["Other people", "8"], ["Still not sure", "MURKY"]]}}, "4": {"lane": "me", "q": "Does the issue have a discrete yes/no solution?", "dim": "Is the solution one clear goal, or more like a general wish for an outcome you'd have to explain?", "a": [["Yes \u2014 there's a clear, visible success/failure state", "5"], ["No \u2014 it's more an issue of taste, degree, or feeling", "7"]], "probe": {"q": "If the issue were solved tomorrow, what would you notice first?", "a": [["I could do something that I cannot do today", "5"], ["I could do something much more effectively that's hard or nearly impossible today", "7"]]}, "hint": "For example:<span class=\"hl\">the computer turns on \u2014 or it doesn't;</span><span class=\"hl\">the phone syncs successfully \u2014 or not;</span><span class=\"hl\">you can send emails \u2014 or nope, no email.</span>"}, "5": {"lane": "me", "q": "Is the issue a one-time thing, or will it keep coming up?", "dim": "One-time task or ongoing need", "a": [["One-time", "FIX"], ["Keeps coming up", "6"]], "probe": {"q": "When did the issue last come up? When will it come up next?", "a": [["No next time", "FIX"], ["Soon, or regularly", "6"]]}}, "6": {"lane": "me", "q": "The next time the issue comes up, who should handle it?", "dim": "I handle it, you learn it, or it runs itself", "a": [["I'd like you to handle it", "CARE"], ["I want to learn to handle it myself", "COACHING"], ["Set things up so the issue handles itself", "AUTO"]], "probe": {"q": "Would you rather have ongoing help, learn to handle the issue yourself, or have it automated?", "a": [["Ongoing help", "CARE"], ["Learn to handle the issue myself", "COACHING"], ["Have the fix automated", "AUTO"]]}}, "7": {"lane": "me", "q": "Is the issue mostly about your habits, or a big pile of old stuff?", "dim": "Building habits or sorting a backlog", "a": [["Habits or skills", "COACHING"], ["A big pile", "CHECKUP_ME"], ["Both", "COACHING", true]], "probe": {"q": "How many accounts, devices, or years are involved?", "a": [["Under 3, recent", "COACHING"], ["3+ accounts or 10+ years", "CHECKUP_ME"], ["Not sure", "MURKY"]]}}, "8": {"lane": "team", "q": "Does the issue have a discrete yes/no solution?", "dim": "Is the solution one clear goal, or more like a general wish for an outcome you'd have to explain?", "a": [["Yes \u2014 there's a clear, visible success/failure state", "9"], ["No \u2014 it's more an issue of taste, degree, or feeling", "CHECKUP_TEAM"]], "probe": {"q": "Roughly how many hours a week does the issue cost your team?", "a": [["About {hours} hours", "9"], ["No idea", "CHECKUP_TEAM"]]}, "hint": "For example:<span class=\"hl\">the computer turns on \u2014 or it doesn't;</span><span class=\"hl\">the phone syncs successfully \u2014 or not;</span><span class=\"hl\">you can send emails \u2014 or nope, no email.</span>"}, "9": {"lane": "team", "q": "What does the issue need: a one-time setup, a better repeated process, or ongoing help?", "dim": "What shape the work takes", "a": [["One-time setup", "FIX"], ["A repeated process", "10"], ["Ongoing help", "12"], ["More than one", "CHECKUP_TEAM"]], "probe": {"q": "What still needs doing six months from now?", "a": [["Nothing", "FIX"], ["The same task", "10"], ["Questions and upkeep", "12"]]}}, "10": {"lane": "team", "q": "Could your team handle the issue well if their jobs depended on it?", "dim": "Training people or fixing the tools", "a": [["No, they lack the skill", "WORKSHOP"], ["Yes, the tools slow them", "11"]], "probe": {"q": "Does anyone on the team already handle the issue well?", "a": [["No one", "WORKSHOP"], ["Someone does", "11"]]}}, "11": {"lane": "team", "q": "Has anyone written down, step by step, how your team handles the issue today?", "dim": "Ready to build, or plan first", "a": [["Yes, step by step", "BUILD"], ["No", "CHECKUP_TEAM"]], "probe": {"q": "Could you send me that write-up this week?", "a": [["Yes", "BUILD"], ["No", "CHECKUP_TEAM"]]}}, "12": {"lane": "team", "q": "Can you list what monthly help with the issue would cover?", "dim": "Clear ongoing needs, or plan first", "a": [["Yes, a clear list", "CARE"], ["No, \u201cjust be around\u201d", "CHECKUP_TEAM"]], "probe": {"q": "Name three things you'd have called me about last month.", "a": [["Names three", "CARE"], ["Fewer than three", "CHECKUP_TEAM"]]}}};
+const S={"q": "How long would it take you to sort the existing mess by hand?", "dim": "Whether the cleanup can be quoted now", "a": [["A weekend or less", "SMALL"], ["Longer than that", "BIG"]], "probe": {"q": "Roughly how many files, emails, or years are involved?", "a": [["Hundreds, a few years", "SMALL"], ["Thousands, or 10+ years", "BIG"]]}};
+const SIZED=["FIX", "COACHING", "CARE", "WORKSHOP", "AUTO"];
+const TRACES=[{"n": 1, "ask": "\u201cI need better computer hygiene. My files are a mess everywhere.\u201d", "path": [[1, "Gotten out of hand"], [3, "Just me"], [4, "No (\u201ceverywhere\u201d)"], [7, "Habits or skills"], ["S", "A weekend or less"]], "leaf": "TWO:COACHING", "alt": "3+ cloud accounts or 10+ years \u2192 Checkup", "note": "First I sort what's there now. Then we build habits together so it stays that way."}, {"n": 2, "ask": "\u201cI'm adding a second line and need to set it up on my old phone.\u201d", "path": [[1, "Want something new"], [3, "Just me"], [4, "Yes"], [5, "One-time"]], "leaf": "FIX", "note": "A single task with a clear finish. Your carrier store may also do this at no charge, so it's worth bundling with other small tasks."}, {"n": 3, "ask": "\u201cI want to get better at AI.\u201d", "path": [[1, "Get better at something"], [3, "Just me"], [4, "No"], [7, "Habits or skills"]], "leaf": "COACHING", "note": "The first session finds the work AI should help with. If that turns out to be a business process, a team Checkup fits better."}, {"n": 4, "ask": "\u201cSame password for 20 years, and now my computer is acting funny.\u201d", "path": [[1, "Broken or acting strange"], [2, "Not sure \u2192 reuse one password? Yes"]], "leaf": "RESCUE", "note": "Secure things first: check the device, reset key passwords, turn on two-step login. Habits and tools come after."}, {"n": 5, "ask": "\u201cI'm tech-savvy but awful at task lists. I want to level up my paper-and-pencil system.\u201d", "path": [[1, "Get better at something"], [3, "Just me"], [4, "Not sure \u2192 vague"], [7, "Habits or skills"]], "leaf": "COACHING", "note": "Two or three sessions to design a paper-and-digital system that fits how you already work."}, {"n": 6, "ask": "\u201cCan you help me organize a backlog of 1.5 million emails from a few decades?\u201d", "path": [[1, "Gotten out of hand"], [3, "Just me"], [4, "No (\u201corganized\u201d)"], [7, "A big pile"]], "leaf": "CHECKUP_ME", "note": "First we find out which accounts are involved, what must be kept (tax, legal, family), and what \u201corganized\u201d means to you. Then we plan the cleanup."}, {"n": 7, "ask": "A small warehousing business wants ongoing help, plus a better way for the team to batch shipping loads.", "path": [[1, "Gotten out of hand"], [3, "A team"], [8, "Not sure \u2192 hours lost each week? No idea"]], "leaf": "CHECKUP_TEAM", "note": "Several people and a process to improve. The order is: interview the team and map the process, then build, then train, then ongoing support."}, {"n": 8, "ask": "\u201cMy computer's documents are messy, and I want to get better at organizing them without so much manual work.\u201d", "path": [[1, "Gotten out of hand"], [3, "Just me"], [4, "Yes"], [5, "Keeps coming up"], [6, "I want to learn it"], ["S", "A weekend or less"]], "leaf": "TWO:COACHING", "alt": "\u201cSet it up so it runs itself\u201d \u2192 Cleanup + automatic setup", "note": "Two parts. First I sort out the documents you have now. Then I teach you a system, or set one up that runs on its own, so it doesn't pile up again."}];
+
+/* Shared engine. Expects globals: C (labels), L (leaves), Q (questions), S (size check), SIZED (leaves that get a size check when backlog is flagged), TRACES. */
+const isLeaf = k => k in L;
+const TWO = k => k.startsWith("TWO:");
+function leafChip(k){
+  if(TWO(k)){const p=k.slice(4);return `<span class="leafchip dfy">${L.CLEANUP.name}</span> + <span class="leafchip ${L[p].who}">${L[p].name}${sfx(p)}</span>`}
+  return `<span class="leafchip ${L[k].who}">${L[k].name}${sfx(k)}</span>`}
+function sfx(k){return k==="CHECKUP_ME"?" · 1":k==="CHECKUP_TEAM"?" · team":k==="AUTO"?" · auto":""}
+function target(k,flag){
+  if(k==="S") return `<span class="goto">→ S</span>`;
+  if(TWO(k)||isLeaf(k)) return leafChip(k);
+  return `<span class="goto">→ ${k}</span>${flag?`<span class="flag">${C.flag}</span>`:""}`}
+function lname(k){return TWO(k)?`${L.CLEANUP.name}, then ${L[k.slice(4)].name}${sfx(k.slice(4))}`:isLeaf(k)?L[k].name+sfx(k):(k==="S"?C.sizeName:C.qword+" "+k)}
+
+/* ---------- runner ---------- */
+const MULTI=!!C.multi;
+const fresh=()=>({cur:MULTI?"0":"1",probing:false,backlog:false,pend:null,team:false,n:1,i:1,issue:null,results:[]});
+let st=fresh(), hist=[];
+const stage=document.getElementById("stage"), crumbs=document.getElementById("crumbs");
+const clone=o=>JSON.parse(JSON.stringify(o));
+function resolve(k){ // apply the backlog size check before sized leaves
+  if(isLeaf(k) && st.backlog && SIZED.includes(k) && st.cur!=="S"){st.pend=k;return "S"}
+  if(k==="BIG") return st.team?"CHECKUP_TEAM":"CHECKUP_ME";
+  if(k==="SMALL") return "TWO:"+st.pend;
+  return k}
+function leafBlock(k,noDisc){const l=L[k];
+  const row=(lbl,v,cls)=>v?`<dt>${lbl}</dt><dd${cls?` class="${cls}"`:""}>${v}</dd>`:"";
+  return `<dl class="facts">${row(C.dtRec,l.rec,"rec")}${noDisc?"":row(C.dtDisc,l.disc==null?"":(l.disc?C.discYes:C.discNo))}${row(C.dtHow,l.how,"time")}${row(C.dtPrice,l.price,"time")}${row(C.dtGet,l.get)}${row(C.dtNeed,l.need)}${row(C.dtMine,l.mynext,"next")}</dl>`}
+const issueTag=()=>MULTI&&st.n>1?`Issue #${st.i} · `:"";
+function recText(k){return k==="DANGER"?C.danger.summary:TWO(k)?`${L.CLEANUP.rec} Then: ${L[k.slice(4)].rec}`:L[k].rec}
+function intro(){const el=document.getElementById("intro"); if(!el||!C.introTpl) return;
+  const who=st.cur==="0"?"your issue":(st.n>1?`issue #${st.i}`:"your issue");
+  el.textContent=C.introTpl.replace("{n}",who)}
+function tracker(){const el=document.getElementById("tracker"); if(!el) return;
+  const lab=document.getElementById("ctrlLabel");
+  if(!MULTI||st.n<2||st.cur==="0"||st.cur==="SUMMARY"){el.hidden=true;if(lab)lab.hidden=false;return} el.hidden=false; if(lab)lab.hidden=true;
+  let rows="";for(let j=1;j<=st.n;j++){const r=st.results[j-1];
+    rows+=`<li class="${r?"done":"pending"}${j===st.i?" now":""}"><b>Issue #${j}:</b> ${r?`<span class="rname">${r.name}</span>`:(j===st.i?"in progress\u2026":"\u2014")}${r&&r.issue?` <span class="iss">(${r.issue})</span>`:""}</li>`}
+  el.innerHTML=`<div class="tscroll" id="tscroll" aria-label="Your issues"><ol>${rows}</ol></div>`;
+  requestAnimationFrame(()=>{const sc=document.getElementById("tscroll"),cur=sc&&sc.querySelector("li.now");if(!cur)return;
+    sc.scrollTop=cur.offsetTop-(sc.clientHeight-cur.offsetHeight)/2;
+    const upd=()=>{sc.classList.toggle("more-up",sc.scrollTop>2);sc.classList.toggle("more-down",sc.scrollHeight-sc.clientHeight-sc.scrollTop>2)};
+    sc.addEventListener("scroll",upd);upd();});}
+function leafFooter(){ if(!MULTI) return "";
+  if(st.i<st.n) return `<div class="nextissue"><button class="btn primary" data-nextissue="1">Next: issue #${st.i+1} \u2192</button></div>`;
+  return `<div class="nextissue"><button class="btn primary" data-summary="1">See my summary \u2192</button></div>`}
+function summaryScreen(){
+  const needCall=st.results.some(r=>r&&r.disc);
+  const items=st.results.map((r,j)=>`<li><div class="sm-top"><b>Issue #${j+1}</b><span class="sm-name">${r?r.name:"Not finished"}</span></div>${r&&r.issue?`<div class="sm-iss">${r.issue}</div>`:""}${r?`<p class="sm-rec">${r.rec}</p>`:""}${r&&r.disc?`<div class="sm-disc">Free 15-minute discovery call</div>`:""}</li>`).join("");
+  return `<div class="summary"><div class="dxhead"><h2>${C.cta.head}</h2><span class="dxcat">${st.n} issue${st.n>1?"s":""}</span></div>
+    <ol class="sm-list">${items}</ol>
+    <div class="cta"><h3 class="cta-h">${C.cta.title}</h3><p class="cta-p">${C.cta.lead}${needCall?" "+C.cta.call:""}</p>
+    <label class="cta-check"><input type="checkbox" id="ctaAdd"> ${C.cta.check}</label>
+    <div class="cta-row" id="ctaRow" hidden><label for="ctaNote" class="sr">${C.cta.check}</label><input type="text" id="ctaNote" placeholder="${C.cta.placeholder}"></div>
+    ${sendRow("cta",C.cta.button)}</div></div>`}
+function sendRow(p,label){return `<div class="sendrow"><div class="from"><label for="${p}From" class="sr">Your email address</label><input type="email" id="${p}From" placeholder="Your email address" autocomplete="email" aria-describedby="${p}Err"><p class="err" id="${p}Err" aria-live="polite"></p></div><input type="text" class="hp" id="${p}Hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><a class="btn primary send" id="${p}Send" role="button" aria-disabled="true" target="_blank" rel="noopener">${label}</a></div><div class="fallback" id="${p}Fb" hidden></div><button class="linkbtn" id="${p}Again" type="button" hidden>Didn't open? Show the email text</button>`}
+const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+const SEND_ENDPOINT="/api/send";
+function gate(p,build){const f=document.getElementById(p+"From"),a=document.getElementById(p+"Send"),err=document.getElementById(p+"Err"),fb=document.getElementById(p+"Fb"),again=document.getElementById(p+"Again");if(!f||!a)return;
+  const label0=a.textContent;
+  const mail=()=>{const m=build(f.value.trim());return {...m,href:`mailto:${C.danger.email}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`}};
+  const upd=()=>{const ok=validEmail(f.value);a.setAttribute("aria-disabled",String(!ok));
+    if(ok){a.href=mail().href;err.textContent=""}else a.removeAttribute("href")};
+  const showFb=()=>{const m=mail();
+    fb.innerHTML=`<p class="fb-h">${C.fallback.lead}</p>
+      <div class="fb-row"><span class="fb-k">To</span><span class="fb-v" id="${p}FbTo">${C.danger.email}</span><button class="btn fb-copy" type="button" data-copy="${p}FbTo">Copy</button></div>
+      <div class="fb-row"><span class="fb-k">Subject</span><span class="fb-v" id="${p}FbSubj"></span><button class="btn fb-copy" type="button" data-copy="${p}FbSubj">Copy</button></div>
+      <div class="fb-row fb-body"><span class="fb-k">Message</span><textarea id="${p}FbBody" readonly rows="7"></textarea><button class="btn fb-copy" type="button" data-copy="${p}FbBody">Copy</button></div>`;
+    fb.querySelector(`#${p}FbSubj`).textContent=m.subject; fb.querySelector(`#${p}FbBody`).value=m.body;
+    fb.hidden=false; again.hidden=true; fb.scrollIntoView({block:"nearest",behavior:"smooth"})};
+  f.addEventListener("input",()=>{if(a.textContent!==label0){a.textContent=label0;err.classList.remove("ok");err.textContent=""} upd(); if(!fb.hidden) showFb()});
+  const detectBlur=()=>{let left=false; const onBlur=()=>{left=true};
+    window.addEventListener("blur",onBlur,{once:true});
+    setTimeout(()=>{window.removeEventListener("blur",onBlur); if(left) again.hidden=false; else showFb();},1600)};
+  a.addEventListener("click",e=>{
+    if(!validEmail(f.value)){e.preventDefault();err.textContent="Enter a valid email address so I can reply.";f.focus();return}
+    if(!window.fetch){detectBlur();return}
+    e.preventDefault();
+    const m=mail(),hp=document.getElementById(p+"Hp");
+    a.textContent="Sending…";a.setAttribute("aria-busy","true");err.classList.remove("ok");err.textContent="";
+    const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),10000);
+    fetch(SEND_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},signal:ctl.signal,
+      body:JSON.stringify({from:f.value.trim(),subject:m.subject,body:m.body,hp:hp?hp.value:""})})
+      .then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+      .then(()=>{clearTimeout(t);a.textContent="Sent ✓";a.setAttribute("aria-disabled","true");a.removeAttribute("aria-busy");a.removeAttribute("href");
+        err.classList.add("ok");err.textContent=`On its way — I'll reply to ${f.value.trim()}.`})
+      .catch(()=>{clearTimeout(t);a.textContent=label0;a.removeAttribute("aria-busy");upd();
+        window.open(mail().href,"_blank","noopener");detectBlur()})});
+  again.addEventListener("click",showFb);
+  fb.addEventListener("click",async e=>{const b=e.target.closest("[data-copy]");if(!b)return;const el=document.getElementById(b.dataset.copy);
+    const txt=el.value!==undefined&&el.tagName==="TEXTAREA"?el.value:el.textContent;
+    try{await navigator.clipboard.writeText(txt);b.textContent="Copied"}catch(_){ if(el.tagName==="TEXTAREA"){el.select()}else{const r=document.createRange();r.selectNodeContents(el);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)} b.textContent="Press Ctrl/\u2318+C"}
+    setTimeout(()=>{b.textContent="Copy"},2200)});
+  return ()=>{upd(); if(!fb.hidden) showFb()}}
+function summaryText(note){
+  const lines=st.results.map((r,j)=>r?`Issue #${j+1}${r.issue?` (${r.issue})`:""}: ${r.name}\n  ${r.rec}${r.disc?"\n  Discovery call: yes":""}${r.dnote?`\n  Details: ${r.dnote}`:""}`:`Issue #${j+1}: not finished`);
+  return lines.join("\n\n")+(note?`\n\nNotes:\n${note}`:"")}
+function wireCta(){const ta=document.getElementById("ctaNote"),cb=document.getElementById("ctaAdd"),row=document.getElementById("ctaRow");if(!cb)return;
+  const upd=gate("cta",from=>({subject:C.cta.subject,body:`From: ${from}\n\n`+summaryText(cb.checked?ta.value:"")}));
+  cb.addEventListener("change",()=>{row.hidden=!cb.checked;if(cb.checked)ta.focus();upd()});
+  ta.addEventListener("input",upd);}
+function renderInner(){
+  const mine=hist.filter(h=>h.i===st.i&&h.q!=="0");
+  crumbs.innerHTML = mine.length? mine.map(h=>`<li>${C.hideQnum?"":`<b>${h.q==="PICK"?"Issue":h.q==="S"?"S":"Q"+h.q}</b>`}${h.label}</li>`).join("") : `<li style="color:var(--muted)">${C.startHint}</li>`;
+  document.getElementById("back").disabled = !hist.length && !st.probing;
+  intro(); tracker();
+  document.querySelector(".ctrls").hidden = MULTI && st.cur==="0";
+  document.body.classList.toggle("compact", !!C.spa && st.cur!=="0");
+  const k=st.cur;
+  if(k==="0"){
+    const opts=Array.from({length:9},(_,j)=>`<option value="${j+2}">${j+2}</option>`).join("");
+    stage.innerHTML=`${C.hideQnum?"":`<div class="qnum">${C.qword} 0</div>`}<div class="qtext">Are you calling for help on just one issue, or multiple?</div>
+      <div class="answers"><button class="ans" data-q0="1"><span>Just one</span></button>
+      <div class="ans multi"><label for="nIssues" class="sr">Number of issues</label><select id="nIssues">${opts}</select><span>separate issues</span><button class="btn primary" data-q0="many">Continue</button></div></div>`;return}
+  if(k==="PICK"){
+    stage.innerHTML=`<div class="qnum">${C.hideQnum?(MULTI&&st.n>1?`Issue #${st.i}`:""):issueTag()+"Pick the closest match"}</div><div class="qtext">Does ${st.n>1?`issue #${st.i}`:"your issue"} fit into one of these categories?</div><p class="why okline">${C.pickNote}</p>
+      <div class="groups">${C.issues.map((g,gi)=>`<div class="grp${g.other?" other":""}">${g.group?`<h4>${g.group}</h4>`:""}<div class="answers">${g.items.map((it,ii)=>`<button class="ans" data-iss="${gi}.${ii}"><span>${it[0]}</span></button>`).join("")}</div></div>`).join("")}</div>`;return}
+  if(TWO(k)){
+    stage.innerHTML=`<div class="leaf">${issueTag()?`<div class="qnum">Issue #${st.i}</div>`:""}${dxHead(k)}${(()=>{const d=L["CLEANUP"].disc,d2=L[k.slice(4)].disc;if(d==null&&d2==null)return "";return `<dl class="facts"><dt>${C.dtDisc}</dt><dd>${(d||d2)?C.discYes:C.discNo}</dd></dl>`})()}<div class="parts"><div class="part"><div class="partlbl">${C.part1}</div>${leafBlock("CLEANUP",true)}</div>
+      <div class="part"><div class="partlbl">${C.part2}</div>${leafBlock(k.slice(4),true)}</div></div>${leafFooter()}</div>`;return}
+  if(k==="SUMMARY"){stage.innerHTML=summaryScreen();return}
+  if(k==="DANGER"){stage.innerHTML=dangerCard()+leafFooter();wireDanger();return}
+  if(isLeaf(k)){stage.innerHTML=`<div class="leaf">${issueTag()?`<div class="qnum">Issue #${st.i}</div>`:""}${dxHead(k)}${leafBlock(k)}${leafFooter()}</div>`;return}
+  const n=k==="S"?S:Q[k];
+  const lbl=C.hideQnum?(MULTI&&st.n>1?`Issue #${st.i}`:""):`${issueTag()}${k==="S"?C.sizeName:C.qword+" "+k}${n.lane&&!MULTI?" \u00b7 "+C.lanes[n.lane]:""}`;
+  let h=`${lbl?`<div class="qnum">${lbl}</div>`:""}
+    <div class="qtext">${n.q}</div>${n.hint?`<p class="qhint">${n.hint}</p>`:""}<p class="why"><i>${C.why}</i> ${n.dim}</p><div class="answers">`;
+  if(!st.probing){
+    h+=n.a.map(([t,x,f],i)=>ansBtn(t,"i",i)).join("");
+    h+=`<button class="ans unsure" data-unsure="1"><span>${C.unsure}</span></button></div>`;
+  } else {
+    h+=`</div><div class="probe"><div class="qnum">${C.probeHead}</div><div class="qtext">${n.probe.q}</div><div class="answers">`+
+      n.probe.a.map(([t,x,f],i)=>ansBtn(t,"p",i)).join("")+`</div></div>`;
+  }
+  stage.innerHTML=h;
+}
+/* ---------- single-page frame: dock, pinned "doesn't fit", scroll hint ---------- */
+let hover=false, lastScroll=0, hintTimer=null;
+const STOP_SVG=`<svg class="stopsvg" viewBox="0 0 120 120" role="img" aria-label="Stop"><polygon points="35,4 85,4 116,35 116,85 85,116 35,116 4,85 4,35" fill="var(--alarm)"/><polygon points="38,11 82,11 109,38 109,82 82,109 38,109 11,82 11,38" fill="none" stroke="#fff" stroke-width="3"/><g fill="#fff"><rect x="41" y="30" width="9" height="34" rx="4.5"/><rect x="52" y="24" width="9" height="40" rx="4.5"/><rect x="63" y="26" width="9" height="38" rx="4.5"/><rect x="74" y="33" width="8.5" height="31" rx="4.25"/><path d="M41 56 h41.5 v14 c0 14 -9 24 -21 24 c-10 0 -15 -5 -20 -13 l-12 -17 c-2.5 -3.5 1 -8 5 -5.5 l6.5 5 z"/></g></svg>`;
+function dangerCard(){const d=C.danger;
+  return `<div class="leaf danger">${issueTag()?`<div class="qnum">Issue #${st.i}</div>`:""}
+  <div class="dz-head">${STOP_SVG}<div><div class="dz-eyebrow">Danger zone</div><h2 class="dz-title">${d.title}</h2></div></div>
+  ${d.paras.map(p=>`<p class="dz-p">${p}</p>`).join("")}
+  <label class="dz-label" for="dzText">${d.prompt}</label>
+  <textarea id="dzText" rows="5" placeholder="${d.placeholder}"></textarea>
+  ${sendRow("dz",d.button)}</div>`}
+function wireDanger(){const ta=document.getElementById("dzText");if(!ta)return;
+  if(st.results[st.i-1]&&st.results[st.i-1].dnote) ta.value=st.results[st.i-1].dnote;
+  const upd=gate("dz",from=>({subject:`Danger zone request${st.issue?": "+st.issue:""}`,body:`From: ${from}\n\n${ta.value}`}));
+  ta.addEventListener("input",()=>{if(st.results[st.i-1]) st.results[st.i-1].dnote=ta.value;upd&&upd()});}
+function ansBtn(t,kind,i){
+  if(t.includes("{hours}")){const [pre,post]=t.split("{hours}");
+    const opts=Array.from({length:16},(_,j)=>`<option value="${j}"${j===2?" selected":""}>${j}</option>`).join("");
+    return `<div class="ans multi"><span>${pre.trim()}</span><label for="hrs${kind}${i}" class="sr">Hours</label><select id="hrs${kind}${i}" class="hrs">${opts}</select><span>${post.trim()}</span><button class="btn primary" data-${kind}="${i}">Continue</button></div>`}
+  return `<button class="ans" data-${kind}="${i}"><span>${t}</span></button>`}
+function dxHead(k){const nm=TWO(k)?`${L.CLEANUP.name} + ${L[k.slice(4)].name}`:L[k].name;
+  return C.dtDisc?`<div class="dxhead"><h2>${C.nextHead}</h2><span class="dxcat">${nm}</span></div>`:`<h2>${C.nextHead}</h2>`}
+let userAct=false;
+function render(){
+  renderInner();
+  document.body.classList.toggle("q0", st.cur==="0");
+  document.body.classList.toggle("sumview", st.cur==="SUMMARY");
+  const live=document.getElementById("live");
+  const head=stage.querySelector(".probe .qtext")||stage.querySelector(".qtext, .dxhead, .dz-title, .leaf > h2");
+  if(head){head.setAttribute("tabindex","-1"); if(userAct){head.focus({preventScroll:true});} if(live) live.textContent=head.textContent;}
+  wireCta();
+  if(!C.spa) return;
+  const lab=document.getElementById("ctrlLabel"); lab.innerHTML="";
+  const q=stage.querySelector(":scope > .qnum, :scope > .leaf > .qnum"); if(q) lab.appendChild(q);
+  const dock=document.createElement("div"); dock.className="dock";
+  const other=stage.querySelector(".grp.other");
+  if(other){dock.innerHTML=`<button class="ortab" type="button" tabindex="-1" aria-label="Scroll down for more"><span class="t">Or\u2026</span><span class="a" aria-hidden="true">\u2193</span></button>`;dock.appendChild(other)}
+  else{dock.classList.add("bare");dock.innerHTML=`<button class="scrollhint" type="button" aria-label="Scroll down for more">\u2193</button>`}
+  stage.appendChild(dock);
+  stage.scrollTop=0; lastScroll=0; updateHint();
+}
+function updateHint(){ const d=stage.querySelector(".dock"); if(!d) return;
+  const more=stage.scrollHeight-stage.clientHeight-stage.scrollTop>6;
+  d.classList.toggle("hint", more && (hover || Date.now()-lastScroll<1500)); }
+if(C.spa){
+  document.body.classList.add("spa");
+  let lastTop=0;
+  stage.addEventListener("scroll",()=>{const t=stage.scrollTop;if(t>lastTop) lastScroll=Date.now(); else lastScroll=0; lastTop=t;updateHint();clearTimeout(hintTimer);hintTimer=setTimeout(updateHint,1600)});
+  stage.addEventListener("mousemove",e=>{const r=stage.getBoundingClientRect();const v=(e.clientY-r.top)/r.height>0.6;if(v!==hover){hover=v;updateHint()}});
+  stage.addEventListener("mouseleave",()=>{hover=false;updateHint()});
+  stage.addEventListener("click",e=>{if(e.target.closest(".dock.hint .scrollhint, .dock.hint .ortab")){e.stopPropagation();stage.scrollBy({top:stage.clientHeight*0.7,behavior:"smooth"})}},true);
+  window.addEventListener("resize",updateHint);
+}
+function tgt(x,f){ // live preview of where an answer goes (used only by flowchart/script)
+  if(x==="BIG") return leafChip(st.team?"CHECKUP_TEAM":"CHECKUP_ME");
+  if(x==="SMALL") return leafChip("TWO:"+st.pend);
+  return target(x,f)}
+function go(x,label,f){
+  hist.push({q:st.cur,i:st.i,label,snap:clone({...st,probing:false})});
+  if(f) st.backlog=true;
+  if(x==="8") st.team=true;
+  const nxt=resolve(x); st.cur=nxt; st.probing=false;
+  if(MULTI&&(isLeaf(nxt)||TWO(nxt))) st.results[st.i-1]={rec:recText(nxt),issue:st.issue,name:nxt==="DANGER"?"Danger Zone":TWO(nxt)?`${L.CLEANUP.name} + ${L[nxt.slice(4)].name}`:L[nxt].name,disc:TWO(nxt)?!!(L.CLEANUP.disc||L[nxt.slice(4)].disc):!!L[nxt].disc};
+  render();}
+stage.addEventListener("click",e=>{
+  let b=e.target.closest("button");
+  if(!b){const row=e.target.closest(".ans.multi");if(row&&!e.target.closest("select,label")) b=row.querySelector("button");}
+  if(!b) return; userAct=true;
+  if(b.dataset.q0){
+    const n=b.dataset.q0==="1"?1:+document.getElementById("nIssues").value;
+    hist.push({q:"0",i:1,label:"",snap:clone(st)}); st.n=n; st.i=1; st.cur="PICK"; render(); return}
+  if(b.dataset.iss){const [gi,ii]=b.dataset.iss.split(".").map(Number);const it=C.issues[gi].items[ii];
+    st.issue=C.issues[gi].other?null:it[0]; go(it[1],it[0],it[2]); return}
+  if(b.dataset.summary){hist.push({q:"SUM",i:st.i,label:"",snap:clone(st)});st.cur="SUMMARY";render();return}
+  if(b.dataset.nextissue){hist.push({q:"NEXT",i:st.i,label:"",snap:clone(st)});
+    Object.assign(st,{i:st.i+1,cur:"PICK",backlog:false,pend:null,team:false,issue:null,probing:false}); render(); return}
+  const n=st.cur==="S"?S:Q[st.cur];
+  if(b.dataset.unsure){st.probing=true;render();return}
+  let t,x,f;
+  if(b.dataset.i!==undefined){[t,x,f]=n.a[+b.dataset.i]}
+  else if(b.dataset.p!==undefined){[t,x,f]=n.probe.a[+b.dataset.p];t=C.unsure+" → "+t}
+  else return;
+  if(t.includes("{hours}")){const sel=b.parentElement.querySelector("select.hrs");t=t.replace("{hours}",sel?sel.value:"?")}
+  go(x,t,f);
+});
+document.getElementById("back").onclick=()=>{userAct=true; if(st.probing){st.probing=false}else if(hist.length){st=hist.pop().snap} render() };
+document.getElementById("restart").onclick=()=>{userAct=true;hist=[];st=fresh();render()};
+
+/* ---------- flowchart ---------- */
+function card(k){const n=k==="S"?S:Q[k];
+  return `<div class="card${n.lane==="fast"?" alarm":""}${k==="S"?" size":""}"><div class="n">${k==="S"?C.sizeName:"Q"+k}</div><div class="q">${n.q}</div><ul>`+
+    n.a.map(([t,x,f])=>`<li><span>${t}</span>${chartT(x,f)}</li>`).join("")+
+    `</ul><div class="pr">${C.unsure}? <i>${n.probe.q}</i>`+n.probe.a.map(([t,x,f])=>`<div class="row"><span>${t}</span>${chartT(x,f)}</div>`).join("")+`</div></div>`}
+function chartT(x,f){
+  if(x==="BIG") return `<span class="leafchip dwy">Checkup</span>`;
+  if(x==="SMALL") return `<span class="leafchip dfy">${L.CLEANUP.name}</span> + ${C.thenResult}`;
+  return target(x,f)}
+const lanes=[["fast",C.lanes.fast,["1","2","3","S"]],["me",C.lanes.me,["4","5","6","7"]],["team",C.lanes.team,["8","9","10","11","12"]]];
+document.getElementById("chart").innerHTML=lanes.map(([c,label,ks])=>{
+  let cells=ks.map(card);
+  if(c==="fast") cells.push(`<div class="rules">${C.rules}</div>`);
+  if(c==="me") cells.push(`<div class="empty"></div>`);
+  return `<div class="lane ${c}"><div class="lane-label">${label}</div>${cells.join("")}</div>`}).join("");
+document.getElementById("leaves").innerHTML=Object.entries(L).map(([k,l])=>`<div class="lf ${l.who}"><h4>${l.name}${k==="AUTO"?" · auto":""}</h4><div class="tag">${l.whoTag} · ${l.kind}</div>
+  <p>${l.rec}</p><p class="time"><b>${C.dtHow}</b>${l.how}</p>${l.price?`<p class="time"><b>${C.dtPrice}</b>${l.price}</p>`:""}<p><b>${C.dtGet}</b>${l.get}</p><p><b>${C.dtNeed}</b>${l.need}</p>${l.mynext?`<p><b>${C.dtMine}</b>${l.mynext}</p>`:""}</div>`).join("");
+
+/* ---------- script ---------- */
+const order=["1","2","3","4","5","6","7","8","9","10","11","12","S"];
+document.getElementById("script").innerHTML=order.map(k=>{const n=k==="S"?S:Q[k];
+  const nm=x=>x==="BIG"?"Checkup":x==="SMALL"?`${L.CLEANUP.name} + ${C.thenResult}`:lname(x);
+  return `<li><div class="sq"><b>${k}.</b>${n.q}</div><div class="dim">${k==="S"?C.sizeNote+" ":""}${C.why} ${n.dim}</div><ul>`+
+  n.a.map(([t,x,f])=>`<li>${t} → ${nm(x)}${f?` <span class="flag">${C.flag}</span>`:""}</li>`).join("")+
+  `<li class="pb">${C.unsure} → “${n.probe.q}” `+n.probe.a.map(([t,x,f])=>`${t} → ${nm(x)}${f?` (${C.flag})`:""}`).join(" · ")+`</li></ul></li>`}).join("");
+
+/* ---------- traces ---------- */
+document.getElementById("traces").innerHTML=TRACES.map(t=>`<div class="tr"><div class="ask"><b>#${t.n}</b>${t.ask}</div>
+  <div class="path">${t.path.map(([q,a])=>`<span class="step"><b>${q==="S"?"S":"Q"+q}</b>${a}</span><span class="arrow">→</span>`).join("")}${leafChip(t.leaf)}${t.alt?`<span class="arrow">or</span><span class="step">${t.alt}</span>`:""}</div>
+  <p class="fixnote">${t.status?`<span class="status ${t.status==="Clean"?"":"fixed"}">${t.status}</span> `:""}${t.note}</p></div>`).join("");
+
+/* ---------- tabs ---------- */
+function show(tab){document.querySelectorAll("[data-view]").forEach(s=>s.hidden=s.dataset.view!==tab);
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  try{localStorage.setItem(C.store,tab)}catch(e){}}
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>show(b.dataset.tab));
+let start="run"; try{start=localStorage.getItem(C.store)||"run"}catch(e){}
+if(["chart","script","traces"].includes(location.hash.slice(1))) start=location.hash.slice(1);
+if(C.hideTabs){start="run";document.querySelector(".tabs").hidden=true}
+show(start); render();
+
+</script>
+
+</body></html>

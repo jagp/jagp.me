@@ -2,3 +2,7 @@
 *.scssc
 .sass-cache/*
 *.codekit
+
+# Worker tooling
+node_modules/
+.wrangler/
