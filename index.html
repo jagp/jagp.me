@@ -11,6 +11,8 @@
     <link rel="stylesheet" href="bower_components/bootstrap/css/bootstrap.css">
     <link rel="stylesheet" type="text/css" href="css/portfolio.css">
     <link rel="stylesheet" href="css/fontello.css">
+    <link rel="stylesheet" href="css/mode-toggle.css"> <!-- plain CSS, no CodeKit build step -->
+    <script src="js/mode-toggle.js" defer></script>
     <link rel="icon" href="favicon@128x128.png">
 
     <script src="https://code.jquery.com/jquery.js"></script>
@@ -57,7 +59,23 @@
                     <li><a href="#contact">Contact</a></li>
                 </ul><!-- Navbar Links -->
             </div> <!-- Navbar-collapse -->
+
+            <!-- Mode toggle: lives outside .navbar-collapse so it stays visible on phones
+                 (collapse.js is never loaded, so the collapsed menu can't open). See js/mode-toggle.js -->
+            <div class="mode-toggle">
+                <!-- One switch: "2014" label, track with the peg, "2026" label. It never reaches checked. -->
+                <button type="button" class="mode-toggle-switch" role="switch" aria-checked="false"
+                        aria-label="2026 mode" aria-controls="mode-toggle-panel">
+                    <span class="mode-toggle-label is-current" aria-hidden="true">2014</span>
+                    <span class="mode-toggle-track" aria-hidden="true"><span class="mode-toggle-peg"></span></span>
+                    <span class="mode-toggle-label" aria-hidden="true">2026</span>
+                </button>
+            </div>
         </nav><!-- Navbar -->
+
+        <!-- Mode toggle's response toast. A direct child of <header>, not of .mode-toggle, so it can
+             sit BEHIND the navbar and slide out from under it. See css/mode-toggle.css "Toast". -->
+        <div class="mode-toggle-panel" id="mode-toggle-panel" role="status" aria-live="polite" hidden></div>
 
     </header>
 
