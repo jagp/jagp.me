@@ -6,8 +6,12 @@ body {
     font-size: 1.125em; 
     line-height: 1.3;
 }
+// Brandon Grotesque, by its Typekit name first; the old name only matches a locally installed copy.
+// Used by the navbar here and the headings in portfolio.scss ("Headings").
+$brand-font: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif;
+
 .navbar {
-    font-family: "Brandon Grotesque", "Helvetica Neue", sans-serif;
+    font-family: $brand-font;
     text-transform: uppercase;
     font-weight: bold;
 }
