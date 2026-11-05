@@ -20,6 +20,12 @@ test('gtag.js loader is in <head>, async, with the measurement ID', () => {
     assert.match(loader[0], /\basync\b/, 'gtag.js loader should be async so it never blocks rendering');
 });
 
+// Bug shipped until 2026: the page still ran the old Universal Analytics tag (analytics.js,
+// UA-23040358-1). Google shut UA down in July 2023, so the site recorded nothing for years.
+test('no legacy Universal Analytics tag (analytics.js / UA- IDs)', () => {
+    assert.doesNotMatch(headWithoutComments, /analytics\.js|['"]UA-\d+-\d+['"]/);
+});
+
 // Run the inline snippet in a sandbox and check what it queues for gtag.js to send.
 // A typo in the ID or a missing config call would silently record nothing in GA.
 test('inline gtag snippet queues js + config for the measurement ID', () => {
