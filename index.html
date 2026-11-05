@@ -12,6 +12,9 @@
     <link rel="stylesheet" type="text/css" href="css/portfolio.css">
     <link rel="stylesheet" href="css/fontello.css">
     <link rel="stylesheet" href="css/mode-toggle.css"> <!-- plain CSS, no CodeKit build step -->
+    <!-- Red ink (stopgap "2026 mode"): an editor's markup over the 2014 page. See css/red-ink.css -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
+    <link rel="stylesheet" href="css/red-ink.css">
     <script src="js/mode-toggle.js" defer></script>
     <link rel="icon" href="favicon@128x128.png">
 
@@ -35,7 +38,7 @@
     </script>
 </head>
 
-<body>
+<body class="red-ink"> <!-- remove this class to hide the red-ink markup (css/red-ink.css) -->
 
     <header class="fixer">
 
@@ -153,7 +156,7 @@
 
     <section class="present banner">
         <aside>I am in a constant state of learning.</aside>
-        <h1>Presently<small>I'm polishing my web design and development skills.</small></h1>
+        <h1><del class="ink-strike">Presently</del><ins class="ink-insert">In 2014, I was...</ins><small>I'm polishing my web design and development skills.</small></h1>
         <p>My most recent projects are developing an upbeat, attention-grabbing website for <a href="#work">Mi Mexico Lindo Grill</a>, and overhauling this personal website.</p>
         <p>After a career in social media, web management, and digital content production from 2010-2014, I'm now taking the time to <b>grow some new synapses</b>.</p>
         <p>It was a big decision, full of enormous challenges, and exciting opportunities.  But, I love learning, and I'm embracing a life of forward momentum!</p>
