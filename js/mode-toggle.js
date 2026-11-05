@@ -14,7 +14,9 @@
  *
  * Two audiences:
  *   - visitors see only the friendly toast
- *   - anyone with DevTools open gets the "API" story: the GET, the 202 Accepted, the sprint
+ *   - anyone with DevTools open gets the "API" story, tagged [mode switch] and written to
+ *     make sense without watching the page: the switch to 2026 being requested, the GET,
+ *     the 202 Accepted, that the site stays in 2014 mode, the sprint
  *     board, and how many days the ticket has been pending since FILED_ON (the backstop date,
  *     counted in the browser so it stays current without further commits)
  *
@@ -33,6 +35,8 @@
     var LEAVE_MS = 450;                     // slide-in length (= the peg's return); keep equal to --leave-time in the CSS
     var MS_PER_DAY = 86400000;
     var REQUEST = 'GET /api/site?mode=2026';
+    var LOG_TAG = '[mode switch]';          // prefix on each console line, so the log reads on its own
+    var LOG_TAG_STYLE = 'color: #1295ff; font-weight: bold;';
 
     /* Whole days from `date` to today.
      * Both ends are local midnights, so the count ticks over at the
@@ -66,11 +70,11 @@
             toggle.classList.add('is-alert');                        // CSS swells the peg, then turns it into a "!"...
             panel.innerHTML = '&#x1F6A7; 2026 refresh coming soon!'; // ...as the toast peeks out (construction sign)
             panel.hidden = false;
-            console.log(
-                '%c202 Accepted%c ' + REQUEST + '\n' +
-                '2026 mode is under construction.\n' +
+            console.log(                                             // the outcome, readable without seeing the page
+                '%c' + LOG_TAG + '%c %c202 Accepted%c ' + REQUEST + '\n' +
+                '2026 mode is under construction, so the site stays in 2014 mode.\n' +
                 "It's on the sprint board! Ticket filed Nov 3, 2026, " + pendingPhrase(daysSince(FILED_ON)) + '.',
-                'color: #7fd37f; font-weight: bold;', 'color: inherit;'
+                LOG_TAG_STYLE, '', 'color: #7fd37f; font-weight: bold;', 'color: inherit;'
             );
             setTimeout(hide, HOLD_MS);
         }
@@ -94,7 +98,10 @@
             if (busy) { return; }
             busy = true;
             toggle.classList.add('is-loading', 'is-struggling');     // CSS starts the push against resistance
-            console.log('%c' + REQUEST, 'color: #b1b1b1;');
+            console.log(                                             // what was asked for, readable without seeing the page
+                '%c' + LOG_TAG + '%c Switching from 2014 mode to 2026 mode... %c' + REQUEST,
+                LOG_TAG_STYLE, '', 'color: #b1b1b1;'
+            );
             setTimeout(respond, FAKE_LATENCY_MS);
         });
     }
