@@ -72,7 +72,7 @@
             panel.hidden = false;
             console.log(                                             // the outcome, readable without seeing the page
                 '%c' + LOG_TAG + '%c %c202 Accepted%c ' + REQUEST + '\n' +
-                '2026 mode is under construction, so the site stays in 2014 mode.\n' +
+                '2014 mode currently accepting revisions, see below\n' +
                 "It's on the sprint board! Ticket filed Nov 3, 2026, " + pendingPhrase(daysSince(FILED_ON)) + '.',
                 LOG_TAG_STYLE, '', 'color: #7fd37f; font-weight: bold;', 'color: inherit;'
             );
