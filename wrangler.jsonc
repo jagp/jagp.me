@@ -1,0 +1,13 @@
+{
+  // jagp.me — static site served as an assets-only Cloudflare Worker.
+  // The name must match the Worker in the Cloudflare dashboard.
+  "name": "jagp-me",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "."
+  },
+  // Required by `npx wrangler preview`, which Workers Builds runs on
+  // non-production branches. Empty is fine: an assets-only Worker has no
+  // vars or bindings for Previews to re-declare.
+  "previews": {}
+}
