@@ -68,6 +68,7 @@
             panel.hidden = false;
             console.log(
                 '%c202 Accepted%c ' + REQUEST + '\n' +
+                '2026 mode is under construction.\n' +
                 "It's on the sprint board! Ticket filed Nov 3, 2026, " + pendingPhrase(daysSince(FILED_ON)) + '.',
                 'color: #7fd37f; font-weight: bold;', 'color: inherit;'
             );
