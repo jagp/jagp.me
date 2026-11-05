@@ -104,3 +104,27 @@ section small {
     }
 }
 
+
+
+/*------ Headings ------ */
+// Every heading, and the small/span text inside one, uses Brandon Grotesque at 20% larger
+// than the 2014 sizes.
+//   - font: `section h1` and `small` are listed so this beats _fonts.scss's Arial Black rule
+//     ("section h1, button, small"), which is more specific than a bare h1
+//   - sizes: each size the 2014 site relied on is restated x $heading-scale. Bootstrap sets
+//     h1-h6 (36/30/24/18/14/12px, also used by .h1-.h6 classes) and _fonts.scss sets
+//     section small to 18px. A small inside h4-h6 (outside a section) is a percentage of its
+//     heading in Bootstrap, and spans inherit, so those scale along with their heading.
+$heading-scale: 1.2;
+
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
+section h1, small {
+    font-family: $brand-font;
+}
+h1, .h1 { font-size: 36px * $heading-scale; }
+h2, .h2 { font-size: 30px * $heading-scale; }
+h3, .h3 { font-size: 24px * $heading-scale; }
+h4, .h4 { font-size: 18px * $heading-scale; }
+h5, .h5 { font-size: 14px * $heading-scale; }
+h6, .h6 { font-size: 12px * $heading-scale; }
+section small { font-size: 18px * $heading-scale; }

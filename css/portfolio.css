@@ -346,3 +346,29 @@ section small {
   font-size: 2rem; }
   .socialmedia span:hover {
     color: #1295ff; }
+
+/*------ Headings ------ */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6,
+section h1, small {
+  font-family: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif; }
+
+h1, .h1 {
+  font-size: 43.2px; }
+
+h2, .h2 {
+  font-size: 36px; }
+
+h3, .h3 {
+  font-size: 28.8px; }
+
+h4, .h4 {
+  font-size: 21.6px; }
+
+h5, .h5 {
+  font-size: 16.8px; }
+
+h6, .h6 {
+  font-size: 14.4px; }
+
+section small {
+  font-size: 21.6px; }
