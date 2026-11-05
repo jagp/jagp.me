@@ -33,7 +33,7 @@
     top: .25rem;                                 /* level with the .identity logo box: both span 4.8px-46.4px, */
     left: 50%;                                   /* so the switch and its shadow stay inside the white bar */
     transform: translateX(-50%);
-    font-family: "Brandon Grotesque", "Helvetica Neue", sans-serif;
+    font-family: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif;
     text-transform: uppercase;
     font-weight: bold;
     z-index: 2;
@@ -174,7 +174,7 @@
     padding: .6rem 1rem;
     background: #2f2f2f;
     color: white;
-    font-family: "Brandon Grotesque", "Helvetica Neue", sans-serif;
+    font-family: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif;
     font-size: .95rem;
     font-weight: bold;
     box-shadow: 5px 5px 0 0 #555555;
