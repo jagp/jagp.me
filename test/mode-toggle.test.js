@@ -1,0 +1,77 @@
+// The 2014/2026 mode switch (js/mode-toggle.js, css/mode-toggle.css) and the red-ink layer (css/red-ink.css).
+'use strict';
+process.env.TZ = 'America/New_York';      // fixed zone, so the daylight-saving test means the same everywhere
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { read } = require('./helpers');
+const toggle = require('../js/mode-toggle.js');   // under Node it exports its pure pieces instead of touching the page
+
+const day = (year, monthIndex, date, hour = 12) => new Date(year, monthIndex, date, hour);
+
+/* --- The "pending N days" counter -------------------------------------------------------- */
+
+test('daysSince counts whole days from the filing date', () => {
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 3)), 0);          // the day it was filed
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 3, 23)), 0);      // late the same evening
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 4, 0)), 1);       // just after midnight
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2027, 10, 3)), 365);        // a year on
+});
+
+test('daysSince is not thrown off by daylight saving time', () => {
+    // Nov 3 2026 -> Mar 15 2027 crosses the March "spring forward" (a 23-hour day): 27+31+31+28+15 = 132.
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2027, 2, 15)), 132);
+});
+
+test('daysSince never goes negative (visitor clock set before the filing date)', () => {
+    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2020, 0, 1)), 0);
+});
+
+test('pendingPhrase reads naturally for 0, 1 and many days', () => {
+    assert.equal(toggle.pendingPhrase(0), 'filed today');
+    assert.equal(toggle.pendingPhrase(1), 'pending 1 day');
+    assert.equal(toggle.pendingPhrase(2), 'pending 2 days');
+});
+
+/* --- JS and CSS timings that must match ----------------------------------------------------
+   The script waits for CSS animations to finish before its next step; each pair is marked
+   "keep equal" in the code. A mismatch makes steps overlap or leaves a visible gap. */
+
+const css = read('css/mode-toggle.css');
+const cssMs = (name) => {
+    const match = css.match(new RegExp(`--${name}:\\s*(\\d+)ms`));
+    assert.ok(match, `--${name} not found in css/mode-toggle.css`);
+    return Number(match[1]);
+};
+
+test('JS step timings match their CSS animation lengths', () => {
+    assert.equal(toggle.timing.STRUGGLE_MS, cssMs('struggle-time'), 'STRUGGLE_MS vs --struggle-time');
+    assert.equal(toggle.timing.UNBANG_MS, cssMs('unbang-time'), 'UNBANG_MS vs --unbang-time');
+    assert.equal(toggle.timing.LEAVE_MS, cssMs('leave-time'), 'LEAVE_MS vs --leave-time');
+});
+
+/* --- CSS rules that already broke once --------------------------------------------------- */
+
+// _header.scss has `.navbar button { margin-right: 10vw !important }`. The override only wins with
+// equal or higher specificity; renaming the switch's class once dropped it and pushed the switch
+// 64px off-center.
+test('the switch cancels the 2014 navbar button margin with a 2-class selector', () => {
+    assert.match(css, /\.mode-toggle \.mode-toggle-switch\s*\{\s*margin-right:\s*0 !important;/);
+});
+
+// The red ink must never move the 2014 layout. Two ways it broke during development:
+// a zero-width inline-block still grew the line (font metrics), and display:block moved the
+// insertion to the next line. The working combination is absolute + inline.
+test('red-ink insertions are absolute AND inline, so they take up no space and stay in place', () => {
+    const ink = read('css/red-ink.css');
+    const rule = ink.match(/\.red-ink ins\.ink-insert\s*\{([^}]*)\}/);
+    assert.ok(rule, '.red-ink ins.ink-insert rule not found');
+    assert.match(rule[1], /display:\s*inline;/);
+    assert.match(rule[1], /position:\s*absolute;/);
+});
+
+test('without body.red-ink the markup reads as the plain 2014 page', () => {
+    const ink = read('css/red-ink.css');
+    assert.match(ink, /(?:^|\n)del\.ink-strike\s*\{\s*text-decoration:\s*none;/);
+    assert.match(ink, /(?:^|\n)ins\.ink-insert\s*\{\s*display:\s*none;/);
+});
