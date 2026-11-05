@@ -35,14 +35,38 @@ $(document).ready( function() {
 		e.preventDefault();
 	});
 
-    //Adds a listener for scroll position related to hiding/showing navbar 
+    // Hiding/showing the navbar. It slides in when EITHER:
+    //   - the intro is (nearly) scrolled away: the blue bar's top is within ~1 navbar of the viewport top, or
+    //   - the visitor has been scrolling for REVEAL_AFTER_MS, wherever they are, so a slow scroll
+    //     through the tall intro doesn't leave the page without a navbar for ages.
+    // Once revealed by the timer it stays until the visitor is back at the very top.
+    var REVEAL_AFTER_MS = 500,
+        revealTimer = null,
+        revealedByTimer = false;
+
+    function scrollTop() { return window.pageYOffset || document.documentElement.scrollTop; }
+
+    // The intro's height changes once the Typekit fonts arrive and on resize, so re-measure then
+    // (it was measured once at document.ready, before the webfonts had loaded).
+    function measure() {
+        revealNavbarDistance = $(".intro").outerHeight() - (1.1 * navbarHeight);
+    }
+    $(window).on("load resize", measure);
+
+    function updateNavbar() {
+        var y = scrollTop();
+        if (y <= 0) { revealedByTimer = false; }
+        header.toggleClass("shower", y > revealNavbarDistance || revealedByTimer);
+    }
+
 	window.addEventListener('scroll', function(){
-	    var distanceY = window.pageYOffset || document.documentElement.scrollTop;
-	    if (distanceY > revealNavbarDistance) {
-			if (!header.hasClass("shower")) { header.addClass("shower"); }
-		} else {
-            if (header.hasClass("shower")) { header.removeClass("shower"); }
+        if (!revealTimer && !revealedByTimer && scrollTop() > 0) {   // first scroll of a gesture starts the clock
+            revealTimer = setTimeout(function() {
+                revealTimer = null;
+                if (scrollTop() > 0) { revealedByTimer = true; updateNavbar(); }
+            }, REVEAL_AFTER_MS);
         }
+        updateNavbar();
     });
     
 });
