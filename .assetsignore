@@ -1,0 +1,26 @@
+# Files Wrangler must NOT upload as public site assets.
+# wrangler.jsonc serves the repo root ("."), so everything here would
+# otherwise be published, including .git (whose packfiles exceed the
+# 25 MiB per-asset limit and fail the build).
+
+# Tooling and VCS
+.git
+.wrangler
+.claude
+.remember
+node_modules
+wrangler.jsonc
+.assetsignore
+.gitignore
+config.codekit
+package.json
+package-lock.json
+
+# Source and working notes (the site loads the compiled css/ and min/)
+*.scss
+.notes
+test
+VERSION
+
+# The Tech Triage Worker deploys separately from triage/
+triage
