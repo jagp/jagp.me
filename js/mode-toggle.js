@@ -40,9 +40,10 @@
 
     /* Whole days from `date` to today.
      * Both ends are local midnights, so the count ticks over at the
-     * visitor's midnight. Never negative, even if a clock is wrong. */
-    function daysSince(date) {
-        var now = new Date();
+     * visitor's midnight. Never negative, even if a clock is wrong.
+     * `now` is only passed by the tests (test/mode-toggle.test.js); the page uses the real time. */
+    function daysSince(date, now) {
+        now = now || new Date();
         var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()); // strip the time of day
         return Math.max(0, Math.round((today - date) / MS_PER_DAY));             // round absorbs DST hour shifts
     }
@@ -106,5 +107,13 @@
         });
     }
 
+    // Under Node (the tests) there is no page: hand over the pure pieces instead of wiring up the DOM.
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = {
+            FILED_ON: FILED_ON, daysSince: daysSince, pendingPhrase: pendingPhrase,
+            timing: { STRUGGLE_MS: STRUGGLE_MS, UNBANG_MS: UNBANG_MS, LEAVE_MS: LEAVE_MS }
+        };
+        return;
+    }
     init(); // the <script defer> tag in index.html means the DOM is already parsed here
 }());
