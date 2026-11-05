@@ -31,7 +31,9 @@ $gutter: 15px;
 }
 .intro .text {
     text-align: center;
-    width: 40%;
+    width: 90%;
+    max-width: 34em;       // sized to the text, not the window: the longest line needs ~32em, so it fits at any zoom
+    text-wrap: pretty;     // when a line must wrap (narrow screens), don't strand one word on its own
     margin: 5% auto 0 auto;
     @media screen and (max-width: 850px) {
         width: 80%;

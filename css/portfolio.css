@@ -277,7 +277,9 @@ a, span {
 
 .intro .text {
   text-align: center;
-  width: 40%;
+  width: 90%;
+  max-width: 34em;
+  text-wrap: pretty;
   margin: 5% auto 0 auto; }
   @media screen and (max-width: 850px) {
     .intro .text {
