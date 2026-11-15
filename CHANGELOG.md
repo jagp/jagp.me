@@ -4,8 +4,8 @@
 
 ### Added
 
-- add the GA4 Google tag (G-L3YDQWWWTS) and tests for it
+- Google Analytics 4 tracking (G-L3YDQWWWTS)
 
 ### Fixed
 
-- remove the dead Universal Analytics tag (UA-23040358-1)
+- Removed the retired Universal Analytics tag (UA-23040358-1)
