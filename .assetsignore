@@ -21,6 +21,3 @@ package-lock.json
 .notes
 test
 VERSION
-
-# The Tech Triage Worker deploys separately from triage/
-triage
