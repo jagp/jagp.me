@@ -33,6 +33,25 @@ test('pendingPhrase reads naturally for 0, 1 and many days', () => {
     assert.equal(toggle.pendingPhrase(2), 'pending 2 days');
 });
 
+/* --- What the 2026 routine says, per page --------------------------------------------------
+   The routine runs on both pages, so the toast and the console story name the page you're on. */
+
+test('toastHtml names the page the visitor is on', () => {
+    assert.equal(toggle.toastHtml('revisions'), '&#x1F6A7; 2026 refresh coming soon! Revisions are the current edition &#x270E;');
+    assert.equal(toggle.toastHtml('2014'), '&#x1F6A7; 2026 refresh coming soon! Meanwhile, see the revisions &#x270E;');
+});
+
+test('stayLine tells the console which edition the site stays in', () => {
+    assert.equal(toggle.stayLine('revisions'), 'Site stays in revisions mode (the 2014 build, marked up), see below');
+    assert.equal(toggle.stayLine('2014'), 'Site stays in 2014 mode (the archive); revisions are one stop over');
+});
+
+test('the per-page wording is pure ASCII (the pages have no charset)', () => {
+    for (const stop of ['revisions', '2014']) {
+        assert.doesNotMatch(toggle.toastHtml(stop) + toggle.stayLine(stop), /[^\x00-\x7F]/);
+    }
+});
+
 /* --- JS and CSS timings that must match ----------------------------------------------------
    The script waits for CSS animations to finish before its next step; each pair is marked
    "keep equal" in the code. A mismatch makes steps overlap or leaves a visible gap. */

@@ -54,6 +54,24 @@
         return 'pending ' + days + (days === 1 ? ' day' : ' days');
     }
 
+    /* What the 2026 routine says, by the page it runs on (`stop` = the page's data-stop:
+     * 'revisions' on index.html, '2014' on 2014/index.html).
+     *   WORDING.toast  the visitor-facing toast (HTML entities: the pages declare no charset)
+     *   WORDING.stay   the console line saying which edition the site stays in
+     * PLACEHOLDER: Jared may reword. */
+    var WORDING = {
+        revisions: {
+            toast: '&#x1F6A7; 2026 refresh coming soon! Revisions are the current edition &#x270E;',
+            stay: 'Site stays in revisions mode (the 2014 build, marked up), see below'
+        },
+        '2014': {
+            toast: '&#x1F6A7; 2026 refresh coming soon! Meanwhile, see the revisions &#x270E;',
+            stay: 'Site stays in 2014 mode (the archive); revisions are one stop over'
+        }
+    };
+    function toastHtml(stop) { return WORDING[stop].toast; }
+    function stayLine(stop) { return WORDING[stop].stay; }
+
     /* Wire up the switch. One run is a fixed timeline, so there is nothing to cancel:
      *   click -> [struggle + beat] -> respond -> [peek HOLD_MS] -> hide -> [UNBANG_MS] -> release -> [LEAVE_MS] -> ready
      * `busy` ignores clicks until the timeline has finished.
@@ -111,6 +129,7 @@
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = {
             FILED_ON: FILED_ON, daysSince: daysSince, pendingPhrase: pendingPhrase,
+            toastHtml: toastHtml, stayLine: stayLine,
             timing: { STRUGGLE_MS: STRUGGLE_MS, UNBANG_MS: UNBANG_MS, LEAVE_MS: LEAVE_MS }
         };
         return;
