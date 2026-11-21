@@ -135,7 +135,8 @@ existing format**, and the format is modernized **afterward**, for old and new a
    a Bootstrap grid tile opening a Bootstrap modal with title, client, sidebar facts, body
    copy and a carousel of captioned images. Per project, Jared supplies: title, client,
    sidebar facts, body copy, thumbnail, 3-8 slide images with captions, and whether it's a
-   featured (large) tile. This can ship before steps 2-5.
+   featured (large) tile. New projects go at the top of the grid, ahead of the 2014 nine.
+   This ships before steps 2-5.
 
 Steps 2-5 (2b) then convert every project, old and new:
 
