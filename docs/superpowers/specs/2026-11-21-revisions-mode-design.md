@@ -73,7 +73,9 @@ Jared picked **B**, built in **three batches**.
 | `/2014/` | `2014/index.html` | The 2014 original, frozen |
 | (any 404) | `404.html` | "Cut for length" page (batch 3) |
 
-The URL *is* the mode; nothing is stored in the browser.
+The URL *is* the mode. The only thing stored in the browser is a one-shot sessionStorage flag
+(`jagp-edition-switch`) that the toggle sets just before switching pages, so the page it lands
+on can keep its header shown through the switch; the landing page reads and deletes it at once.
 
 `2014/index.html` is the original 2014 markup (the "Presently" heading as it was, without
 the red-ink `del`/`ins` or the `red-ink` body class: red ink belongs to Revisions now) plus
