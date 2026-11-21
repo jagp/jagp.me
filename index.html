@@ -15,6 +15,7 @@
     <!-- Red ink (stopgap "2026 mode"): an editor's markup over the 2014 page. See css/red-ink.css -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
     <link rel="stylesheet" href="css/red-ink.css">
+    <link rel="stylesheet" href="css/revisions.css"> <!-- Revisions-only overrides; the 2014 archive never loads it -->
     <script src="js/mode-toggle.js" defer></script>
     <link rel="icon" href="favicon@128x128.png">
 
@@ -83,9 +84,7 @@
     </header>
 
     <section class="intro fullscreen">
-        <div class="headshot">
-            <img src="img/headshot-square.png" alt="My Headshot" />
-        </div>
+        <!-- PLACEHOLDER: new bio (intro + "In the Past" below) from Jared. The 2014 photo is gone for good. -->
         <div class="text">
             <h1>Hello, <small class="first-letter-bold">I'm Jared Ashton Gourley Parmenter</small></h1>
             <br />
@@ -101,6 +100,15 @@
           <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
           <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
     </section>
+
+    <!-- A section the 2014 page never had, inserted behind a red caret (css/revisions.css "New sections"). -->
+    <details class="revision-insert">
+        <summary><span class="revision-caret" aria-hidden="true">&#x2041;</span> Since 2014</summary>
+        <section class="banner">
+            <!-- PLACEHOLDER: first new section (title + copy from Jared) -->
+            <p>Twelve years of work to fill in here. Coming in the next revision.</p>
+        </section>
+    </details>
 
     <section class="work-grid" id="work">
         <div class="container">
@@ -160,14 +168,17 @@
         <p>My most recent projects are developing an upbeat, attention-grabbing website for <a href="#work">Mi Mexico Lindo Grill</a>, and overhauling this personal website.</p>
         <p>After a career in social media, web management, and digital content production from 2010-2014, I'm now taking the time to <b>grow some new synapses</b>.</p>
         <p>It was a big decision, full of enormous challenges, and exciting opportunities.  But, I love learning, and I'm embracing a life of forward momentum!</p>
+        <!-- PLACEHOLDER: correction pending (Code School is gone; Hack Design / Skillshare links dated) -->
         <p>With that in mind, I'm putting myself through <a href="https://www.codeschool.com/users/580700" target="new">Code School</a>,
             experiencing the <a href="http://mislav.uniqpath.com/poignant-guide/book/" target="new">Poignant side of Ruby</a>,
             hacking together new designs at <a href="https://hackdesign.org/" target="new">Hack Design</a>,
             and exploring typography and design principles at <a href="http://skillshare.com" target="new">Skillshare</a>.</p>
+        <!-- PLACEHOLDER: correction pending (the 2014 job hunt) -->
         <p>I'm currently looking for full-time employment, as of November 2014.  Are you interested in hiring a passionate, bright, energetic, professional <b>Junior Front-End Developer</b>?</p>
         <a href="#contact"><button class="btn btn-info">Let's connect!</button></a>
     </section>
 
+    <!-- PLACEHOLDER: correction pending (Twitter bird, old LinkedIn URL) -->
     <section class="socialmedia banner" id="contact">
         <div class="btn-group btn-group-justified">
             <a href="http://twitter.com/jared_parmenter" target="new"><span class="icon-twitter-bird"></span></a>

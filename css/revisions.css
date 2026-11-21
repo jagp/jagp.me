@@ -1,0 +1,66 @@
+/* Revisions page only (loaded by index.html, never by the 2014 archive at 2014/index.html).
+ * Plain CSS, outside the CodeKit build: css/portfolio.css is compiled from the SCSS and stays
+ * as it was in 2014, so every Revisions change is an override here instead.
+ * Spec: docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Batch 1". */
+
+/* --- Intro without the headshot -------------------------------------------------------
+   The 2014 intro stacked a round photo above the text inside a full-height section
+   (css/portfolio.css .intro / .headshot). With the photo gone, center the text block in
+   that height instead of leaving it hanging near the top. Width and font sizes at each
+   breakpoint still come from css/portfolio.css (.intro .text). */
+.intro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.intro .text { margin: 0 auto; }               /* the 5% top margin made room for the photo */
+
+/* --- New sections, marked with a proofreader's caret ------------------------------------
+   Sections the 2014 page never had are "inserted" the way an editor inserts text: a red
+   caret in the margin marks the spot, and clicking it opens what was inserted.
+   Markup (index.html):
+     <details class="revision-insert">
+       <summary><span class="revision-caret" aria-hidden="true">&#x2041;</span> Title</summary>
+       <section class="banner">...</section>
+     </details>
+   <details>/<summary> does the opening and closing, so it works by mouse, keyboard and with
+   JS off. The red and the handwriting come from the red-ink layer (--ink, --ink-font on
+   body.red-ink, css/red-ink.css). */
+.revision-insert {
+    background: #EDEDED;                          /* the 2014 light section color ($offwhite) */
+    border-top: 1px dashed var(--ink);            /* the cut where the insertion goes in */
+    border-bottom: 1px dashed var(--ink);
+}
+.revision-insert > summary {
+    position: relative;
+    padding: 1.2rem 10vw;                         /* lines up with .banner's side padding */
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-size: 1.6rem;
+    font-weight: 700;
+    list-style: none;                             /* hide the default triangle... */
+    cursor: pointer;
+}
+.revision-insert > summary::-webkit-details-marker { display: none; } /* ...Safari's too */
+.revision-insert > summary:focus-visible {
+    outline: 3px solid #0a5c86;                   /* same focus ring as the edition toggle */
+    outline-offset: -3px;
+}
+.revision-caret {
+    position: absolute;
+    left: calc(10vw - 1.6rem);                    /* out in the left margin, like a margin mark */
+    top: 50%;
+    translate: 0 -50%;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif; /* fonts that carry U+2041 */
+    font-size: 1.8rem;
+    transition: opacity 200ms ease-out;
+}
+.revision-insert[open] .revision-caret { opacity: .45; }  /* once opened, the mark has done its job (flipping it read as a "Y") */
+.revision-insert > section {
+    padding-top: 0;                               /* the summary above already opens the section */
+    color: #2f2f2f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .revision-caret { transition: none; }
+}

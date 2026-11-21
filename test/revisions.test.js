@@ -1,0 +1,25 @@
+// The Revisions page (index.html): the default page at /.
+// Rules from docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Batch 1".
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { read, pageReferences } = require('./helpers');
+
+const html = read('index.html');
+
+test('revisions page has no headshot', () => {
+    assert.doesNotMatch(html, /headshot/);
+});
+
+test('revisions page loads css/revisions.css', () => {
+    assert.ok(pageReferences('index.html').includes('css/revisions.css'));
+});
+
+// New sections open from a red proofreader's caret; the styles live in css/revisions.css.
+test('css/revisions.css styles the caret-marked sections', () => {
+    assert.match(read('css/revisions.css'), /\.revision-insert\b/);
+});
+
+test('revisions page has at least one caret-marked section', () => {
+    assert.match(html, /<details class="revision-insert">\s*<summary>\s*<span class="revision-caret" aria-hidden="true">&#x2041;<\/span>/);
+});
