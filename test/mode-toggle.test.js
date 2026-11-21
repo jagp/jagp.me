@@ -52,6 +52,42 @@ test('the per-page wording is pure ASCII (the pages have no charset)', () => {
     }
 });
 
+/* --- Following a stop link ----------------------------------------------------------------- */
+
+// Ctrl/Cmd-click (new tab), Shift-click (new window), Alt-click (download) and non-left buttons
+// belong to the browser; only a plain left click runs the slide-then-navigate.
+test('isPlainClick accepts only an unmodified left click', () => {
+    const click = (extra) => Object.assign({ button: 0, metaKey: false, ctrlKey: false, shiftKey: false, altKey: false }, extra);
+    assert.equal(toggle.isPlainClick(click({})), true);
+    for (const modifier of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+        assert.equal(toggle.isPlainClick(click({ [modifier]: true })), false, modifier);
+    }
+    assert.equal(toggle.isPlainClick(click({ button: 1 })), false, 'middle button');
+});
+
+// Arriving through the toggle, the new page starts with its header shown, so the header holds
+// still across the page change instead of sliding away (the new page loads at the top, where
+// portfolio.js keeps the header hidden).
+const fakeStorage = () => {
+    const items = {};
+    return { getItem: (key) => (key in items ? items[key] : null), setItem: (key, value) => { items[key] = String(value); }, removeItem: (key) => { delete items[key]; } };
+};
+
+test('an arrival mark is read once, then gone', () => {
+    const storage = fakeStorage();
+    assert.equal(toggle.takeArrival(storage), false, 'nothing marked yet');
+    toggle.markArrival(storage);
+    assert.equal(toggle.takeArrival(storage), true, 'marked by the page we came from');
+    assert.equal(toggle.takeArrival(storage), false, 'a reload later is an ordinary visit');
+});
+
+test('arrival marks survive storage that throws (private mode, blocked site data)', () => {
+    const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+    assert.doesNotThrow(() => toggle.markArrival(broken));
+    assert.equal(toggle.takeArrival(broken), false);
+    assert.equal(toggle.takeArrival(undefined), false);
+});
+
 /* --- JS and CSS timings that must match ----------------------------------------------------
    The script waits for CSS animations to finish before its next step; each pair is marked
    "keep equal" in the code. A mismatch makes steps overlap or leaves a visible gap. */
@@ -83,6 +119,14 @@ test('the stops cancel the 2014 navbar button margin with a 2-class selector', (
 test('css declares a cross-page view transition', () => {
     assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/);
 });
+
+// The arrival check in js/mode-toggle.js has to run before the first paint, or the View
+// Transition's "after" picture shows the header hidden and it slides away.
+for (const page of ['index.html', '2014/index.html']) {
+    test(`${page} loads the toggle script render-blocking`, () => {
+        assert.match(read(page), /<script src="(?:\.\.\/)?js\/mode-toggle\.js" defer blocking="render"><\/script>/);
+    });
+}
 
 // Each page's markup names its own stop; the CSS rests the peg there and the JS reads it.
 for (const [page, stop] of [['index.html', 'revisions'], ['2014/index.html', '2014']]) {
