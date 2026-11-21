@@ -4,7 +4,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { read, exists, listFiles, pageReferences } = require('./helpers');
+const fs = require('node:fs');
+const os = require('node:os');
+const crypto = require('node:crypto');
+const { ROOT, read, exists, listFiles, pageReferences } = require('./helpers');
 
 const ARCHIVE = '2014/index.html';
 const html = read(ARCHIVE);
@@ -38,3 +41,47 @@ for (const file of listFiles('2014/css', '.css')) {
         assert.deepEqual(missing, []);
     });
 }
+
+/* --- The freeze ---------------------------------------------------------------------------
+   One fingerprint for everything under 2014/. Any edit to the archive changes it and fails
+   the test below, so a change to the 2014 page has to be deliberate: update ARCHIVE_HASH in
+   the same commit and say why.
+
+   archiveHash(root):
+     1. list every file under root/2014, recursively, sorted (same order on every machine)
+     2. read each one as text and turn Windows line endings (\r\n) into \n: git on Windows
+        checks files out with \r\n, Cloudflare's Linux build sees \n, and both must agree
+     3. feed each file's path and normalized contents into one SHA-256 */
+const ARCHIVE_HASH = '8c6fe8f615765d1ac8b713d9af116a749745cd5490164e29f5b65f5fd4c55dbe';
+
+function archiveHash(root) {
+    const base = path.join(root, '2014');
+    const files = [];
+    (function walk(folder) {                                         // step 1
+        for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
+            const full = path.join(folder, entry.name);
+            if (entry.isDirectory()) { walk(full); } else { files.push(full); }
+        }
+    }(base));
+    const hash = crypto.createHash('sha256');
+    for (const file of files.map((full) => path.relative(base, full).split(path.sep).join('/')).sort()) {
+        const text = fs.readFileSync(path.join(base, file), 'utf8').replace(/\r\n/g, '\n');   // step 2
+        hash.update(file + '\0' + text + '\0');                                                // step 3
+    }
+    return hash.digest('hex');
+}
+
+test('archive is frozen', () => {
+    assert.equal(archiveHash(ROOT), ARCHIVE_HASH, 'the 2014 archive changed; if on purpose, update ARCHIVE_HASH');
+});
+
+test('archiveHash ignores CRLF vs LF line endings', () => {
+    const makeCopy = (lineEnding) => {                               // a tiny fake site with one archive file
+        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'archive-'));
+        fs.mkdirSync(path.join(root, '2014', 'css'), { recursive: true });
+        fs.writeFileSync(path.join(root, '2014', 'index.html'), ['<p>one</p>', '<p>two</p>', ''].join(lineEnding));
+        fs.writeFileSync(path.join(root, '2014', 'css', 'a.css'), ['a {}', 'b {}', ''].join(lineEnding));
+        return root;
+    };
+    assert.equal(archiveHash(makeCopy('\n')), archiveHash(makeCopy('\r\n')));
+});
