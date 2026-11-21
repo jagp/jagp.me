@@ -78,6 +78,12 @@ test('the stops cancel the 2014 navbar button margin with a 2-class selector', (
     assert.match(css, /\.mode-toggle \.mode-toggle-stop\s*\{\s*margin-right:\s*0 !important;/);
 });
 
+// Both pages load css/mode-toggle.css; declaring the cross-page View Transition here is what
+// keeps the header in place while the page changes underneath it.
+test('css declares a cross-page view transition', () => {
+    assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/);
+});
+
 // Each page's markup names its own stop; the CSS rests the peg there and the JS reads it.
 for (const [page, stop] of [['index.html', 'revisions'], ['2014/index.html', '2014']]) {
     test(`${page} rests the toggle on its own stop (${stop})`, () => {

@@ -206,6 +206,13 @@
     transition: clip-path 250ms ease-out 250ms;                     /* starts as the dot is forming, after the swell */
 }
 
+/* Changing pages: both pages load this file, so both opt in to a cross-page View Transition.
+   The header carries the same name on both pages, so the browser keeps it in place while the
+   page underneath crossfades: the toggle reads as one control sliding, not a page reload.
+   Browsers without cross-page View Transitions (Firefox, for now) just load the page. */
+@view-transition { navigation: auto; }
+header.fixer { view-transition-name: site-header; }
+
 /* Toast: the response.
  * It is a direct child of <header> (both pages), and <header> is its own stacking layer
  * (.fixer z-index in _header.scss). Inside that layer, z-index -1 paints the toast BEHIND
@@ -248,6 +255,9 @@ header:not(.shower) .mode-toggle-panel { visibility: hidden; }
     .mode-toggle-panel { animation: none; }
     .mode-toggle-panel.is-leaving { animation: mode-toggle-fade var(--leave-time) ease-in forwards; }
     @keyframes mode-toggle-fade { to { opacity: 0; } }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) { animation: none; }                     /* page change: no crossfade */
 }
 
 /* Phones: the brand fills the left side, so tuck the toggle under the bar on the right,
