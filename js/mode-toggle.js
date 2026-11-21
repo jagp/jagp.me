@@ -98,15 +98,28 @@
      * The landing page uses it to start with the header shown (see init), so the header
      * holds still through the cross-page View Transition (css/mode-toggle.css "Changing pages").
      * Storage can be missing or throw (private mode, blocked site data): then there's no mark,
-     * and the header just behaves as on any visit. */
-    var ARRIVAL_KEY = 'jagp-edition-switch';
-    function markArrival(storage) {
-        try { storage.setItem(ARRIVAL_KEY, '1'); } catch (ignore) { /* no mark: ordinary visit */ }
+     * and the header just behaves as on any visit. Both take the window, not the storage,
+     * because with site data blocked even READING win.sessionStorage throws, so that read has
+     * to happen inside the try. */
+    /* The arrival hold: how long the landing page keeps its header shown.
+       portfolio.js hides the header near the top and re-shows it 500ms into a scroll, which
+       would blink the header we just held in place. So the toggle keeps its own class
+       (header.edition-arrived, css/mode-toggle.css) until the visitor has scrolled AND come
+       back to the very top: the same point at which portfolio.js drops its own timer-reveal.
+       One step per scroll event: state in, scroll position in, next state out. */
+    function nextArrivalHold(hold, scrollY) {
+        var scrolled = hold.scrolled || scrollY > 0;
+        return { scrolled: scrolled, holding: hold.holding && !(scrolled && scrollY <= 0) };
     }
-    function takeArrival(storage) {
+
+    var ARRIVAL_KEY = 'jagp-edition-switch';
+    function markArrival(win) {
+        try { win.sessionStorage.setItem(ARRIVAL_KEY, '1'); } catch (ignore) { /* no mark: ordinary visit */ }
+    }
+    function takeArrival(win) {
         try {
-            var arrived = storage.getItem(ARRIVAL_KEY) === '1';
-            storage.removeItem(ARRIVAL_KEY);
+            var arrived = win.sessionStorage.getItem(ARRIVAL_KEY) === '1';
+            win.sessionStorage.removeItem(ARRIVAL_KEY);
             return arrived;
         } catch (ignore) { return false; }
     }
@@ -130,11 +143,21 @@
 
         /* Landing here through the toggle: start with the header shown (portfolio.js keeps it
            hidden at the top of the page until the visitor scrolls), so it holds still across
-           the page change. The first scroll hands control back to portfolio.js.
+           the page change. The toggle's own class does the holding, leaving portfolio.js's
+           .shower alone, and lets go per nextArrivalHold (above).
            This script is render-blocking (blocking="render" on its tag in both pages), so
            the class is on before the browser takes the View Transition's "after" picture. */
-        if (takeArrival(window.sessionStorage)) {
-            document.querySelector('header.fixer').classList.add('shower');
+        if (takeArrival(window)) {
+            var header = document.querySelector('header.fixer');
+            var hold = { scrolled: false, holding: true };
+            header.classList.add('edition-arrived');
+            window.addEventListener('scroll', function releaseHold() {
+                hold = nextArrivalHold(hold, window.pageYOffset);
+                if (!hold.holding) {
+                    header.classList.remove('edition-arrived');           // ordinary header rules from here on
+                    window.removeEventListener('scroll', releaseHold);
+                }
+            });
         }
 
         /* A link to the other page: spring the peg over to the target stop, then go.
@@ -151,7 +174,7 @@
             if (busy) { return; }                                    // 2
             busy = true;
             var link = event.currentTarget;
-            markArrival(window.sessionStorage);                      // 3
+            markArrival(window);                      // 3
             if (reduceMotion) { window.location.href = link.href; return; }   // 4
             toggle.dataset.stop = link.dataset.stop;
             setTimeout(function () { window.location.href = link.href; }, LEAVE_MS);
@@ -166,7 +189,7 @@
             if (!event.persisted) { return; }                        // a fresh load starts clean anyway
             busy = false;
             toggle.dataset.stop = stop;
-            takeArrival(window.sessionStorage);                      // a mark from an aborted switch is stale
+            takeArrival(window);                      // a mark from an aborted switch is stale
         });
 
         function respond() {                                         // step 3: peg stays at the give-up point (is-loading kept)
@@ -216,6 +239,7 @@
             FILED_ON: FILED_ON, daysSince: daysSince, pendingPhrase: pendingPhrase,
             toastHtml: toastHtml, stayLine: stayLine,
             isPlainClick: isPlainClick, markArrival: markArrival, takeArrival: takeArrival,
+            nextArrivalHold: nextArrivalHold,
             timing: { STRUGGLE_MS: STRUGGLE_MS, UNBANG_MS: UNBANG_MS, LEAVE_MS: LEAVE_MS }
         };
         return;

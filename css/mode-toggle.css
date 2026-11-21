@@ -212,6 +212,9 @@
    Browsers without cross-page View Transitions (Firefox, for now) just load the page. */
 @view-transition { navigation: auto; }
 header.fixer { view-transition-name: site-header; }
+/* The page arrived through the toggle: hold the header shown (js/mode-toggle.js sets and clears
+   this class). 0,1,1 out-ranks portfolio.css's `header { transform: translateY(-60px) }`. */
+header.edition-arrived { transform: translateY(0); }
 
 /* Toast: the response.
  * It is a direct child of <header> (both pages), and <header> is its own stacking layer
@@ -246,7 +249,7 @@ header.fixer { view-transition-name: site-header; }
 
 /* When the header slides up (portfolio.js removes .shower), the toast hangs below it
    and would be left stranded at the top of the page. Hide it with the header. */
-header:not(.shower) .mode-toggle-panel { visibility: hidden; }
+header:not(.shower):not(.edition-arrived) .mode-toggle-panel { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
     .mode-toggle-peg,
@@ -278,5 +281,5 @@ header:not(.shower) .mode-toggle-panel { visibility: hidden; }
     }
     /* Hanging below the bar, the toggle would peek out while the header is slid
        up. Hide it until portfolio.js adds .shower on scroll, like the rest of the navbar. */
-    header:not(.shower) .mode-toggle { visibility: hidden; }
+    header:not(.shower):not(.edition-arrived) .mode-toggle { visibility: hidden; }
 }

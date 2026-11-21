@@ -68,24 +68,42 @@ test('isPlainClick accepts only an unmodified left click', () => {
 // Arriving through the toggle, the new page starts with its header shown, so the header holds
 // still across the page change instead of sliding away (the new page loads at the top, where
 // portfolio.js keeps the header hidden).
-const fakeStorage = () => {
+// The functions take the window (not window.sessionStorage), because with site data blocked
+// merely reading window.sessionStorage throws a SecurityError.
+const fakeWindow = () => {
     const items = {};
-    return { getItem: (key) => (key in items ? items[key] : null), setItem: (key, value) => { items[key] = String(value); }, removeItem: (key) => { delete items[key]; } };
+    return { sessionStorage: { getItem: (key) => (key in items ? items[key] : null), setItem: (key, value) => { items[key] = String(value); }, removeItem: (key) => { delete items[key]; } } };
 };
 
 test('an arrival mark is read once, then gone', () => {
-    const storage = fakeStorage();
-    assert.equal(toggle.takeArrival(storage), false, 'nothing marked yet');
-    toggle.markArrival(storage);
-    assert.equal(toggle.takeArrival(storage), true, 'marked by the page we came from');
-    assert.equal(toggle.takeArrival(storage), false, 'a reload later is an ordinary visit');
+    const win = fakeWindow();
+    assert.equal(toggle.takeArrival(win), false, 'nothing marked yet');
+    toggle.markArrival(win);
+    assert.equal(toggle.takeArrival(win), true, 'marked by the page we came from');
+    assert.equal(toggle.takeArrival(win), false, 'a reload later is an ordinary visit');
 });
 
 test('arrival marks survive storage that throws (private mode, blocked site data)', () => {
-    const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
-    assert.doesNotThrow(() => toggle.markArrival(broken));
-    assert.equal(toggle.takeArrival(broken), false);
-    assert.equal(toggle.takeArrival(undefined), false);
+    const denied = () => { throw new Error('denied'); };
+    const brokenStorage = { sessionStorage: { getItem: denied, setItem: denied, removeItem: denied } };
+    const blockedProperty = Object.defineProperty({}, 'sessionStorage', { get: denied });   // the real SecurityError case
+    for (const win of [brokenStorage, blockedProperty, {}]) {
+        assert.doesNotThrow(() => toggle.markArrival(win));
+        assert.equal(toggle.takeArrival(win), false);
+    }
+});
+
+// After arriving, the header stays shown through the first scrolls (portfolio.js would hide it
+// near the top, then show it again 500ms later: a blink). The hold ends the way portfolio.js's
+// own timer-reveal ends: once the visitor has scrolled and comes back to the very top.
+test('the arrival hold lasts until the visitor scrolls back to the top', () => {
+    let hold = { scrolled: false, holding: true };
+    const visit = (scrollY) => { hold = toggle.nextArrivalHold(hold, scrollY); return hold.holding; };
+    assert.equal(visit(0), true, 'still at the top where it landed');
+    assert.equal(visit(20), true, 'first small scroll: no blink');
+    assert.equal(visit(300), true, 'further down');
+    assert.equal(visit(0), false, 'back at the very top: ordinary header rules again');
+    assert.equal(visit(500), false, 'and the hold never comes back');
 });
 
 /* --- JS and CSS timings that must match ----------------------------------------------------
@@ -118,6 +136,13 @@ test('the stops cancel the 2014 navbar button margin with a 2-class selector', (
 // keeps the header in place while the page changes underneath it.
 test('css declares a cross-page view transition', () => {
     assert.match(css, /@view-transition\s*\{\s*navigation:\s*auto;/);
+});
+
+// The hold class out-ranks portfolio.css's `header { transform: translateY(-60px) }` and keeps
+// the phone toggle visible while held.
+test('css holds the header shown while header.edition-arrived is set', () => {
+    assert.match(css, /header\.edition-arrived\s*\{\s*transform:\s*translateY\(0(?:px)?\);/);
+    assert.match(css, /header:not\(\.shower\):not\(\.edition-arrived\) \.mode-toggle\s*\{\s*visibility:\s*hidden;/);
 });
 
 // The arrival check in js/mode-toggle.js has to run before the first paint, or the View
