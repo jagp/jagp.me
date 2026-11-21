@@ -64,14 +64,15 @@
 
             <!-- Mode toggle: lives outside .navbar-collapse so it stays visible on phones
                  (collapse.js is never loaded, so the collapsed menu can't open). See js/mode-toggle.js -->
-            <div class="mode-toggle">
-                <!-- One switch: "2014" label, track with the peg, "2026" label. It never reaches checked. -->
-                <button type="button" class="mode-toggle-switch" role="switch" aria-checked="false"
-                        aria-label="2026 mode" aria-controls="mode-toggle-panel">
-                    <span class="mode-toggle-label is-current" aria-hidden="true">2014</span>
-                    <span class="mode-toggle-track" aria-hidden="true"><span class="mode-toggle-peg"></span></span>
-                    <span class="mode-toggle-label" aria-hidden="true">2026</span>
-                </button>
+            <!-- Three stops: 2014 (this page: the archive), the pencil (link to revisions), 2026 (not built yet).
+                 data-stop names this page's stop; index.html has the mirror image of this block. -->
+            <div class="mode-toggle" data-stop="2014" role="group" aria-label="Site edition">
+                <a class="mode-toggle-stop" data-stop="2014" href="./" aria-current="page">2014</a>
+                <span class="mode-toggle-track">
+                    <a class="mode-toggle-stop mode-toggle-pencil" data-stop="revisions" href="../" aria-label="Revisions">&#x270E;</a>
+                    <span class="mode-toggle-peg" aria-hidden="true"></span>
+                </span>
+                <button type="button" class="mode-toggle-stop" data-stop="2026" aria-controls="mode-toggle-panel">2026</button>
             </div>
         </nav><!-- Navbar -->
 

@@ -1,27 +1,40 @@
-/* 2014 / 2026 mode switch  (markup: index.html .mode-toggle + #mode-toggle-panel; styles: css/mode-toggle.css)
+/* Edition toggle: 2014 / revisions (pencil) / 2026
+ * (markup: .mode-toggle + #mode-toggle-panel in BOTH index.html and 2014/index.html;
+ *  styles: css/mode-toggle.css)
  *
- * The joke: the site is still the 2014 build. The switch pretends to try:
- *   1. Click the switch     -> the fake GET request is logged; the peg pushes toward the middle
- *                              of the track against resistance, getting knocked back
+ * The markup contract:
+ *   .mode-toggle[data-stop]         the page's own stop: "revisions" (index.html) or "2014"
+ *   a.mode-toggle-stop[data-stop]   2014 and the pencil: plain links to the other page, so the
+ *                                   toggle still works with JS off
+ *   button.mode-toggle-stop         2026: runs the "not built yet" routine below
+ *   [aria-current="page"]           on the stop for the page you're on
+ *
+ * Following a link (2014 <-> revisions):
+ *   set data-stop to the target, so the CSS springs the peg over (LEAVE_MS), then navigate.
+ *   Reduced-motion visitors go straight there.
+ *
+ * The 2026 joke: the site isn't built yet. The toggle pretends to try:
+ *   1. Click 2026           -> the fake GET request is logged; the peg pushes from its stop
+ *                              toward 2026 against resistance, getting knocked back
  *                              ("trying... struggling...")
- *   2. STRUGGLE_MS, then a  -> it sits at the middle for BEAT_MS
+ *   2. STRUGGLE_MS, then a  -> it sits at the give-up point for BEAT_MS
  *      beat
  *   3. "Response" arrives   -> "aha!" together: the peg swells slightly, then shrinks into the
  *                              dot of a "!" as the bar extends down, and the toast peeks out
- *   4. After HOLD_MS        -> the "!" folds back into the round peg, still mid-track; then,
- *                              together, the peg springs home to 2014 and the toast slides back
- *                              in; then the switch is ready again
+ *   4. After HOLD_MS        -> the "!" folds back into the round peg; then, together, the peg
+ *                              springs home to the page's stop and the toast slides back in;
+ *                              then the toggle is ready again
  *
  * Two audiences:
- *   - visitors see only the friendly toast
+ *   - visitors see only the friendly toast (worded per page: WORDING below)
  *   - anyone with DevTools open gets the "API" story, tagged [mode switch] and written to
  *     make sense without watching the page: the switch to 2026 being requested, the GET,
- *     the 202 Accepted, that the site stays in 2014 mode, the sprint
- *     board, and how many days the ticket has been pending since FILED_ON (the backstop date,
- *     counted in the browser so it stays current without further commits)
+ *     the 202 Accepted, which edition the site stays in, the sprint board, and how many
+ *     days the ticket has been pending since FILED_ON (the backstop date, counted in the
+ *     browser so it stays current without further commits)
  *
  * Plain JS (no jQuery) and loaded as its own file, outside the CodeKit build.
- * Page text uses HTML entities, not literal characters: index.html declares no charset.
+ * Page text uses HTML entities, not literal characters: the pages declare no charset.
  */
 (function () {
     'use strict';
@@ -72,26 +85,46 @@
     function toastHtml(stop) { return WORDING[stop].toast; }
     function stayLine(stop) { return WORDING[stop].stay; }
 
-    /* Wire up the switch. One run is a fixed timeline, so there is nothing to cancel:
-     *   click -> [struggle + beat] -> respond -> [peek HOLD_MS] -> hide -> [UNBANG_MS] -> release -> [LEAVE_MS] -> ready
-     * `busy` ignores clicks until the timeline has finished.
+    /* Wire up the toggle. Each run (2026 routine or a page change) is a fixed timeline, so
+     * there is nothing to cancel:
+     *   2026:  click -> [struggle + beat] -> respond -> [peek HOLD_MS] -> hide -> [UNBANG_MS] -> release -> [LEAVE_MS] -> ready
+     *   link:  click -> data-stop = target (peg springs over) -> [LEAVE_MS] -> navigate
+     * One `busy` flag covers both, so a click during either run is ignored.
      * The peg's movement and the toast's slides are CSS (css/mode-toggle.css); this
      * script only adds and removes classes at the right moments. */
     function init() {
         var toggle = document.querySelector('.mode-toggle');
         var panel = document.getElementById('mode-toggle-panel');   // lives outside .mode-toggle: see index.html
         if (!toggle || !panel) { return; }                           // markup missing: do nothing
-        var switchButton = toggle.querySelector('.mode-toggle-switch');
+        var stop = toggle.dataset.stop;                              // this page's edition: 'revisions' or '2014'
+        var futureButton = toggle.querySelector('button.mode-toggle-stop');                  // 2026
+        var pageLinks = toggle.querySelectorAll('a.mode-toggle-stop:not([aria-current])');   // the other page
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var busy = false;
 
-        function respond() {                                         // step 3: peg stays mid-track (is-loading kept)
+        /* A link to the other page: spring the peg over to the target stop, then go.
+           Reduced motion skips the slide. The link itself still works with JS off. */
+        function changePage(event) {
+            event.preventDefault();                                  // hold the navigation until the peg arrives
+            if (busy) { return; }
+            busy = true;
+            var link = event.currentTarget;
+            if (reduceMotion) { window.location.href = link.href; return; }
+            toggle.dataset.stop = link.dataset.stop;                 // CSS: the peg's resting place moves (springy 450ms)
+            setTimeout(function () { window.location.href = link.href; }, LEAVE_MS);
+        }
+        Array.prototype.forEach.call(pageLinks, function (link) {
+            link.addEventListener('click', changePage);
+        });
+
+        function respond() {                                         // step 3: peg stays at the give-up point (is-loading kept)
             toggle.classList.remove('is-struggling');                // struggle finished; clear it so the next run replays it
             toggle.classList.add('is-alert');                        // CSS swells the peg, then turns it into a "!"...
-            panel.innerHTML = '&#x1F6A7; 2026 refresh coming soon!'; // ...as the toast peeks out (construction sign)
+            panel.innerHTML = toastHtml(stop);                       // ...as the toast peeks out (worded for this page)
             panel.hidden = false;
             console.log(                                             // the outcome, readable without seeing the page
                 '%c' + LOG_TAG + '%c %c202 Accepted%c ' + REQUEST + '\n' +
-                '2014 mode currently accepting revisions, see below\n' +
+                stayLine(stop) + '\n' +
                 "It's on the sprint board! Ticket filed Nov 3, 2026, " + pendingPhrase(daysSince(FILED_ON)) + '.',
                 LOG_TAG_STYLE, '', 'color: #7fd37f; font-weight: bold;', 'color: inherit;'
             );
@@ -99,12 +132,12 @@
         }
 
         function hide() {                                            // step 4, part 1
-            toggle.classList.remove('is-alert');                     // "!" folds back into the round peg, mid-track
+            toggle.classList.remove('is-alert');                     // "!" folds back into the round peg, at the give-up point
             setTimeout(release, UNBANG_MS);
         }
 
         function release() {                                         // step 4, part 2: both go together
-            toggle.classList.remove('is-loading');                   // peg springs home to 2014...
+            toggle.classList.remove('is-loading');                   // peg springs home to this page's stop...
             panel.classList.add('is-leaving');                       // ...as the toast slides back under the navbar
             setTimeout(function () {
                 panel.hidden = true;
@@ -113,12 +146,12 @@
             }, LEAVE_MS);
         }
 
-        switchButton.addEventListener('click', function () {        // steps 1-2
+        futureButton.addEventListener('click', function () {        // steps 1-2
             if (busy) { return; }
             busy = true;
             toggle.classList.add('is-loading', 'is-struggling');     // CSS starts the push against resistance
             console.log(                                             // what was asked for, readable without seeing the page
-                '%c' + LOG_TAG + '%c Switching from 2014 mode to 2026 mode... %c' + REQUEST,
+                '%c' + LOG_TAG + '%c Switching from ' + stop + ' mode to 2026 mode... %c' + REQUEST,
                 LOG_TAG_STYLE, '', 'color: #b1b1b1;'
             );
             setTimeout(respond, FAKE_LATENCY_MS);

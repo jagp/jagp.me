@@ -73,10 +73,19 @@ test('JS step timings match their CSS animation lengths', () => {
 
 // _header.scss has `.navbar button { margin-right: 10vw !important }`. The override only wins with
 // equal or higher specificity; renaming the switch's class once dropped it and pushed the switch
-// 64px off-center.
-test('the switch cancels the 2014 navbar button margin with a 2-class selector', () => {
-    assert.match(css, /\.mode-toggle \.mode-toggle-switch\s*\{\s*margin-right:\s*0 !important;/);
+// 64px off-center. The 2026 stop is still a <button>, so it still needs the override.
+test('the stops cancel the 2014 navbar button margin with a 2-class selector', () => {
+    assert.match(css, /\.mode-toggle \.mode-toggle-stop\s*\{\s*margin-right:\s*0 !important;/);
 });
+
+// Each page's markup names its own stop; the CSS rests the peg there and the JS reads it.
+for (const [page, stop] of [['index.html', 'revisions'], ['2014/index.html', '2014']]) {
+    test(`${page} rests the toggle on its own stop (${stop})`, () => {
+        const html = read(page);
+        assert.match(html, new RegExp(`class="mode-toggle" data-stop="${stop}"`));
+        assert.match(html, new RegExp(`data-stop="${stop}"[^>]*aria-current="page"`));
+    });
+}
 
 // The red ink must never move the 2014 layout. Two ways it broke during development:
 // a zero-width inline-block still grew the line (font metrics), and display:block moved the
