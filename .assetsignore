@@ -20,4 +20,6 @@ package-lock.json
 *.scss
 .notes
 test
+docs
+.superpowers
 VERSION

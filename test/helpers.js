@@ -12,4 +12,21 @@ const listFiles = (folder, extension) =>                       // e.g. listFiles
         .filter((name) => name.endsWith(extension))
         .map((name) => `${folder}/${name}`);
 
-module.exports = { ROOT, read, exists, listFiles };
+/* The site's two pages (see docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Pages and URLs"):
+ *   index.html       Revisions, the default page at /
+ *   2014/index.html  the 2014 original, frozen at /2014/ */
+const PAGES = ['index.html', '2014/index.html'];
+
+/* Every src="..." / href="..." value a page loads or links to.
+ *   1. strip HTML comments (commented-out markup is never loaded)
+ *   2. collect the quoted value of each src= and href= attribute */
+const pageReferences = (page) => {
+    const htmlWithoutComments = read(page).replace(/<!--[\s\S]*?-->/g, '');
+    return [...htmlWithoutComments.matchAll(/\b(?:src|href)="([^"]*)"/g)].map((match) => match[1]);
+};
+
+/* A page-relative URL as a path from the site root, the way the browser resolves it:
+ *   resolveFrom('2014/index.html', '../img/a.png') -> 'img/a.png' */
+const resolveFrom = (page, url) => path.posix.join(path.posix.dirname(page), url);
+
+module.exports = { ROOT, read, exists, listFiles, PAGES, pageReferences, resolveFrom };
