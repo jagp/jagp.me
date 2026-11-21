@@ -75,11 +75,20 @@ Jared picked **B**, built in **three batches**.
 
 The URL *is* the mode; nothing is stored in the browser.
 
-`2014/index.html` is today's page with: relative asset paths rewritten to `../` (a `<base>`
-tag is ruled out because it would make `#about`-style in-page links leave the page), the
-`red-ink` body class removed (red ink belongs to Revisions now), and the new three-stop
-toggle. After batch 1, a test pins its content hash so any later edit fails `npm test`
-until the pin is deliberately updated.
+`2014/index.html` is the original 2014 markup (the "Presently" heading as it was, without
+the red-ink `del`/`ins` or the `red-ink` body class: red ink belongs to Revisions now) plus
+the new three-stop toggle. A `<base>` tag is ruled out because it would make `#about`-style
+in-page links leave the page.
+
+**Asset sharing** *(builder-check call)*. Revisions will edit the site's own stylesheets and
+bundle (dark-mode variables, red-ink growth), so 2014 must not share them:
+- **Frozen copies** under `2014/`: `css/portfolio.css`, `css/media-carousel.css`,
+  `css/fontello.css`, `min/portfolio-min.js`. 2014 references these locally.
+- **Shared** via `../`: `img/`, `font/`, `bower_components/` (vendor and images, never edited)
+  and the toggle's `css/mode-toggle.css` + `js/mode-toggle.js` (the toggle is the one thing
+  allowed to change on both pages).
+- After batch 1, a test pins a hash of everything under `2014/`, so any later edit fails
+  `npm test` until the pin is deliberately updated.
 
 ### Toggle (three stops)
 
@@ -89,8 +98,12 @@ until the pin is deliberately updated.
   the navbar height unchanged.)*
 - 2014 and Revisions are real links (`/2014/` and `/`): the peg slides to the clicked stop,
   then the browser navigates. Works without JS as plain links.
-- 2026 keeps today's whole routine (struggle, "!", toast, console story), then the peg
-  springs back to the *current page's* stop instead of always to 2014.
+- 2026 keeps today's whole routine (struggle, "!", toast, console story), played from the
+  *current page's* stop: the peg strains from its resting stop toward 2026, turns into the
+  "!" partway there, then springs back to where it started. *(Builder-check call.)*
+  Toast and console wording differ per page: on Revisions they say Revisions is current and
+  2026 is coming; on 2014 they point to Revisions (the old "site stays in 2014 mode" line
+  no longer fits either page).
 - Accessibility: a labelled group of two links plus one button, with `aria-current="page"`
   on the active stop. (Today's `role="switch"` no longer fits three states.)
 - Both pages opt in to `@view-transition { navigation: auto; }` and give the navbar a
@@ -114,10 +127,18 @@ until the pin is deliberately updated.
 
 ### Batch 2: work grid and the industry-shift moves (Revisions only)
 
-1. **Work content.** Each project follows today's convention: a grid tile that opens a
-   popup with title, client, sidebar facts, body copy and a slider of captioned images.
-   Per project, Jared supplies: title, client, sidebar facts, body copy, thumbnail,
-   3-8 slide images with captions, and whether it's a featured (large) tile.
+All nine 2014 projects stay in the Revisions grid. New work is added **first, in the
+existing format**, and the format is modernized **afterward**, for old and new alike
+(Jared: "start by adding the new content quickly, then convert the format").
+
+1. **Work content (2a).** New projects are added exactly as the 2014 ones are built today:
+   a Bootstrap grid tile opening a Bootstrap modal with title, client, sidebar facts, body
+   copy and a carousel of captioned images. Per project, Jared supplies: title, client,
+   sidebar facts, body copy, thumbnail, 3-8 slide images with captions, and whether it's a
+   featured (large) tile. This can ship before steps 2-5.
+
+Steps 2-5 (2b) then convert every project, old and new:
+
 2. **Bento grid** replaces the uniform 3-column Bootstrap grid: CSS Grid with mixed tile
    sizes (1x1, 2x1, 2x2) and `grid-auto-flow: dense`. Size is set per tile with a class.
    Masonry was considered and dropped: it reads as 2014 (the 2014 author's own notes hold
@@ -150,8 +171,8 @@ builder ships each mark with placeholder copy clearly flagged for him.
 | Errata slip | Rotated pink slip of corrections pinned to a corner ("Bootstrap 3: retired."). |
 | Commit history | Hovering a heading shows the real commit message that shaped it (hand-copied from `git log` into the markup; no build step). |
 | Old wording showing through | Earlier wording shows faintly behind a heading on hover. |
-| Revision date | Handwritten "rev. 2014" that flips to "rev. 2026" with a live days count (reuses `daysSince` from `js/mode-toggle.js` rather than duplicating it). |
-| PROOF stamp | Rotated "PROOF, NOT FOR PRINT" rubber stamp with a days count. |
+| Revision date | Handwritten "rev. 2014" that flips to "rev. 2026" with a live count of days since Revisions went live (a fixed date set when batch 1 merges; reuses `daysSince` from `js/mode-toggle.js` rather than duplicating it). |
+| PROOF stamp | Rotated "PROOF, NOT FOR PRINT" rubber stamp with the same days count. |
 | Print reveals the proof | Print stylesheet adds crop marks and "do not distribute to 2014". |
 | 404 as a cut passage | `404.html` styled as a passage marked "cut for length"; needs `"not_found_handling": "404-page"` in `wrangler.jsonc`. |
 | Ink draws itself | Strikes, loops and underlines draw in as they scroll into view (CSS scroll-driven animation; browsers without it show finished marks). |
@@ -169,6 +190,12 @@ Scrapped: editor notes hidden in the page source.
 - Placement of each red-ink mark on the page.
 - Whether jQuery/WOW stay on the Revisions page after batch 2 (drop them only if nothing
   still needs them).
+
+## Shipping
+
+Each batch (and 2a separately from 2b) merges and goes live as soon as it's finished.
+Placeholder copy may be live; every placeholder is marked in the source with
+`<!-- PLACEHOLDER: ... -->` (or `/* PLACEHOLDER */` in CSS/JS) so one search finds them all.
 
 ## Content Jared supplies
 
