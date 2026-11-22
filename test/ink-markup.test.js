@@ -35,3 +35,31 @@ test('the editor loads on Revisions and never on 2014', () => {
     }
     assert.deepEqual(pageReferences('2014/index.html').filter((url) => url.includes('ink-')), []);
 });
+
+/* --- <ink-choice id="bio">: the "In the Past" bio ------------------------------------------- */
+
+// The whole <ink-choice> block (templates included; comments already stripped).
+const bio = (html.match(/<ink-choice id="bio">[\s\S]*?<\/ink-choice>/) || [''])[0];
+const words = (text) => text.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+
+test('bio is an ink-choice with the 2014 paragraphs struck as a block, and a margin note', () => {
+    const struck = (bio.match(/<del class="ink-strike-block">([\s\S]*?)<\/del>/) || [])[1] || '';
+    assert.match(struck, /From bringing academic events to life through design/);
+    assert.match(struck, /My mission is to design creative solutions to complex problems/);
+    assert.match(bio, /<ins class="ink-note">[^<]+<\/ins>/);
+});
+
+test('it offers 3 or 4 bio options, exactly one default, each with a label', () => {
+    const options = [...bio.matchAll(/<template data-option="([^"]+)" data-label="([^"]+)"( data-default)?>/g)];
+    assert.ok(options.length >= 3 && options.length <= 4, `${options.length} options`);
+    assert.equal(options.filter((match) => match[3]).length, 1);
+});
+
+test('each bio option is short: no more words than the 2014 paragraphs it replaces', () => {
+    const struckWords = words((bio.match(/<del class="ink-strike-block">([\s\S]*?)<\/del>/) || [])[1] || '');
+    const options = [...bio.matchAll(/<template data-option="([^"]+)"[^>]*>([\s\S]*?)<\/template>/g)];
+    assert.ok(options.length > 0);
+    for (const [, name, body] of options) {
+        assert.ok(words(body) <= struckWords, `${name}: ${words(body)} words, 2014 had ${struckWords}`);
+    }
+});

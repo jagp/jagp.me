@@ -93,3 +93,82 @@ ink-edit.ink-editing ins.ink-insert::before { content: none; }
 body.ink-compiled .ink-stet { text-decoration: none; }
 body.ink-compiled .ink-stet::after { content: none; }
 body.ink-compiled .ink-note { display: none; }   /* commentary goes when the page compiles */
+
+/* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
+
+/* Sized like the 2014 paragraphs (css/portfolio.css .banner p: 55%, 80% under 1000px, full
+   width under 600px): the container takes that width and its paragraphs fill it, so the pen
+   stroke spans the passage and the note sits at the passage's right edge, not the section's.
+   The panel is laid over the struck block. */
+.past ink-choice { display: block; position: relative; width: 55%; }
+.past ink-choice p { width: auto; }
+@media screen and (max-width: 1000px) { .past ink-choice { width: 80%; } }
+@media screen and (max-width: 600px)  { .past ink-choice { width: auto; } }
+
+/* The 2014 paragraphs, deleted as a block: one long pen stroke corner to corner, the way an
+   editor kills a whole passage, instead of a line through every word. */
+.red-ink del.ink-strike-block {
+    display: block;
+    position: relative;
+    text-decoration: none;
+}
+.red-ink del.ink-strike-block::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) 50%, transparent calc(50% + 1.5px));
+}
+
+/* Jared's margin note, handwritten above the block's right edge with an arrow into it. */
+.red-ink ins.ink-note {
+    display: block;
+    width: max-content;
+    margin: 0 0 -.4em auto;
+    rotate: -3deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 700;
+    font-size: 1.35em;
+    text-decoration: none;
+    cursor: pointer;
+}
+.red-ink ins.ink-note::after { content: " \2199"; }   /* arrow pointing down-left, into the passage */
+.red-ink ins.ink-note:hover { text-decoration: underline dotted; }
+.red-ink ins.ink-note:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The panel over the struck block: version buttons, then the text. */
+.ink-choice-panel {
+    position: absolute;
+    top: 1.6em;
+    left: -1em;
+    right: -1em;
+    z-index: 5;
+    padding: 1em;
+    background: #fff;
+    color: #333;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+    text-align: left;
+}
+.ink-choice-panel[hidden] { display: none; }
+.ink-choice-options { display: flex; flex-wrap: wrap; gap: .5em; margin-bottom: .75em; }
+.ink-choice-options button {
+    padding: .3em .8em;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 700;
+    font-size: 1.1em;
+}
+.ink-choice-options button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.ink-choice-area {
+    min-height: 8em;
+    white-space: pre-wrap;                     /* the visitor's line breaks show as typed */
+    outline: none;
+    cursor: text;
+}
+.ink-choice-area:focus-visible { box-shadow: inset 0 -2px 0 var(--ink); }

@@ -19,6 +19,7 @@
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
+    <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -104,8 +105,30 @@
 
     <section class="past banner" id="about">
           <h1>In the Past <small> I've <ink-edit id="past-verb" kind="word" readonly><del class="ink-strike">created</del><ins class="ink-insert">compiled</ins></ink-edit> <em>oodles</em> of <ink-edit id="past-noun" kind="word" readonly><del class="ink-strike">content</del><ins class="ink-insert">sources</ins></ink-edit> for the web.</small></h1>
-          <p>From 2015 to 2023 I worked at Doctor Genius, starting as a Web Technology Specialist and moving up to Web Developer. I persuaded the C-suite to recognize the importance of development to their pipeline, reallocating resources to the formation of a proper development department within the engineering team, which I was asked to lead. Across my years in that role, I produced a modern framework governing all aspects of the development process, drastically decreasing the time it took client sites to go live, while adopting standards like Lighthouse auditing, an actual CI/CD process, and a post-live QA pipeline blending WordPress core and Node-based tooling.</p>
-          <p>Since 2023 I've worked independently. I still design and build websites for small businesses, and I teach their owners to put AI to work. Lately the work I care about most is open source: more than a dozen Claude Code plugins and tools, from a GitFlow enforcer to a curriculum planner that turns a course goal into a full course design, all shipped from my own plugin marketplace. The thread through all of it: take raw sources, break them down into tokens, and rebuild them in new contexts. Film school taught me to do it with footage, 8 years of web work taught me to do it with code, and now I do it with language itself. Lately I've been writing about what happens when that process runs both ways.</p>
+          <!-- The bio (js/ink-choice.js): the 2014 paragraphs struck as a block, Jared's margin note
+               as the edit, and his prewritten versions in <template>s. Each version must fit the space
+               the 2014 copy takes (test/ink-markup.test.js counts the words). -->
+          <ink-choice id="bio">
+              <del class="ink-strike-block">
+                  <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
+                  <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
+              </del>
+              <!-- PLACEHOLDER: margin note wording (Jared) -->
+              <ins class="ink-note">add in DG here</ins>
+              <!-- PLACEHOLDER: all three bio versions drafted by Claude from the batch 1 copy; Jared rewrites and picks the default -->
+              <template data-option="open-source" data-label="Open source" data-default>
+                  <p>From 2015 to 2023 I built and led the development team at Doctor Genius, and the framework behind 500+ client sites.</p>
+                  <p>Since then I've worked independently: websites for small businesses, AI training for their owners, and more than a dozen open-source Claude Code plugins. Raw sources in, rebuilt in new contexts.</p>
+              </template>
+              <template data-option="recruiter" data-label="Recruiter">
+                  <p>Lead developer, 8 years at Doctor Genius: I persuaded leadership to fund a proper development department, then led it, cutting time-to-live for 500+ client sites with Lighthouse audits, real CI/CD and post-live QA.</p>
+                  <p>Today I build full stack and ship open-source developer tools.</p>
+              </template>
+              <template data-option="consulting" data-label="Consulting">
+                  <p>I help small businesses get a website that works, then put AI to work behind it.</p>
+                  <p>Eight years of building client sites at scale taught me where the time goes. Now I turn messy processes into systems the owner can actually run.</p>
+              </template>
+          </ink-choice>
     </section>
 
     <!-- A section the 2014 page never had, inserted behind a red caret (css/revisions.css "New sections"). -->
