@@ -139,3 +139,23 @@ dialog.ink-window :is(span, p, a, small, strong, h1, h2, h3, h4, label) { color:
 .os-mac .ink-window-footer button { border-radius: 6px; border-color: rgba(0, 0, 0, .15); box-shadow: 0 1px 1px rgba(0, 0, 0, .06); }
 .os-mac .ink-window-footer button.ink-window-default { background: #0a84ff; border-color: #0a84ff; }
 .os-mac .ink-window :focus-visible { outline-color: #0a84ff; }
+
+/* --- The arrival gate (js/ink-gate.js): a word processor's "save changes?" prompt -------- */
+
+.ink-gate { width: min(28rem, 92vw); }
+.ink-gate .ink-window-body { display: flex; gap: 1rem; align-items: flex-start; padding: 1.25rem 1.25rem 1rem; }
+.ink-gate-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #f0b400;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.3rem;
+}
+.ink-gate-message p { margin: 0 0 .4rem; }
+.ink-gate-message .ink-gate-question { font-weight: 600; }
+.os-mac .ink-gate-icon { border-radius: .6rem; background: #ffb000; }
