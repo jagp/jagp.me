@@ -25,7 +25,7 @@
     <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
     <script src="js/ink-photo.js" defer></script>   <!-- <ink-photo>: the headshot and its "choose a file" window -->
     <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
-    <script src="js/ink-compile.js" defer></script> <!-- <ink-compile>: Compile, the call to action, Reset; loads last -->
+    <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -95,7 +95,7 @@
 
     <section class="intro fullscreen">
         <!-- The 2014 photo under a red X; clicking it opens a "choose a file" window of Jared's photos
-             (js/ink-photo.js). Nothing changes until Compile. -->
+             (js/ink-photo.js). Nothing changes until Publish. -->
         <div class="headshot">
             <ink-photo id="headshot">
                 <img class="ink-original" src="img/headshot-square.png" alt="My Headshot">
@@ -163,7 +163,7 @@
     <section class="work-grid" id="work">
         <div class="container">
             <!-- The work-to-add list (js/ink-grid.js): Jared's shorthand for the new projects, hidden
-                 below until Compile. The red + marks open a menu to add projects back; the list is
+                 below until Publish. The red + marks open a menu to add projects back; the list is
                  the edit, the tiles are the compiled result. -->
             <!-- PLACEHOLDER: shorthand names (Jared) -->
             <ink-grid id="work-list">
@@ -2486,15 +2486,15 @@
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
     </div><!-- #expertise2000-info/.modal -->
-    <!-- Compile (js/ink-compile.js): plays every edit on the page into place, then becomes a call to
-         action. Hidden until the script defines it (css/ink-editor.css), so visitors without JS
-         simply see the draft. -->
+    <!-- Publish (js/ink-publish.js): plays every edit on the page into place, section by section,
+         then becomes a call to action. Hidden until the script defines it (css/ink-editor.css), so
+         visitors without JS simply see the draft. -->
     <!-- PLACEHOLDER: call to action. Jared picks newsletter signup or "Meet me!" to a contact page;
          neither page exists yet, so it points at the contact section for now. -->
-    <ink-compile data-cta-label="Meet me!" data-cta-href="#contact">
-        <p class="ink-compile-note ink-note">unsaved draft</p>
-        <button type="button" class="ink-compile-run">Compile</button>
-        <button type="button" class="ink-compile-reset">Reset</button>
+    <ink-publish data-cta-label="Meet me!" data-cta-href="#contact">
+        <span class="ink-publish-status">Unsaved draft</span>
+        <a href="#" class="ink-publish-reset" role="button">Reset</a>
+        <button type="button" class="ink-publish-run">Publish</button>
         <p class="sr-only" aria-live="polite"></p>
-    </ink-compile>
+    </ink-publish>
 </body>

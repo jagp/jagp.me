@@ -7,7 +7,7 @@
  *         <ol class="ink-list ink-note"><li data-project="dgfw">DGFW</li>...</ol>     Jared's list (layer 2)
  *         <div class="ink-plus-row ink-note"> three <button class="ink-plus">+</button> </div>
  *     </ink-grid>
- *     ...and in the grid below, each new tile (layer 3), hidden until Compile:
+ *     ...and in the grid below, each new tile (layer 3), hidden until Publish:
  *     <figure data-ink-tile="dgfw" data-shorthand="DGFW" hidden>...</figure>
  * A typed phrase can't become a real tile, so this edit layer is a list of project ids, edited
  * by picking (store list["work-list"]); without a saved list, Jared's markup list is the edit.
@@ -15,9 +15,9 @@
  * What it does:
  *   1. renders the list, each item with a strike button that takes it off
  *   2. any + opens one menu of the projects not on the list; picking one adds it to the end
- *   3. compile(animate) -> the listed projects' tiles appear, always in the grid's own
+ *   3. publish(animate) -> the listed projects' tiles appear, always in the grid's own
  *      (newest first) order, whatever order the list was built in; the list and marks go
- * Every tile and its modal already exist in the page: Compile only un-hides them. */
+ * Every tile and its modal already exist in the page: Publish only un-hides them. */
 (function () {
     'use strict';
 
@@ -117,7 +117,7 @@
         }
 
         openMenu(plus) {
-            if (this.compiled) return;
+            if (this.published) return;
             if (this.opener === plus && !this.menu.hidden) { this.closeMenu(); return; }   // second click closes
             this.closeMenu(true);
             var self = this, list = this.currentList();
@@ -162,10 +162,10 @@
         }
 
         /* 3. Show the listed projects' tiles, newest first, one after another. */
-        compile(animate) {
-            if (this.compiled) return Promise.resolve();
+        publish(animate) {
+            if (this.published) return Promise.resolve();
             this.closeMenu(true);
-            this.compiled = true;
+            this.published = true;
             var tiles = this.tiles, markupOrder = this.markupOrder;
             var shown = orderTiles(this.currentList(), markupOrder);
             return Promise.all(shown.map(function (id, index) {

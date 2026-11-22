@@ -1,0 +1,141 @@
+/* <ink-publish>: the Publish bar, the call to action it turns into, and Reset.
+ *
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-batch3-design.md (sections 1, 2, 7),
+ * building on 2026-11-22-revisions-editor-design.md (its Reset and call-to-action sections).
+ * Markup (end of index.html):
+ *     <ink-publish data-cta-label="Meet me!" data-cta-href="#contact">
+ *         <span class="ink-publish-status">Unsaved draft</span>
+ *         <a href="#" class="ink-publish-reset" role="button">Reset</a>
+ *         <button type="button" class="ink-publish-run">Publish</button>
+ *         <p class="sr-only" aria-live="polite"></p>
+ *     </ink-publish>
+ *
+ * Publish works like "accept all changes" in a word processor, as a guided pass down the page:
+ *   1. every part (PARTS below) offers publish(animate), a promise that settles when its
+ *      animation ends. The parts are grouped by the page section they sit in (groupParts)
+ *   2. for each group, top to bottom:
+ *        a. if its first part isn't on screen, scroll it into view and wait for the scroll to end
+ *           (the 'scrollend' event, or SCROLL_WAIT_MS where browsers lack it), so no edit
+ *           animates where nobody can see it
+ *        b. cascade: each part starts STEP_MS after the one before, without waiting for it
+ *        c. once the whole group has landed, a short BEAT_MS pause, then the next group
+ *      If the visitor scrolls meanwhile, the pass carries on (it never fights them)
+ *   3. sections inserted behind a red caret (details.revision-insert) open in place
+ *   4. body.ink-published: css/ink-editor.css removes what's left of the ink (notes, the stet mark)
+ *   5. the status says "Published", the live region says "Published." for screen readers,
+ *      Reset goes, and the Publish button becomes the call to action, in place
+ *   Reduced motion: no scrolling, no cascade, everything at once.
+ * Publish is one-way (no "back to draft"); a reload shows the draft again, edits kept.
+ * Reset forgets the visitor's edits and reloads: Jared's draft, every edit pending. */
+(function () {
+    'use strict';
+
+    /* Runs of consecutive parts that share a section, as lists of indexes:
+       [{section: a}, {section: a}, {section: b}] -> [[0, 1], [2]]. */
+    function groupParts(parts) {
+        var groups = [];
+        parts.forEach(function (part, index) {
+            var last = groups[groups.length - 1];
+            if (last && parts[last[0]].section === part.section) last.push(index);
+            else groups.push([index]);
+        });
+        return groups;
+    }
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = { groupParts: groupParts };              // Node (tests): the pure piece only
+        return;
+    }
+
+    var PARTS = 'ink-edit, ink-choice, ink-photo, ink-grid, ink-social';   // every element offering publish(animate)
+    var STEP_MS = 200;                                            // start-to-start gap between parts in a group
+    var BEAT_MS = 200;                                            // pause between groups
+    var SCROLL_WAIT_MS = 650;                                     // longest we wait for a smooth scroll to finish
+
+    function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+    /* 2a. Bring an element on screen (centred) and resolve once the scroll has settled. */
+    function bringIntoView(element) {
+        var box = element.getBoundingClientRect();
+        if (box.top >= 0 && box.bottom <= window.innerHeight) return Promise.resolve();   // already visible
+        return new Promise(function (resolve) {
+            var done = function () { window.removeEventListener('scrollend', done); resolve(); };
+            window.addEventListener('scrollend', done);
+            setTimeout(done, SCROLL_WAIT_MS);
+            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+    }
+
+    class InkPublishElement extends HTMLElement {
+        connectedCallback() {
+            if (this.ready) return;
+            this.ready = true;
+            this.status = this.querySelector('.ink-publish-status');
+            this.resetLink = this.querySelector('.ink-publish-reset');
+            this.runButton = this.querySelector('.ink-publish-run');
+            this.announcer = this.querySelector('[aria-live]');
+            this.runButton.addEventListener('click', this.run.bind(this));
+            var reset = function (event) {                        // 7. a link that acts as a button
+                event.preventDefault();
+                window.InkStore.session.clear();
+                location.reload();
+            };
+            this.resetLink.addEventListener('click', reset);
+            this.resetLink.addEventListener('keydown', function (event) { if (event.key === ' ') reset(event); });
+        }
+
+        run() {
+            if (this.running) return;                             // a second press (or a double-click) does nothing
+            this.running = true;
+            this.hadFocus = document.activeElement === this.runButton;   // read before disabling: disabled drops focus
+            this.runButton.disabled = true;
+            this.runButton.setAttribute('aria-busy', 'true');
+            var self = this;
+            var animate = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var parts = Array.prototype.slice.call(document.querySelectorAll(PARTS));   // document order = reading order
+            var groups = groupParts(parts.map(function (part) {
+                return { section: part.closest('section, header') || document.body };
+            }));
+
+            // 1-2. One group after another; reduced motion: every part at once.
+            var pass = animate
+                ? groups.reduce(function (previous, group) {
+                    return previous.then(function () { return self.publishGroup(group.map(function (index) { return parts[index]; })); });
+                }, Promise.resolve())
+                : Promise.all(parts.map(function (part) { return part.publish(false); }));
+
+            return pass.then(function () {
+                Array.prototype.forEach.call(document.querySelectorAll('details.revision-insert'), function (details) {
+                    details.open = true;                          // 3.
+                });
+                document.body.classList.add('ink-published');      // 4.
+                self.finish();                                     // 5.
+            });
+        }
+
+        /* 2a-c. Scroll the group's first part into view, then cascade its parts, then a beat. */
+        publishGroup(parts) {
+            return bringIntoView(parts[0]).then(function () {
+                return Promise.all(parts.map(function (part, index) {
+                    return wait(index * STEP_MS).then(function () { return part.publish(true); });
+                }));
+            }).then(function () { return wait(BEAT_MS); });
+        }
+
+        /* 5. Status, live region, Reset gone, the button swapped for a link, focus carried along. */
+        finish() {
+            this.status.textContent = 'Published';
+            this.announcer.textContent = 'Published.';
+            this.resetLink.remove();
+            var link = document.createElement('a');
+            link.className = 'ink-cta';
+            link.href = this.dataset.ctaHref;
+            link.textContent = this.dataset.ctaLabel;
+            this.runButton.replaceWith(link);
+            this.classList.add('ink-publish-done');
+            if (this.hadFocus) link.focus();                      // keyboard users carry on from the call to action
+        }
+    }
+
+    customElements.define('ink-publish', InkPublishElement);
+}());

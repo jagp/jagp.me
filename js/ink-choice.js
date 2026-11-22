@@ -234,7 +234,6 @@
             });
         }
 
-        compile(animate) { return this.publish(animate); }   // until js/ink-compile.js is renamed (batch 3 task 5)
     }
 
     customElements.define('ink-choice', InkChoiceElement);

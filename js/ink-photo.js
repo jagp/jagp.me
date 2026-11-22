@@ -15,8 +15,8 @@
  * What it does:
  *   1. the photo is a button; activating it opens a modal <dialog> styled as a generic
  *      "choose a file" window: title bar, folder path, thumbnails with file names, Open / Cancel
- *   2. Open (or double-clicking a file) saves the pick; nothing on the page changes until Compile
- *   3. compile(animate) -> the X goes and the photo crossfades to the picked one */
+ *   2. Open (or double-clicking a file) saves the pick; nothing on the page changes until Publish
+ *   3. publish(animate) -> the X goes and the photo crossfades to the picked one */
 (function () {
     'use strict';
 
@@ -121,13 +121,13 @@
         }
 
         open() {
-            if (this.compiled) return;
+            if (this.published) return;
             if (!this.dialog) this.buildDialog();
             this.dialog.showModal();                     // modal: focus is trapped inside, Escape closes
             this.select(this.current().dataset.photo);
         }
 
-        /* 2. Save the pick. The photo on the page stays as it is until Compile. */
+        /* 2. Save the pick. The photo on the page stays as it is until Publish. */
         confirm() {
             var id = this.id, key = this.selected;
             InkStore.session.update(function (state) { return InkStore.withChoice(state, id, key); });
@@ -135,9 +135,9 @@
         }
 
         /* 3. Swap in the picked photo. */
-        compile(animate) {
-            if (this.compiled) return Promise.resolve();
-            this.compiled = true;
+        publish(animate) {
+            if (this.published) return Promise.resolve();
+            this.published = true;
             var self = this, photo = this.current();
             this.removeAttribute('role');
             this.removeAttribute('tabindex');
@@ -145,7 +145,7 @@
             return play(this.image, [{ opacity: 1 }, { opacity: 0 }], 200, animate).then(function () {
                 self.image.src = photo.dataset.src;
                 self.image.alt = 'Jared Parmenter';
-                self.classList.add('ink-photo-compiled');    // css/ink-editor.css drops the red X
+                self.classList.add('ink-photo-published');    // css/ink-editor.css drops the red X
                 return play(self.image, [{ opacity: 0 }, { opacity: 1 }], 250, animate);
             });
         }

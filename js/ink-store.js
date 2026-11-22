@@ -4,7 +4,7 @@
  * The Revisions page has three layers per editable part:
  *   1. original  - the 2014 text/photo, static markup, never stored
  *   2. edit      - Jared's red-pen replacement, authored in index.html
- *   3. compiled  - what Compile produces from layer 2
+ *   3. published - what Publish produces from layer 2
  * This file keeps ONLY the visitor's overrides of layer 2, as one small JSON object in
  * localStorage. Reset deletes it; with no overrides the page shows Jared's draft.
  *
@@ -72,7 +72,7 @@
     }
 
     /* A typed replacement. Cleared to nothing -> the override is dropped, so the field falls back
-       to Jared's edit instead of compiling to a hole ("I am an , , and"). */
+       to Jared's edit instead of publishing a hole ("I am an , , and"). */
     function withText(state, id, text, kind) {
         var cleaned = normalizeText(text, kind);
         return withSection(state, 'text', id, cleaned === '' ? undefined : cleaned);

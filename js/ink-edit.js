@@ -7,16 +7,16 @@
  *         <ins class="ink-insert">full stack developer</ins>      layer 2: Jared's edit, the visitor may override it
  *     </ink-edit>
  *   kind      "word" or "line": which length cap and clean-up applies (js/ink-store.js LIMITS)
- *   readonly  the edit still compiles, but nobody can change it (the subtitle and "Presently")
+ *   readonly  the edit still publishes, but nobody can change it (the subtitle and "Presently")
  *
  * What it does:
  *   1. on connect, shows the visitor's saved override (if any) in place of Jared's text
  *   2. click / Enter on the red text -> editable in place (plain text only), cursor at the end
  *   3. every keystroke saves; Enter or Escape ends editing; leaving the field shows the cleaned text
- *   4. compile(animate) -> the strike completes, the 2014 phrase goes, and the red text settles
+ *   4. publish(animate) -> the strike completes, the 2014 phrase goes, and the red text settles
  *      into the line as ordinary type, wrapped in <span class="ink-changed"> (layer 3)
- * Every part element (this one, ink-choice, ink-photo, ink-grid) offers the same compile(animate):
- * js/ink-compile.js calls it on each part in document order. */
+ * Every part element (this one, ink-choice, ink-photo, ink-grid) offers the same publish(animate):
+ * js/ink-publish.js calls it on each part in document order. */
 (function () {
     'use strict';
 
@@ -84,7 +84,7 @@
 
         /* 2. Start editing in place. */
         startEditing() {
-            if (this.editing || this.compiled) return;
+            if (this.editing || this.published) return;
             this.editing = true;
             this.classList.add('ink-editing');           // css/ink-editor.css outlines the field in place (no layout change)
             makeEditable(this.edit);
@@ -120,10 +120,10 @@
         }
 
         /* 4. Swap the edit in for the 2014 phrase. Resolves when the animation ends. */
-        compile(animate) {
-            if (this.compiled) return Promise.resolve();
+        publish(animate) {
+            if (this.published) return Promise.resolve();
             this.stopEditing();
-            this.compiled = true;
+            this.published = true;
             var self = this;
             var changed = document.createElement('span');
             changed.className = 'ink-changed';

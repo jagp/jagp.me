@@ -108,30 +108,40 @@ test('the editor loads the grid script', () => {
     assert.ok(pageReferences('index.html').includes('js/ink-grid.js'));
 });
 
-/* --- <ink-compile>: the Compile button, its call to action, and Reset ------------------------ */
+/* --- <ink-publish>: the Publish bar, its call to action, and Reset (batch 3, section 1) -------- */
 
-const compiler = (html.match(/<ink-compile [^>]*>[\s\S]*?<\/ink-compile>/g) || []);
+const bar = (html.match(/<ink-publish [^>]*>[\s\S]*?<\/ink-publish>/g) || []);
 
-test('the page has one ink-compile with Compile and Reset buttons and a live region', () => {
-    assert.equal(compiler.length, 1);
-    assert.match(compiler[0], /<button type="button" class="ink-compile-run">[^<]*Compile[^<]*<\/button>/);
-    assert.match(compiler[0], /<button type="button" class="ink-compile-reset">Reset<\/button>/);
-    assert.match(compiler[0], /<p class="sr-only" aria-live="polite"><\/p>/);
+test('the page has one Publish bar: status, a Reset link, a Publish button and a live region', () => {
+    assert.equal(bar.length, 1);
+    assert.match(bar[0], /<span class="ink-publish-status">Unsaved draft<\/span>/);
+    assert.match(bar[0], /<a href="#" class="ink-publish-reset" role="button">Reset<\/a>/);   // a link, not a second button
+    assert.match(bar[0], /<button type="button" class="ink-publish-run">Publish<\/button>/);
+    assert.match(bar[0], /<p class="sr-only" aria-live="polite"><\/p>/);
 });
 
 test('its call to action points at something that exists on the site', () => {
     const { exists } = require('./helpers');
-    const href = (compiler[0] || '').match(/data-cta-href="([^"]+)"/)[1];
+    const href = (bar[0] || '').match(/data-cta-href="([^"]+)"/)[1];
     if (href.startsWith('#')) assert.match(html, new RegExp(`id="${href.slice(1)}"`), `no element ${href}`);
     else assert.ok(exists(href), `${href} missing`);
-    assert.match(compiler[0], /data-cta-label="[^"]+"/);
+    assert.match(bar[0], /data-cta-label="[^"]+"/);
 });
 
-test('the editor loads the compile script last', () => {
+test('the editor loads the publish script last', () => {
     const scripts = pageReferences('index.html').filter((url) => /^js\/ink-/.test(url));
-    assert.equal(scripts[scripts.length - 1], 'js/ink-compile.js');
+    assert.equal(scripts[scripts.length - 1], 'js/ink-publish.js');
     assert.equal(scripts[0], 'js/ink-os.js');          // the OS class is on <html> before any window opens
     assert.equal(scripts[1], 'js/ink-store.js');       // then the store, before every part
+});
+
+// "Compile" was renamed "Publish" everywhere (batch 3, section 1). Jared's own red-pen word
+// "compiled" in the "In the Past" subtitle is content, not the feature, so only code is checked.
+test('no editor script or stylesheet still says "compile"', () => {
+    const { listFiles } = require('./helpers');
+    const files = [...listFiles('js', '.js'), ...listFiles('css', '.css')].filter((file) => /\/ink-/.test(file));
+    for (const file of files) assert.doesNotMatch(read(file), /compil/i, `${file} still says compile`);
+    assert.doesNotMatch(html, /<ink-compile|ink-compile\.js/);
 });
 
 /* --- Editing in place (batch 3, section 9) ----------------------------------------------------- */
