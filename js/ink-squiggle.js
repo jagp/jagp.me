@@ -10,8 +10,9 @@
  *
  * Styles:
  *   scribble  2-3 back-and-forth zig-zag passes over the words (a firm cross-out)
- *   zigzag    one left-to-right zig-zag pass (lighter; used per line on the struck bio block)
- *   wobble    one gently wavering line (arrows, the headshot's X)
+ *   wobble    one gently wavering line (struck sentences, arrows, the headshot's X)
+ *   slash     one diagonal pen stroke across a whole paragraph, bottom-left to top-right
+ *             ("half an X": the editor's mark for "this paragraph goes", light enough to read through)
  *
  * Under Node (test/ink-squiggle.test.js) only the pure pieces are exported. In the browser it
  * publishes window.InkSquiggle and draws every struck element already on the page. */
@@ -41,9 +42,10 @@
 
     /* An SVG path "d" drawn inside a width x height box (every point is clamped into it).
      *   wobble:            ~one segment per 40px, each bending a little above or below the middle
-     *   scribble / zigzag: the pen sweeps across, dipping between an upper and a lower band of the
+     *   slash:             ~one segment per 120px along the box's diagonal (see the slash branch)
+     *   scribble:          the pen sweeps across, dipping between an upper and a lower band of the
      *                      line (about 30% and 70% of its height), each turn a little irregular;
-     *                      a scribble then sweeps back (and maybe forth again) over the same words */
+     *                      then sweeps back (and maybe forth again) over the same words */
     function squigglePath(width, height, seed, style) {
         var random = rng(seed);
         var boxWidth = Math.max(width, 1), boxHeight = Math.max(height, 1);
@@ -52,6 +54,21 @@
             var clampedX = Math.min(boxWidth, Math.max(0, x));
             var clampedY = Math.min(boxHeight, Math.max(0, y));
             return (Math.round(clampedX * 10) / 10) + ' ' + (Math.round(clampedY * 10) / 10);
+        }
+
+        // slash: the diagonal from near the bottom-left corner to near the top-right, in
+        // ~120px segments, each bending a little to one side of the straight line
+        if (style === 'slash') {
+            var steps = Math.max(2, Math.min(8, Math.round(boxWidth / 120)));
+            var fromX = boxWidth * 0.02, fromY = boxHeight * 0.92, toX = boxWidth * 0.98, toY = boxHeight * 0.08;
+            var slash = 'M' + point(fromX, fromY);
+            for (var step = 1; step <= steps; step++) {
+                var along = step / steps, half = (step - 0.5) / steps;
+                var bend = (random() - 0.5) * boxHeight * 0.08;       // sideways wander, at most 4% of the height
+                slash += ' Q' + point(fromX + (toX - fromX) * half, fromY + (toY - fromY) * half + bend) +
+                    ' ' + point(fromX + (toX - fromX) * along, fromY + (toY - fromY) * along);
+            }
+            return slash;
         }
 
         if (style === 'wobble') {
@@ -66,8 +83,8 @@
             return wobble;
         }
 
-        var passes = style === 'zigzag' ? 1 : boxWidth < 120 ? 2 : 3;
-        var wavelength = boxHeight * (style === 'zigzag' ? 2 + random() * 0.6 : 1 + random() * 0.4);   // between turns: loose enough to read through
+        var passes = boxWidth < 120 ? 2 : 3;
+        var wavelength = boxHeight * (1 + random() * 0.4);   // between turns: loose enough to read through
         var turns = Math.max(2, Math.round(boxWidth / wavelength));
         var slope = (random() - 0.5) * boxHeight * 0.15;          // the whole stroke drifts a little
         var path = '', up = random() < 0.5;
@@ -135,8 +152,11 @@
         var origin = inline ? element.getClientRects()[0] : element.getBoundingClientRect();
         if (!origin) return;
         var name = element.id || element.closest('[id]') && element.closest('[id]').id || element.textContent.slice(0, 40);
-        // An icon (no text lines to measure, e.g. a font glyph) is struck across its whole box.
-        var lines = element.classList.contains('ink-strike-box') ? [element.getBoundingClientRect()] : lineRects(element);
+        // What gets one stroke each: an icon's whole box (no text lines to measure, e.g. a font
+        // glyph), a struck block's paragraphs (one slash per paragraph), else each line of text.
+        var lines = element.classList.contains('ink-strike-box') ? [element.getBoundingClientRect()]
+            : element.classList.contains('ink-strike-block') ? Array.prototype.map.call(element.querySelectorAll(':scope > p'), function (paragraph) { return paragraph.getBoundingClientRect(); })
+            : lineRects(element);
         lines.forEach(function (line, index) {
             var width = line.right - line.left + 6, height = line.bottom - line.top;
             var svg = document.createElementNS(SVG, 'svg');
@@ -167,9 +187,13 @@
         });
     }
 
-    // Every strike already in the page: phrase strikes scribble, the struck bio block zig-zags per line.
-    Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike'), function (element) { strike(element, 'scribble'); });
-    Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike-block'), function (element) { strike(element, 'zigzag'); });
+    // Every strike already in the page (batch 4, kept light enough to read through):
+    //   single words: a scribble; whole sentences (line edits): one wavering line per line of
+    //   text; struck paragraph blocks: one slash per paragraph.
+    Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike'), function (element) {
+        strike(element, element.closest('ink-edit[kind="line"]') ? 'wobble' : 'scribble');
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike-block'), function (element) { strike(element, 'slash'); });
     if (window.ResizeObserver) new ResizeObserver(redrawAll).observe(document.body);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(redrawAll);
     window.addEventListener('load', redrawAll);
