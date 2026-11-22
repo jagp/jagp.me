@@ -30,6 +30,7 @@
     <script src="js/github-snapshot.js" defer></script> <!-- Jared's public repos, baked by tools/github-snapshot.mjs -->
     <script src="js/ink-repos.js" defer></script>   <!-- repos as work items (snapshot + live check); before the grid -->
     <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
+    <script src="js/ink-social.js" defer></script>   <!-- <ink-social>: the social row and its add-a-link window -->
     <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
@@ -339,14 +340,24 @@
         <a href="#contact"><button class="btn btn-info">Let's connect!</button></a>
     </section>
 
-    <!-- PLACEHOLDER: correction pending (Twitter bird, old LinkedIn URL) -->
+    <!-- The social row (js/ink-social.js; batch 3 spec, section 13). Jared's edits: Twitter struck
+         out, four long-closed accounts added back as disabled icons, each with his reason (shown on
+         hover once published). The red + lets visitors add their own links. -->
     <section class="socialmedia banner" id="contact">
-        <div class="btn-group btn-group-justified">
-            <a href="http://twitter.com/jared_parmenter" target="new"><span class="icon-twitter-bird"></span></a>
-            <a href="https://github.com/jagp" target="new"><span class="icon-github-1"></span></a>
-            <a href="https://www.linkedin.com/profile/view?id=73410531" target="new"><span class="icon-linkedin"></span></a>
-            <a href="mailto:jared.parmenter@gmail.com" target="_blank" onClick="javascript:window.open('mailto:jared.parmenter@gmail.com', 'mail');event.preventDefault()" ><span class="icon-mail-alt"></span></a>
-        </div>
+        <ink-social id="social">
+            <div class="btn-group btn-group-justified social-row">
+                <del class="social-link ink-strike ink-strike-box" data-network="twitter" data-disabled-reason="Closed 2017 when I broke free from the politics rage machine"><span class="icon-twitter-bird" aria-hidden="true"></span><span class="sr-only">Twitter</span></del>
+                <a href="https://github.com/jagp" target="new" class="social-link"><span class="icon-github-1"></span><span class="sr-only">GitHub</span></a>
+                <a href="https://www.linkedin.com/profile/view?id=73410531" target="new" class="social-link"><span class="icon-linkedin"></span><span class="sr-only">LinkedIn</span></a>
+                <a href="mailto:jared.parmenter@gmail.com" target="_blank" class="social-link" onClick="javascript:window.open('mailto:jared.parmenter@gmail.com', 'mail');event.preventDefault()" ><span class="icon-mail-alt"></span><span class="sr-only">Email</span></a>
+                <ins class="social-link ink-insert-icon" data-network="facebook" data-disabled-reason="Closed 2014, Facebook is bad for you"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">f</text></svg><span class="sr-only">Facebook</span></ins>
+                <ins class="social-link ink-insert-icon" data-network="tumblr" data-disabled-reason="RIP Tumblr 8'("><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">t</text></svg><span class="sr-only">Tumblr</span></ins>
+                <ins class="social-link ink-insert-icon" data-network="klout" data-disabled-reason="revenue &lt;- social rank was the worst"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">K</text></svg><span class="sr-only">Klout</span></ins>
+                <ins class="social-link ink-insert-icon" data-network="instagram" data-disabled-reason="yawn zzzz"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="22.5" cy="9.5" r="1.6" fill="currentColor"/></svg><span class="sr-only">Instagram</span></ins>
+                <button type="button" class="ink-plus ink-social-plus ink-note" aria-label="Add a link">+</button>
+            </div>
+            <p class="ink-note social-note">Twitter: closed 2017 when I broke free from the politics rage machine</p>
+        </ink-social>
     </section>
 
     <section class="future banner">
