@@ -21,9 +21,12 @@
  *   1. the margin note becomes a button; activating it (or clicking the struck block) opens a small window (js/ink-os.js frame,
  *      shown in place, laid OVER the struck block so the page never shifts): the list of saved
  *      drafts above a plain-text editing area
- *   2. picking a draft fills the area and forgets any typed text; typing saves as you go, and adds
- *      a "Current draft (edited)" row at the top of the list
- *   3. Escape, the window's close control, or a click outside closes it and returns focus to the note
+ *   2. picking a draft only PREVIEWS it in the area; typing edits the preview, and a "Current
+ *      draft (edited)" row appears at the top of the list. Nothing is saved until "Use this draft"
+ *      (batch 4): that saves the previewed draft (or the typed text), shows it on the page in red
+ *      handwriting beside the struck block (div.ink-choice-current), and closes the window
+ *   3. Cancel, Escape, the window's close control, or a click outside closes it WITHOUT saving
+ *      (Escape and Cancel return focus to the note)
  *   4. publish(animate) -> the struck block and the note go, the bio's paragraphs take their place */
 (function () {
     'use strict';
@@ -52,8 +55,14 @@
             .format(new Date(iso));
     }
 
+    /* A draft's text -> its paragraphs: split at blank lines, trimmed, empty ones dropped
+       (a single line break stays inside its paragraph). */
+    function splitParagraphs(text) {
+        return String(text).split(/\n\s*\n/).map(function (part) { return part.trim(); }).filter(Boolean);
+    }
+
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { draftSnippet: draftSnippet, formatSaved: formatSaved };   // Node: pure pieces only
+        module.exports = { draftSnippet: draftSnippet, formatSaved: formatSaved, splitParagraphs: splitParagraphs };   // Node: pure pieces only
         return;
     }
 
@@ -82,13 +91,30 @@
             this.note.tabIndex = 0;
             this.note.setAttribute('role', 'button');
             this.note.setAttribute('aria-expanded', 'false');
-            this.note.setAttribute('aria-label', 'Edit the bio (note: ' + this.note.textContent + ')');
+            this.note.setAttribute('aria-label', 'Edit this section (note: ' + this.note.textContent + ')');
             this.note.addEventListener('click', this.open.bind(this));
             this.original.addEventListener('click', this.open.bind(this));   // the struck paragraphs open it too (batch 4); the note stays the keyboard way in
             this.note.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.open(); }
             }.bind(this));
             this.buildPanel();
+            this.renderCurrent();
+        }
+
+        /* The saved draft on the page, in red handwriting beside the struck block (css places it
+           in the margin on wide screens, below the block on narrow ones). textContent only. */
+        renderCurrent() {
+            if (!this.current) {
+                this.current = document.createElement('div');
+                this.current.className = 'ink-choice-current ink-note';
+                this.current.addEventListener('click', this.open.bind(this));   // the red draft is a way in too
+                this.note.after(this.current);
+            }
+            this.current.replaceChildren.apply(this.current, splitParagraphs(this.currentText()).map(function (text) {
+                var paragraph = document.createElement('p');
+                paragraph.textContent = text;
+                return paragraph;
+            }));
         }
 
         typed() { return InkStore.session.get().text[this.id]; }
@@ -129,15 +155,24 @@
             this.area.className = 'ink-choice-area';
             this.area.setAttribute('role', 'textbox');
             this.area.setAttribute('aria-multiline', 'true');
-            this.area.setAttribute('aria-label', 'Bio text');
+            this.area.setAttribute('aria-label', 'Draft text');
             window.InkEdit.makeEditable(this.area);
             this.area.addEventListener('input', function () {
-                var text = self.area.innerText;          // innerText keeps the line breaks the visitor typed
-                InkStore.session.update(function (state) { return InkStore.withText(state, self.id, text, 'bio'); });
+                self.previewKey = TYPED;                 // the area now holds the visitor's own text (saved on "Use this draft")
                 self.renderList();                       // the "Current draft (edited)" row appears / updates
             });
 
             frame.body.append(this.list, this.area);
+            var use = document.createElement('button');
+            use.type = 'button';
+            use.className = 'ink-window-default';
+            use.textContent = 'Use this draft';
+            use.addEventListener('click', function () { self.confirm(); });
+            var cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.textContent = 'Cancel';
+            cancel.addEventListener('click', function () { self.close(); });
+            frame.footer.append(use, cancel);
             this.panel.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.preventDefault(); self.close(); }
             });
@@ -151,14 +186,15 @@
         /* 2. The drafts, newest first: the visitor's typed one (if any) on top, then Jared's.
            Each row: a bold saved-time title and a grey snippet; the shown one is aria-pressed. */
         renderList() {
-            var self = this, typed = this.typed();
+            var self = this;
+            var typed = this.previewKey === TYPED ? this.area.innerText : this.typed();   // innerText keeps typed line breaks
             var rows = this.options.slice().sort(function (a, b) {
                 return a.dataset.saved < b.dataset.saved ? 1 : -1;
             }).map(function (option) {
                 return { key: option.dataset.option, title: formatSaved(option.dataset.saved), text: templateText(option) };
             });
             if (typed !== undefined) rows.unshift({ key: TYPED, title: 'Current draft (edited)', text: typed });
-            var shown = typed !== undefined ? TYPED : this.currentOption();
+            var shown = this.previewKey;
             this.list.replaceChildren.apply(this.list, rows.map(function (row) {
                 var button = document.createElement('button');
                 button.type = 'button';
@@ -169,13 +205,14 @@
                 var snippet = document.createElement('span');
                 snippet.textContent = draftSnippet(row.text);
                 button.append(title, snippet);
-                if (row.key !== TYPED) button.addEventListener('click', function () { self.pick(row.key); });
+                button.addEventListener('click', function () { self.pick(row.key); });
                 return button;
             }));
         }
 
         open() {
             if (this.published || this.panel.open) return;
+            this.previewKey = this.typed() !== undefined ? TYPED : this.currentOption();
             this.area.textContent = this.currentText();  // textContent: never parsed as HTML (pre-wrap shows the breaks)
             this.renderList();
             this.panel.show();                           // in place, not modal: it belongs to this spot on the page
@@ -199,16 +236,26 @@
             this.leaveFocus = false;
         }
 
-        /* 2. A draft picked: show it and forget any typed text. */
+        /* 2. A draft picked: preview it in the area (nothing saved yet). The "Current draft
+           (edited)" row brings back the visitor's saved typed text. */
         pick(key) {
-            var id = this.id;
-            InkStore.session.update(function (state) {
-                var next = InkStore.withChoice(state, id, key);
-                return InkStore.withText(next, id, '', 'bio');   // empty -> the typed override is dropped
-            });
-            this.area.textContent = this.currentText();
+            this.previewKey = key;
+            this.area.textContent = key === TYPED ? (this.typed() || '') : this.optionText(key);
             this.renderList();
             this.list.querySelector('[aria-pressed="true"]').focus();   // the rows were rebuilt: keep focus (and Escape) in the window
+        }
+
+        /* 2. "Use this draft": save what the area shows, put it on the page, close.
+              A previewed draft -> remember its key and forget any typed text;
+              typed text -> save it (cleaned like any bio text; js/ink-store.js normalizeText). */
+        confirm() {
+            var id = this.id, key = this.previewKey, text = this.area.innerText;
+            InkStore.session.update(function (state) {
+                if (key === TYPED) return InkStore.withText(state, id, text, 'bio');
+                return InkStore.withText(InkStore.withChoice(state, id, key), id, '', 'bio');   // empty -> the typed override is dropped
+            });
+            this.renderCurrent();
+            this.close();
         }
 
         /* 4. Replace the struck block (and the note) with the bio's paragraphs. */
@@ -218,7 +265,7 @@
             this.published = true;
             this.panel.remove();
             var self = this;
-            var paragraphs = this.currentText().split(/\n{2,}/).map(function (text) {
+            var paragraphs = splitParagraphs(this.currentText()).map(function (text) {
                 var paragraph = document.createElement('p');
                 paragraph.className = 'ink-changed';
                 paragraph.textContent = text;            // textContent only

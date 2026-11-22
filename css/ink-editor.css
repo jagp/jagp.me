@@ -140,10 +140,33 @@ body.ink-published .revision-caret { display: none; }   /* inserted sections ope
    width under 600px): the container takes that width and its paragraphs fill it, so the pen
    stroke spans the passage and the note sits at the passage's right edge, not the section's.
    The panel is laid over the struck block. */
-.past ink-choice { display: block; position: relative; width: 55%; }
-.past ink-choice p { width: auto; }
-@media screen and (max-width: 1000px) { .past ink-choice { width: 80%; } }
-@media screen and (max-width: 600px)  { .past ink-choice { width: auto; } }
+.past ink-choice, .present ink-choice { display: block; position: relative; width: 55%; }
+.past ink-choice p, .present ink-choice p { width: auto; }
+@media screen and (max-width: 1000px) { .past ink-choice, .present ink-choice { width: 80%; } }
+@media screen and (max-width: 600px)  { .past ink-choice, .present ink-choice { width: auto; } }
+
+/* The draft the visitor chose (js/ink-choice.js renderCurrent), in red handwriting. Wide screens:
+   in the empty right margin beside the struck paragraphs (the 2014 text keeps its 55% column, so
+   nothing moves). Narrower: just below the struck block, the one place the page grows, because
+   there is no margin to write in. It goes on Publish with the other notes. */
+.red-ink .ink-choice-current {
+    cursor: pointer;                             /* a click opens the drafts window (js/ink-choice.js) */
+    margin-top: .6rem;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-size: 1.15rem;
+    line-height: 1.3;
+}
+.red-ink .ink-choice-current p { margin: 0 0 .5em; color: inherit; }   /* not the 2014 section text colour (css/portfolio.css) */
+@media screen and (min-width: 1001px) {
+    .red-ink .ink-choice-current {
+        position: absolute;
+        top: 0;
+        left: calc(100% + 2.5rem);
+        width: calc(80% - 3rem);                 /* the 45% margin, in this 55% column's terms, less the gaps */
+        margin-top: 0;
+    }
+}
 
 /* The 2014 paragraphs, deleted as a block: one light zig-zag squiggle through every line
    (js/ink-squiggle.js draws them; the block is their positioning box). */

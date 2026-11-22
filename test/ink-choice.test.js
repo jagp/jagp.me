@@ -2,7 +2,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { draftSnippet, formatSaved } = require('../js/ink-choice.js');
+const { draftSnippet, formatSaved, splitParagraphs } = require('../js/ink-choice.js');
 
 test('a snippet skips a greeting line, the way Gmail skips "Hi there,"', () => {
     assert.match(draftSnippet('Hi there,\n\nI build tools for agents.'), /^I build/);
@@ -39,4 +39,12 @@ test('the saved time reads like a mail client\'s', () => {
     const label = formatSaved('2026-11-19T23:42', 'en-US');
     assert.match(label, /Nov 19/);
     assert.match(label, /11:42/);
+});
+
+/* --- Batch 4: the chosen draft, split into the paragraphs shown on the page ------------------ */
+
+test('splitParagraphs splits on blank lines and drops empty ones', () => {
+    assert.deepEqual(splitParagraphs('a\n\n\nb\n'), ['a', 'b']);
+    assert.deepEqual(splitParagraphs('one line\nsame paragraph'), ['one line\nsame paragraph']);
+    assert.deepEqual(splitParagraphs('  '), []);
 });
