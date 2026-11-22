@@ -93,6 +93,7 @@ ink-edit.ink-editing ins.ink-insert::before { content: none; }
 body.ink-compiled .ink-stet { text-decoration: none; }
 body.ink-compiled .ink-stet::after { content: none; }
 body.ink-compiled .ink-note { display: none; }   /* commentary goes when the page compiles */
+body.ink-compiled .revision-caret { display: none; }   /* inserted sections open in place; their caret goes */
 
 /* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
 
@@ -246,7 +247,7 @@ ink-photo.ink-photo-compiled::after { content: none; }
 }
 .ink-picker-file img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 3px; }
 .ink-picker-file:hover { background: #eef4fb; }
-.ink-picker-file[aria-selected="true"] { background: #dcebfb; border-color: #8ab4e6; }
+.ink-picker-file[aria-pressed="true"] { background: #dcebfb; border-color: #8ab4e6; }
 .ink-picker-foot {
     display: flex;
     align-items: center;

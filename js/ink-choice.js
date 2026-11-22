@@ -104,7 +104,9 @@
             this.panel.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.preventDefault(); self.close(); }
             });
-            this.onOutsideClick = function (event) { if (!self.contains(event.target)) self.close(); };
+            // A click elsewhere closes the panel WITHOUT moving focus back to the note: that focus()
+            // would scroll the page back here and the visitor's click would land on something else.
+            this.onOutsideClick = function (event) { if (!self.contains(event.target)) self.close(true); };
             this.appendChild(this.panel);
         }
 
@@ -127,12 +129,12 @@
             document.addEventListener('pointerdown', this.onOutsideClick);
         }
 
-        close() {
+        close(leaveFocus) {
             if (this.panel.hidden) return;
             this.panel.hidden = true;
             this.note.setAttribute('aria-expanded', 'false');
             document.removeEventListener('pointerdown', this.onOutsideClick);
-            this.note.focus();
+            if (!leaveFocus) this.note.focus();          // Escape: back to the note (keyboard users)
         }
 
         /* 2. A version picked: show it and forget any typed text. */
@@ -149,7 +151,7 @@
         /* 4. Replace the struck block (and the note) with the bio's paragraphs. */
         compile(animate) {
             if (this.compiled) return Promise.resolve();
-            if (!this.panel.hidden) this.close();
+            if (!this.panel.hidden) this.close(true);
             this.compiled = true;
             var self = this;
             var paragraphs = this.currentText().split(/\n{2,}/).map(function (text) {

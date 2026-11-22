@@ -46,6 +46,7 @@
         run() {
             if (this.running) return;                     // a second press (or a double-click) does nothing
             this.running = true;
+            this.hadFocus = document.activeElement === this.runButton;   // read before disabling: disabled drops focus
             this.runButton.disabled = true;
             this.runButton.setAttribute('aria-busy', 'true');
             var self = this;
@@ -74,10 +75,9 @@
             link.className = 'ink-cta';
             link.href = this.dataset.ctaHref;
             link.textContent = this.dataset.ctaLabel;
-            var hadFocus = document.activeElement === this.runButton;
             this.runButton.replaceWith(link);
             this.classList.add('ink-compile-done');
-            if (hadFocus) link.focus();
+            if (this.hadFocus) link.focus();             // keyboard users carry on from the call to action
         }
     }
 

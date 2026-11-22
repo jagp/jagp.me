@@ -94,6 +94,7 @@
 
         /* 3. Enter starts editing; while editing, Enter or Escape ends it (Enter never makes a new line). */
         onKeydown(event) {
+            if (event.isComposing) return;               // Enter that confirms an IME composition (Japanese, Chinese...) is typing, not "done"
             if (event.key !== 'Enter' && event.key !== 'Escape') return;
             if (!this.editing) {
                 if (event.key === 'Enter') { event.preventDefault(); this.startEditing(); }
@@ -104,7 +105,9 @@
         }
 
         onInput() {
-            var id = this.id, text = this.edit.textContent, kind = this.kind;
+            // innerText, not textContent: a line break the browser stored as <br> becomes a space
+            // (via normalizeText) instead of vanishing and fusing two words together.
+            var id = this.id, text = this.edit.innerText, kind = this.kind;
             window.InkStore.session.update(function (state) { return window.InkStore.withText(state, id, text, kind); });
         }
 

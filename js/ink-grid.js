@@ -103,14 +103,15 @@
             var self = this;
             this.menu = document.createElement('div');
             this.menu.className = 'ink-grid-menu';
-            this.menu.setAttribute('role', 'menu');
+            this.menu.setAttribute('role', 'group');
             this.menu.setAttribute('aria-label', 'Add work');
             this.menu.hidden = true;
             this.menu.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.preventDefault(); self.closeMenu(); }
             });
+            // A click elsewhere closes the menu without pulling focus (and the scroll) back to the +.
             this.onOutsideClick = function (event) {
-                if (!self.menu.contains(event.target) && !event.target.closest('.ink-plus')) self.closeMenu();
+                if (!self.menu.contains(event.target) && !event.target.closest('.ink-plus')) self.closeMenu(true);
             };
             this.appendChild(this.menu);
         }
@@ -124,7 +125,6 @@
             var entries = missing.map(function (id) {
                 var entry = document.createElement('button');
                 entry.type = 'button';
-                entry.setAttribute('role', 'menuitem');
                 entry.textContent = self.shorthand(id);
                 entry.addEventListener('click', function () {
                     self.save(self.currentList().concat(id));   // added to the end of the list

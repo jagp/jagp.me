@@ -59,7 +59,7 @@
                 '<div class="ink-picker-bar"><span id="ink-picker-title">Choose a photo</span>' +
                 '<button type="button" class="ink-picker-close" aria-label="Cancel">&times;</button></div>' +
                 '<div class="ink-picker-path">Pictures &rsaquo; Jared</div>' +
-                '<div class="ink-picker-files" role="listbox" aria-label="Photos"></div>' +
+                '<div class="ink-picker-files" role="group" aria-label="Photos"></div>' +
                 '<div class="ink-picker-foot"><span class="ink-picker-name"></span>' +
                 '<button type="button" class="ink-picker-open">Open</button>' +
                 '<button type="button" class="ink-picker-cancel">Cancel</button></div>';
@@ -68,7 +68,6 @@
                 var file = document.createElement('button');
                 file.type = 'button';
                 file.className = 'ink-picker-file';
-                file.setAttribute('role', 'option');
                 file.dataset.photo = photo.dataset.photo;
                 var thumb = document.createElement('img');
                 thumb.src = photo.dataset.src;
@@ -93,7 +92,7 @@
         select(key) {
             this.selected = key;
             var self = this;
-            this.fileButtons.forEach(function (file) { file.setAttribute('aria-selected', String(file.dataset.photo === key)); });
+            this.fileButtons.forEach(function (file) { file.setAttribute('aria-pressed', String(file.dataset.photo === key)); });
             var photo = this.photos.filter(function (entry) { return entry.dataset.photo === key; })[0];
             this.dialog.querySelector('.ink-picker-name').textContent = photo ? photo.dataset.filename : '';
             this.fileButtons.filter(function (file) { return file.dataset.photo === self.selected; })[0].focus();
