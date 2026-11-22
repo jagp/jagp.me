@@ -24,8 +24,10 @@
     var VERSION = 1;
     var LIMITS = { word: 40, line: 120, bio: 1200 };     // characters per field kind (spec "Safety")
 
+    var SECTIONS = ['text', 'choice', 'list', 'repos'];   // every { key: value } section of a state
+
     function emptyState() {
-        return { v: VERSION, text: {}, choice: {}, list: {} };
+        return { v: VERSION, text: {}, choice: {}, list: {}, repos: {} };
     }
 
     /* Is this a plain { key: value } object whose every value passes `isValue`? */
@@ -49,6 +51,14 @@
             if (!isMapOf(parsed[field], fields[field])) return emptyState(); // a malformed one is not
             state[field] = parsed[field];
         }
+        // Picked GitHub repos (batch 3): a convenience copy, so a bad entry is dropped on its own
+        // instead of costing the visitor every other edit.
+        if (isMapOf(parsed.repos, function () { return true; })) {
+            Object.keys(parsed.repos).forEach(function (name) {
+                var repo = parsed.repos[name];
+                if (repo && typeof repo === 'object' && typeof repo.name === 'string') state.repos[name] = repo;
+            });
+        }
         return state;
     }
 
@@ -65,7 +75,8 @@
 
     /* Copy a state with one section changed. The with* helpers never mutate what they're given. */
     function withSection(state, section, id, value) {
-        var next = { v: VERSION, text: Object.assign({}, state.text), choice: Object.assign({}, state.choice), list: Object.assign({}, state.list) };
+        var next = { v: VERSION };
+        SECTIONS.forEach(function (name) { next[name] = Object.assign({}, state[name]); });
         if (value === undefined) delete next[section][id];
         else next[section][id] = value;
         return next;
@@ -86,6 +97,11 @@
     function withList(state, id, ids) {
         var unique = ids.filter(function (value, index) { return ids.indexOf(value) === index; });
         return withSection(state, 'list', id, unique);
+    }
+
+    /* A picked GitHub repo's data (js/ink-repos.js cleanRepos shape), kept by name. */
+    function withRepo(state, repo) {
+        return withSection(state, 'repos', repo.name, repo);
     }
 
     /* A live session over a Storage (or null when storage is unavailable).
@@ -112,7 +128,7 @@
     var api = {
         STORAGE_KEY: STORAGE_KEY, VERSION: VERSION, LIMITS: LIMITS,
         emptyState: emptyState, parseState: parseState, normalizeText: normalizeText,
-        withText: withText, withChoice: withChoice, withList: withList, createSession: createSession,
+        withText: withText, withChoice: withChoice, withList: withList, withRepo: withRepo, createSession: createSession,
     };
 
     if (typeof module !== 'undefined' && module.exports) {

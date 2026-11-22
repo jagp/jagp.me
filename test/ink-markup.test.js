@@ -87,12 +87,18 @@ test('every photo it offers exists (data-src is not covered by the page-referenc
 
 // Batch 2a tiles carry data-ink-tile (the modal id minus "-info"); ids in the list match.
 const newIds = NEW_PROJECTS.map((modalId) => modalId.replace(/-info$/, ''));
-const tiles = [...html.matchAll(/<figure class="[^"]*" data-ink-tile="([^"]+)" data-shorthand="([^"]+)" hidden>/g)];
+const tiles = [...html.matchAll(/<figure class="[^"]*" data-ink-tile="([^"]+)" data-date="(\d{4}-\d\d)" data-shorthand="([^"]+)" hidden>/g)];
 const listItems = [...((html.match(/<ol class="ink-list ink-note">([\s\S]*?)<\/ol>/) || [])[1] || '')
     .matchAll(/<li data-project="([^"]+)">[^<]+<\/li>/g)].map((match) => match[1]);
 
 test('the 15 new tiles are hidden in the draft, each with a shorthand', () => {
     assert.deepEqual(tiles.map((match) => match[1]), newIds);
+});
+
+// Batch 3: tiles are ordered by date, so GitHub repos can slot in among them (js/ink-grid.js orderTiles).
+test("each new tile is dated, and the dates run newest first in Jared's order", () => {
+    const dates = tiles.map((match) => match[2]);
+    assert.deepEqual(dates, [...dates].sort().reverse());
 });
 
 test('the default work-to-add list names the same 15, newest first', () => {

@@ -21,6 +21,7 @@ package-lock.json
 .notes
 test
 docs
+tools
 .superpowers
 VERSION
 .playwright-mcp

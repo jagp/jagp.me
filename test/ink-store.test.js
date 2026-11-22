@@ -27,7 +27,7 @@ test('state survives a save and load', () => {
     state = store.withChoice(state, 'bio', 'recruiter');
     state = store.withList(state, 'work', ['dgfw', 'pfa', 'dgfw']);
     assert.deepEqual(store.parseState(JSON.stringify(state)),
-        { v: 1, text: { 'role-1': 'Tinkerer' }, choice: { bio: 'recruiter' }, list: { work: ['dgfw', 'pfa'] } });
+        { v: 1, text: { 'role-1': 'Tinkerer' }, choice: { bio: 'recruiter' }, list: { work: ['dgfw', 'pfa'] }, repos: {} });
 });
 
 test('the with* helpers never change the state they are given', () => {
@@ -77,4 +77,19 @@ test('a session writes to and clears its storage key', () => {
     assert.equal(store.createSession(storage).get().text['role-2'], 'Writer');   // a new visit reads it back
     session.clear();
     assert.equal(storage.getItem(store.STORAGE_KEY), null);
+});
+
+/* --- Picked GitHub repos (batch 3, section 6): kept so a pick survives a GitHub outage ---------- */
+
+test('a picked repo is kept in the state, and survives a save and load', () => {
+    const repo = { name: 'jbot-ai', description: 'd', language: '', topics: [], stars: 0, created: '2025-01-01', pushed: '2025-11-25', url: 'https://github.com/jagp/jbot-ai' };
+    const state = store.withRepo(store.emptyState(), repo);
+    assert.deepEqual(store.parseState(JSON.stringify(state)).repos, { 'jbot-ai': repo });
+});
+
+test('junk repo entries are dropped without losing the rest of the state', () => {
+    const raw = JSON.stringify({ v: 1, text: { 'role-1': 'hi' }, repos: { good: { name: 'good' }, bad: 'x', worse: { name: 3 } } });
+    const state = store.parseState(raw);
+    assert.equal(state.text['role-1'], 'hi');
+    assert.deepEqual(Object.keys(state.repos), ['good']);
 });

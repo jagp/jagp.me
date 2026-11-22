@@ -21,10 +21,15 @@
 (function () {
     'use strict';
 
-    /* The ids of `markupOrder` that are on the list, in markup order. Ids that aren't in the grid
-       (a saved list from an older version of the page) simply drop out. */
-    function orderTiles(listIds, markupOrder) {
-        return markupOrder.filter(function (id) { return listIds.indexOf(id) !== -1; });
+    /* The listed tiles, newest first (by data-date, "YYYY-MM"), whatever order the list was built
+       in. Tiles from the same month keep their page order (a stable sort). Ids that aren't in
+       the grid (a saved list from an older version of the page) simply drop out. */
+    function orderTiles(listIds, tiles) {
+        return tiles
+            .filter(function (tile) { return listIds.indexOf(tile.id) !== -1; })
+            .map(function (tile, index) { return { id: tile.id, date: tile.date, index: index }; })
+            .sort(function (a, b) { return a.date === b.date ? a.index - b.index : a.date < b.date ? 1 : -1; })
+            .map(function (tile) { return tile.id; });
     }
 
     if (typeof module !== 'undefined' && module.exports) {
@@ -167,7 +172,9 @@
             this.closeMenu(true);
             this.published = true;
             var tiles = this.tiles, markupOrder = this.markupOrder;
-            var shown = orderTiles(this.currentList(), markupOrder);
+            var shown = orderTiles(this.currentList(), tiles.map(function (tile) {
+                return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
+            }));
             return Promise.all(shown.map(function (id, index) {
                 var tile = tiles[markupOrder.indexOf(id)];
                 tile.hidden = false;
