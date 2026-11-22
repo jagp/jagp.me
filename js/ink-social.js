@@ -212,7 +212,7 @@
             this.reasonInput.disabled = true;
             this.error.textContent = '';
             this.picker.showModal();
-            this.iconButtons[0].focus();
+            this.iconButtons.filter(function (button) { return button.getAttribute('aria-checked') === 'true'; })[0].focus();
         }
 
         /* 2. Check, save, draw. A disabled link needs no URL, but one that's given must be valid. */

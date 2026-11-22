@@ -523,6 +523,15 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 }
 .social-link.is-disabled:hover,
 .social-link.is-disabled:focus-visible { opacity: 1; outline: none; }
+/* Phones: an icon near the edge would push its tooltip off the screen, so the reason is placed
+   from the whole row instead (the icon stops being its positioning box): centered just under the
+   row, never wider than the screen. */
+@media (max-width: 600px) {
+    .socialmedia .social-row { position: relative; }
+    .socialmedia .social-link[data-disabled-reason] { position: static; }
+    .social-link[data-disabled-reason]:hover::after,
+    .social-link[data-disabled-reason]:focus-visible::after { bottom: auto; top: calc(100% + .4rem); max-width: 90vw; }
+}
 
 /* The "Add a link" window: an icon grid, the URL, and "Display disabled" + its reason box. */
 .ink-social-picker { width: min(32rem, 94vw); }
