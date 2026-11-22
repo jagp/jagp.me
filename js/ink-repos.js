@@ -284,7 +284,10 @@
         var timer = setTimeout(function () { if (controller) controller.abort(); }, LIVE_TIMEOUT_MS);
         return fetch('https://api.github.com/users/' + OWNER + '/repos?per_page=100&type=owner',
             controller ? { signal: controller.signal } : {})
-            .then(function (response) { return response.ok ? response.json() : []; })
+            .then(function (response) {                     // an error (rate limit, 403...) is never cached:
+                if (!response.ok) throw new Error('GitHub ' + response.status);   // the snapshot stands (catch below)
+                return response.json();
+            })
             .then(function (list) {
                 clearTimeout(timer);
                 var repos = cleanRepos(list, exclude);
@@ -306,7 +309,16 @@
     var picked = window.InkStore ? Object.keys(window.InkStore.session.get().repos).map(function (name) {
         return window.InkStore.session.get().repos[name];
     }) : [];
-    mergeRepos(snapshot, picked).forEach(build);
+    // Saved repos pass through cleanRepos like GitHub's own answer (saved data can be stale or
+    // hand-edited): bad entries are dropped, links forced to github.com, fields made plain.
+    // cleanRepos knows nothing of the README lines a saved repo may carry; they come back only as
+    // a list of plain strings (the pop-up shows them: .repo-mock-readme in build() above).
+    var savedRepos = cleanRepos(picked.map(asApiShape)).map(function (repo) {
+        var readme = picked.filter(function (saved) { return saved.name === repo.name; })[0].readme;
+        if (Array.isArray(readme) && readme.every(function (line) { return typeof line === 'string'; })) repo.readme = readme;
+        return repo;
+    });
+    mergeRepos(snapshot, savedRepos).forEach(build);
 
     // 2.
     api.ready = Promise.resolve(built.slice());
