@@ -11,6 +11,23 @@
 
 ink-edit ins.ink-insert[tabindex] { cursor: text; }
 ink-edit:not([readonly]) del.ink-strike { cursor: text; }     /* the struck words open the edit too (js/ink-edit.js) */
+
+/* The Presently subtitle is struck whole, so its insert can't follow the struck words (the
+   heading pattern in css/red-ink.css) without running off the column at mid widths. It's written
+   above the subtitle line instead, right-aligned inside the column, beside the short heading. */
+.present h1 small { position: relative; }
+.present h1 ink-edit { position: static; }
+.present h1 ink-edit ins.ink-insert {
+    left: auto;
+    right: 0;
+    bottom: 100%;
+    translate: none;
+    width: max-content;
+    max-width: min(20em, 90%);
+    white-space: normal;
+    text-align: right;
+}
+.present h1 ink-edit ins.ink-insert::before { left: auto; right: .5em; top: 85%; }   /* the caret, pointing down at the subtitle */
 .red-ink ink-choice del.ink-strike-block { cursor: pointer; } /* ...and a struck block opens its drafts (js/ink-choice.js) */
 ink-edit ins.ink-insert[tabindex]:hover { text-decoration: underline dotted; }
 ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

@@ -59,7 +59,7 @@ draft they chose on the page, not only after Publish.
 ## Approaches
 
 - Reuse `<ink-choice>` for Presently (chosen): one component, same picker, same store key shape
-  (`choice.presently`, `text.presently`). A second bespoke component was rejected (duplication).
+  (`choice.now`, `text.now`; the id is "now"). A second bespoke component was rejected (duplication).
 - Slash as a new squiggle style drawn per paragraph by `js/ink-squiggle.js` (chosen) versus a
   CSS background gradient (rejected: no hand-drawn wobble, does not match the other marks).
 

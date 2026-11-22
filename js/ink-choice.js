@@ -93,7 +93,10 @@
             this.note.setAttribute('aria-expanded', 'false');
             this.note.setAttribute('aria-label', 'Edit this section (note: ' + this.note.textContent + ')');
             this.note.addEventListener('click', this.open.bind(this));
-            this.original.addEventListener('click', this.open.bind(this));   // the struck paragraphs open it too (batch 4); the note stays the keyboard way in
+            this.original.addEventListener('click', function (event) {      // the struck paragraphs open it too (batch 4); the note stays the keyboard way in
+                if (event.target.closest('a')) event.preventDefault();        // a struck 2014 link (dead Code School...) is text now, not a way off the page
+                this.open();
+            }.bind(this));
             this.note.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.open(); }
             }.bind(this));
@@ -159,6 +162,7 @@
             window.InkEdit.makeEditable(this.area);
             this.area.addEventListener('input', function () {
                 self.previewKey = TYPED;                 // the area now holds the visitor's own text (saved on "Use this draft")
+                self.draftText = self.area.innerText;    // kept while the window is open, so previewing another draft never loses it
                 self.renderList();                       // the "Current draft (edited)" row appears / updates
             });
 
@@ -187,7 +191,7 @@
            Each row: a bold saved-time title and a grey snippet; the shown one is aria-pressed. */
         renderList() {
             var self = this;
-            var typed = this.previewKey === TYPED ? this.area.innerText : this.typed();   // innerText keeps typed line breaks
+            var typed = this.draftText !== undefined ? this.draftText : this.typed();   // unconfirmed typing first, else the saved typed text
             var rows = this.options.slice().sort(function (a, b) {
                 return a.dataset.saved < b.dataset.saved ? 1 : -1;
             }).map(function (option) {
@@ -212,6 +216,7 @@
 
         open() {
             if (this.published || this.panel.open) return;
+            this.draftText = undefined;                  // a fresh window: no unconfirmed typing yet
             this.previewKey = this.typed() !== undefined ? TYPED : this.currentOption();
             this.area.textContent = this.currentText();  // textContent: never parsed as HTML (pre-wrap shows the breaks)
             this.renderList();
@@ -237,10 +242,11 @@
         }
 
         /* 2. A draft picked: preview it in the area (nothing saved yet). The "Current draft
-           (edited)" row brings back the visitor's saved typed text. */
+           (edited)" row brings back the visitor's typing (this window's, else their saved text). */
         pick(key) {
             this.previewKey = key;
-            this.area.textContent = key === TYPED ? (this.typed() || '') : this.optionText(key);
+            var typed = this.draftText !== undefined ? this.draftText : this.typed();
+            this.area.textContent = key === TYPED ? (typed || '') : this.optionText(key);
             this.renderList();
             this.list.querySelector('[aria-pressed="true"]').focus();   // the rows were rebuilt: keep focus (and Escape) in the window
         }
