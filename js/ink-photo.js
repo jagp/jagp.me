@@ -29,6 +29,7 @@
             this.ready = true;
             this.image = this.querySelector(':scope > img.ink-original');
             this.photos = Array.prototype.slice.call(this.querySelector(':scope > template').content.querySelectorAll('button[data-photo]'));
+            this.drawX();
 
             // 1. The photo is the way in.
             this.tabIndex = 0;
@@ -39,6 +40,29 @@
             this.addEventListener('keydown', function (event) {
                 if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.open(); }
             }.bind(this));
+        }
+
+        /* The red X over the 2014 photo: two wavering pen strokes, corner to corner.
+         *   1. a 100 x 100 SVG stretched over the photo (css/ink-editor.css .ink-photo-x)
+         *   2. each stroke is a horizontal wobble (js/ink-squiggle.js) 142 long (the diagonal),
+         *      centred, then rotated onto one diagonal: +45deg and -45deg (a hair off, by hand)
+         *   3. the stroke keeps its pen width however the SVG is scaled (non-scaling-stroke) */
+        drawX() {
+            var SVG = 'http://www.w3.org/2000/svg', Squiggle = window.InkSquiggle;
+            var svg = document.createElementNS(SVG, 'svg');
+            svg.setAttribute('class', 'ink-photo-x');
+            svg.setAttribute('viewBox', '0 0 100 100');
+            svg.setAttribute('preserveAspectRatio', 'none');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('focusable', 'false');
+            [43, -41].forEach(function (angle, index) {
+                var path = document.createElementNS(SVG, 'path');
+                path.setAttribute('d', Squiggle.squigglePath(142, 10, Squiggle.hashSeed('headshot:' + index), 'wobble'));
+                path.setAttribute('transform', 'translate(50 50) rotate(' + angle + ') translate(-71 -5)');
+                path.setAttribute('vector-effect', 'non-scaling-stroke');
+                svg.appendChild(path);
+            });
+            this.appendChild(svg);
         }
 
         /* Layer 2: the picked photo's entry if it still exists, else Jared's default. */

@@ -19,29 +19,39 @@ ins.ink-insert { display: none; }
 
 /* --- On state: the editor's pen -------------------------------------------------------- */
 .red-ink {
-    --ink: #ff4b4b;                              /* red pen, bright enough to read on the dark blue sections */
+    --ink: #d01c1c;                              /* a true red pen (hue 0): 4.6:1 on the intro's #ededed */
+    --ink-on-dark: #ff4848;                      /* lighter, still hue 0, for the dark sections below: no true
+                                                    red reaches 3:1 on #0a5c86 (that takes pink #ff8080), so this
+                                                    matches the old pen's contrast there (test/ink-color.test.js) */
     --ink-font: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 }
+.red-ink .past,
+.red-ink .present,
+.red-ink .future,
+.red-ink .socialmedia {
+    --ink: var(--ink-on-dark);                   /* the dark blue / grey / black sections */
+}
 
-/* Pen slash: two quick, slightly crooked strokes over the word, like a real pen pass.
-   Drawn by pseudo-elements, so the word itself is untouched and keeps its width. */
+/* Pen strike: a hand-drawn squiggle over the struck words, one SVG per line of text, drawn by
+   js/ink-squiggle.js (seeded, so each strike keeps its shape across reloads). The word itself
+   is untouched and keeps its width; the SVGs are absolutely positioned inside the <del>. */
 .red-ink del.ink-strike {
     position: relative;
     color: inherit;
 }
-.red-ink del.ink-strike::before,
-.red-ink del.ink-strike::after {
-    content: "";
+.ink-squiggle {
     position: absolute;
-    left: -.15em;
-    right: -.2em;
-    height: .09em;
-    border-radius: .05em;
-    background: var(--ink);
+    overflow: visible;
     pointer-events: none;
+    color: var(--ink);
 }
-.red-ink del.ink-strike::before { top: 48%; transform: rotate(-5deg); }                /* main stroke */
-.red-ink del.ink-strike::after  { top: 56%; transform: rotate(-2deg); opacity: .6; }   /* lighter second pass */
+.ink-squiggle path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
 
 /* Insertion: taken out of the flow entirely, so nothing around it moves.
    `position: absolute` with no top/left keeps it at its "static position", i.e. right at the

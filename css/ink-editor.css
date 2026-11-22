@@ -22,10 +22,6 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 .intro .text p { margin: 0 0 2.4em; line-height: 1.5; }
 .intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
 .intro ink-edit { position: relative; }
-/* red-ink.css tilts its pen slash 5deg, which suits one word; across a whole phrase that angle
-   climbs far off the line, so phrase strikes are drawn nearly level. */
-.intro del.ink-strike::before { transform: rotate(-1deg); }
-.intro del.ink-strike::after  { transform: rotate(-.4deg); }
 .intro ink-edit[id^="role-"] { font-weight: bold; }
 .intro ink-edit ins.ink-insert {
     left: 50%;
@@ -106,20 +102,14 @@ body.ink-compiled .revision-caret { display: none; }   /* inserted sections open
 @media screen and (max-width: 1000px) { .past ink-choice { width: 80%; } }
 @media screen and (max-width: 600px)  { .past ink-choice { width: auto; } }
 
-/* The 2014 paragraphs, deleted as a block: one long pen stroke corner to corner, the way an
-   editor kills a whole passage, instead of a line through every word. */
+/* The 2014 paragraphs, deleted as a block: one light zig-zag squiggle through every line
+   (js/ink-squiggle.js draws them; the block is their positioning box). */
 .red-ink del.ink-strike-block {
     display: block;
     position: relative;
     text-decoration: none;
 }
-.red-ink del.ink-strike-block::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--ink) 50%, transparent calc(50% + 1.5px));
-}
+.red-ink del.ink-strike-block .ink-squiggle path { stroke-width: 1.5px; }
 
 /* Jared's margin note, handwritten above the block's right edge with an arrow into it. */
 .red-ink ins.ink-note {
@@ -181,24 +171,20 @@ body.ink-compiled .revision-caret { display: none; }   /* inserted sections open
 .headshot ink-photo { display: inline-block; position: relative; height: 100%; cursor: pointer; }
 .headshot ink-photo:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
 
-/* The red X: two pen strokes corner to corner across the photo. */
-.red-ink ink-photo::before,
-.red-ink ink-photo::after {
-    content: "";
+/* The red X: two rough pen strokes corner to corner, an SVG drawn by js/ink-photo.js with
+   js/ink-squiggle.js's wobble, so the strokes waver like a real pen. */
+.red-ink ink-photo .ink-photo-x {
     position: absolute;
-    left: -6%;
-    right: -6%;
-    top: 50%;
-    height: .3rem;
-    border-radius: .15rem;
-    background: var(--ink);
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    overflow: visible;
     pointer-events: none;
+    color: var(--ink);
 }
-.red-ink ink-photo::before { rotate: 42deg; }
-.red-ink ink-photo::after  { rotate: -40deg; }
+.ink-photo-x path { fill: none; stroke: currentColor; stroke-width: 5px; stroke-linecap: round; }
 ink-photo.ink-photo-compiled { cursor: auto; }
-ink-photo.ink-photo-compiled::before,
-ink-photo.ink-photo-compiled::after { content: none; }
+ink-photo.ink-photo-compiled .ink-photo-x { display: none; }
 
 /* The "choose a file" window: a generic desktop file dialog, not any real OS's. */
 .ink-picker {
