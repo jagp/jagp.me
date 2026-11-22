@@ -20,19 +20,13 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
    edits are whole phrases in body text, so instead each one is centered ABOVE its own struck
    phrase (ink-edit is the positioning box), and the lines get room between them for the
    handwriting, the way a manuscript is double-spaced for an editor. The 2014 text itself never
-   moves when an edit appears or changes. The role words keep the 2014 bold.
-   The edited paragraphs of "Presently" and "In the future" (batch 3 spec, section 14) get the same
-   treatment: they wrap over several lines, so every line gets the room (a tall line-height), and
-   the paragraph gets room above it for its first line's edit (and the subtitle's "keep" mark). */
+   moves when an edit appears or changes. The role words keep the 2014 bold. (The intro is the one
+   place the spacing opens up: the 2014 page left that vertical space unused anyway, Jared's call.) */
 .intro .text p { margin: 0 0 2.4em; line-height: 1.5; }
 .intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
-body:not(.ink-published) :is(.present, .future) p:has(ink-edit) { margin-top: 2.4em; line-height: 2.6; }
-body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* clears the subtitle's "keep" mark as well as its own edit */
-/* Plain selector lists, not :is(): :is() takes its most specific argument's weight, which would
-   lift the .intro rules above ink-edit[kind="line"] below and change the intro's long edits. */
-.intro ink-edit, .present p ink-edit, .future p ink-edit { position: relative; }
+.intro ink-edit { position: relative; }
 .intro ink-edit[id^="role-"] { font-weight: bold; }
-.intro ink-edit ins.ink-insert, .present p ink-edit ins.ink-insert, .future p ink-edit ins.ink-insert {
+.intro ink-edit ins.ink-insert {
     left: 50%;
     bottom: 100%;
     translate: -50% -.1em;
@@ -42,7 +36,7 @@ body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* cle
     width: max-content;                          /* visitor's long one wraps at the column width, */
     max-width: min(30em, 90vw);                  /* growing UPWARD from its bottom anchor */
 }
-.intro ink-edit ins.ink-insert::before, .present p ink-edit ins.ink-insert::before, .future p ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
+.intro ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
     left: 50%;
     top: 70%;
     translate: -50% 0;
@@ -53,21 +47,33 @@ body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* cle
 @media (max-width: 600px) {
     .intro ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
     .intro .text p { margin-bottom: 3.2em; }
-    /* The Presently / In the future edits sit mid-paragraph on struck phrases that wrap, so a box
-       centered above one runs off the screen. On phones each insert drops onto its own line right
-       after its struck phrase instead (in the flow, no caret), and the lines need no extra room. */
-    .present p ink-edit ins.ink-insert, .future p ink-edit ins.ink-insert {
-        position: static;
-        display: block;
-        width: auto;
-        max-width: none;
-        translate: none;
-        text-align: left;
-    }
-    .present p ink-edit ins.ink-insert::before, .future p ink-edit ins.ink-insert::before { content: none; }
-    body:not(.ink-published) :is(.present, .future) p:has(ink-edit) { line-height: inherit; margin-top: 1em; }
-    body:not(.ink-published) .future p:has(ink-edit) { margin-top: 2.2em; }   /* still clears the "keep" mark */
 }
+
+/* --- In the future: the edit squeezed into the space that's already there -------------------
+   Batch 4: revisions never move the 2014 text (pen on paper). There's no gap between the
+   subtitle and the paragraph to write in, so:
+     - the paragraph's edit goes in the section's padding UNDER the paragraph, placed from the
+       paragraph itself (not the struck phrase, which can wrap anywhere), right-aligned, small
+     - the subtitle's "keep" is written just after the subtitle, on its own line's spare room,
+       instead of hanging below it into the paragraph */
+.future p:has(ink-edit) { position: relative; }
+.future p ink-edit { position: static; }
+.future p ink-edit ins.ink-insert {
+    left: auto;
+    right: 0;
+    top: 100%;
+    bottom: auto;
+    margin-top: .25em;
+    translate: none;
+    width: max-content;
+    max-width: 65%;
+    font-size: .9em;
+    line-height: 1.1;
+    text-align: right;
+    white-space: normal;
+}
+.future p ink-edit ins.ink-insert::before { content: none; }   /* no caret: the insert isn't over its phrase */
+.red-ink .future .ink-stet::after { position: static; display: inline-block; margin-left: .4em; translate: none; }
 
 /* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
    box grows upward however many lines it wraps to, ending just above the struck phrase. */
@@ -461,14 +467,12 @@ ink-publish:not(:defined) { display: none; }      /* without JS there is nothing
     50% { box-shadow: 0 4px 26px rgba(208, 28, 28, .8), 0 0 0 4px rgba(208, 28, 28, .12); }
 }
 
-/* Once published there is no handwriting left, so the editing room closes up (the intro here; the
-   Presently / In the future paragraphs' room is draft-only, body:not(.ink-published)): the lines ease back to the 2014 spacing as the
-   last beat of Publish (instantly for reduced motion). */
+/* Once published there is no handwriting left, so the intro's editing room closes up: the lines
+   ease back to the 2014 spacing as the last beat of Publish (instantly for reduced motion). */
 body.ink-published .intro .text p { margin: 0 0 10px; }
 body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .intro .text p { transition: margin .6s ease-in-out; }
-    :is(.present, .future) p:has(ink-edit) { transition: margin .6s ease-in-out, line-height .6s ease-in-out; }
 }
 
 /* --- <ink-social>: the social row (js/ink-social.js; batch 3 spec, section 13) -------------
