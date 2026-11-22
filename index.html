@@ -17,6 +17,8 @@
     <link rel="stylesheet" href="css/red-ink.css">
     <link rel="stylesheet" href="css/revisions.css"> <!-- Revisions-only overrides; the 2014 archive never loads it -->
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
+    <link rel="stylesheet" href="css/ink-window.css"> <!-- editor windows in the visitor's OS chrome (js/ink-os.js) -->
+    <script src="js/ink-os.js" defer></script>      <!-- detects the OS, builds the window frame; before the parts that open windows -->
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
     <script src="js/ink-squiggle.js" defer></script> <!-- seeded squiggle strikes; before the parts that draw with it -->
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->

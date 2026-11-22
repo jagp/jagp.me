@@ -187,29 +187,9 @@ body.ink-compiled .revision-caret { display: none; }   /* inserted sections open
 ink-photo.ink-photo-compiled { cursor: auto; }
 ink-photo.ink-photo-compiled .ink-photo-x { display: none; }
 
-/* The "choose a file" window: a generic desktop file dialog, not any real OS's. */
-.ink-picker {
-    width: min(34rem, 92vw);
-    padding: 0;
-    border: 1px solid #9a9a9a;
-    border-radius: 8px;
-    background: #f7f7f7;
-    color: #222;
-    font-family: system-ui, sans-serif;
-    font-size: .95rem;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
-}
-.ink-picker::backdrop { background: rgba(0, 0, 0, .35); }
-.ink-picker-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: .5rem .5rem .5rem .9rem;
-    background: #e4e4e4;
-    border-bottom: 1px solid #cfcfcf;
-    font-weight: 600;
-}
-.ink-picker-close { border: 0; background: none; font-size: 1.3rem; line-height: 1; padding: 0 .4rem; }
+/* The "choose a file" window: the shared OS frame (css/ink-window.css), filled like a file
+   dialog: a folder path, a grid of thumbnails, the picked file's name beside Open / Cancel. */
+.ink-picker .ink-window-body { padding: 0; }
 .ink-picker-path { padding: .45rem .9rem; border-bottom: 1px solid #e0e0e0; color: #555; font-size: .85rem; }
 .ink-picker-files {
     display: grid;
@@ -218,7 +198,6 @@ ink-photo.ink-photo-compiled .ink-photo-x { display: none; }
     padding: .9rem;
     max-height: 50vh;
     overflow: auto;
-    background: #fff;
 }
 .ink-picker-file {
     display: flex;
@@ -235,23 +214,11 @@ ink-photo.ink-photo-compiled .ink-photo-x { display: none; }
 .ink-picker-file img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 3px; }
 .ink-picker-file:hover { background: #eef4fb; }
 .ink-picker-file[aria-pressed="true"] { background: #dcebfb; border-color: #8ab4e6; }
-.ink-picker-foot {
-    display: flex;
-    align-items: center;
-    gap: .5rem;
-    padding: .6rem .9rem;
-    border-top: 1px solid #cfcfcf;
-}
 .ink-picker-name { flex: 1; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ink-picker-foot button { padding: .3rem 1rem; border: 1px solid #a8a8a8; border-radius: 4px; background: #fff; }
-.ink-picker-foot .ink-picker-open { background: #2f6fd1; border-color: #2a62b8; color: #fff; }
 
 /* The 2014 stylesheet uppercases and bolds every button (css/portfolio.css); inside the editor's
-   own controls that reads as shouting, and file names must show exactly as named. */
-.ink-picker button,
+   own controls that reads as shouting (windows reset it in css/ink-window.css). */
 .ink-choice-options button { text-transform: none; letter-spacing: normal; }
-.ink-picker button { font: inherit; }
-.ink-picker-foot .ink-picker-open { font-weight: 600; }
 
 /* --- <ink-grid>: the work-to-add list and the + marks (js/ink-grid.js) -------------------- */
 

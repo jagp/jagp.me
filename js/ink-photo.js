@@ -72,21 +72,21 @@
             return match || this.photos.filter(function (photo) { return photo.hasAttribute('data-default'); })[0] || this.photos[0];
         }
 
-        /* The window, built on first use and kept for later opens. It lives outside <ink-photo>
-           (on <body>) so a click inside it never re-triggers the photo button. */
+        /* The window, built on first use and kept for later opens: the shared OS frame
+           (js/ink-os.js frame(), on <body>, so a click inside never re-triggers the photo button)
+           filled with a folder path, the photo thumbnails, and a file-name + Open / Cancel footer. */
         buildDialog() {
             var self = this;
-            var dialog = document.createElement('dialog');
-            dialog.className = 'ink-picker';
-            dialog.setAttribute('aria-labelledby', 'ink-picker-title');
-            dialog.innerHTML =                            // static chrome only; every name below goes in via textContent
-                '<div class="ink-picker-bar"><span id="ink-picker-title">Choose a photo</span>' +
-                '<button type="button" class="ink-picker-close" aria-label="Cancel">&times;</button></div>' +
+            var frame = window.InkOS.frame('Choose a photo', { closeLabel: 'Cancel' });
+            var dialog = frame.root;
+            dialog.classList.add('ink-picker');
+            frame.body.innerHTML =                     // static chrome only; every name below goes in via textContent
                 '<div class="ink-picker-path">Pictures &rsaquo; Jared</div>' +
-                '<div class="ink-picker-files" role="group" aria-label="Photos"></div>' +
-                '<div class="ink-picker-foot"><span class="ink-picker-name"></span>' +
-                '<button type="button" class="ink-picker-open">Open</button>' +
-                '<button type="button" class="ink-picker-cancel">Cancel</button></div>';
+                '<div class="ink-picker-files" role="group" aria-label="Photos"></div>';
+            frame.footer.innerHTML =
+                '<span class="ink-picker-name"></span>' +
+                '<button type="button" class="ink-picker-open ink-window-default">Open</button>' +
+                '<button type="button" class="ink-picker-cancel">Cancel</button>';
             var files = dialog.querySelector('.ink-picker-files');
             this.fileButtons = this.photos.map(function (photo) {
                 var file = document.createElement('button');
@@ -106,9 +106,7 @@
             });
             dialog.querySelector('.ink-picker-open').addEventListener('click', this.confirm.bind(this));
             dialog.querySelector('.ink-picker-cancel').addEventListener('click', function () { dialog.close(); });
-            dialog.querySelector('.ink-picker-close').addEventListener('click', function () { dialog.close(); });
             dialog.addEventListener('close', function () { self.focus(); });   // focus back to the photo
-            document.body.appendChild(dialog);
             this.dialog = dialog;
         }
 

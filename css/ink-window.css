@@ -1,0 +1,138 @@
+/* Editor windows (js/ink-os.js frame()): one frame, three costumes, chosen by the class
+ * js/ink-os.js puts on <html>:
+ *   .os-windows   Windows 11: Segoe UI, title on the left, minimise / maximise / close on the right
+ *   .os-mac       macOS: system font, red / yellow / green lights on the left, centred title
+ *   .os-other     a neutral frame (Linux, phones, anything unrecognised)
+ * Only the close control works; the rest is costume (aria-hidden in the markup).
+ * Default buttons (the "press Enter" one) carry .ink-window-default. */
+
+/* --- The frame, shared by every costume --------------------------------------------------- */
+
+.ink-window {
+    width: min(34rem, 92vw);
+    padding: 0;
+    border: 1px solid #b9b9b9;
+    border-radius: 8px;
+    background: #f7f7f7;
+    color: #1f1f1f;
+    font-family: system-ui, sans-serif;
+    font-size: .95rem;
+    line-height: 1.4;
+    text-align: left;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, .35);
+    overflow: hidden;
+}
+.ink-window::backdrop { background: rgba(0, 0, 0, .35); }
+.ink-window-bar {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.25rem;
+    padding: 0 0 0 .9rem;
+    background: #e8e8e8;
+    border-bottom: 1px solid #d3d3d3;
+    user-select: none;
+}
+.ink-window-title { flex: 1; font-weight: 600; font-size: .85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ink-window-lights, .ink-window-controls { display: none; }
+.ink-window-close {
+    order: 3;                                    /* default: at the right */
+    align-self: stretch;
+    width: 2.75rem;
+    border: 0;
+    background: none;
+    color: inherit;
+    font-size: 1rem;
+    line-height: 1;
+}
+.ink-window-close::before { content: "\2715"; }   /* a thin "x" */
+.ink-window-close:hover { background: rgba(0, 0, 0, .08); }
+.ink-window-body { padding: .9rem; background: #fff; }
+.ink-window-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .9rem;
+}
+.ink-window-footer:empty { display: none; }
+
+/* Buttons inside a window: the 2014 stylesheet uppercases and bolds every button
+   (css/portfolio.css), which reads as shouting in an OS dialog. */
+.ink-window button { font: inherit; text-transform: none; letter-spacing: normal; }
+.ink-window-footer button {
+    min-width: 5.5rem;
+    padding: .3rem 1rem;
+    border: 1px solid #b5b5b5;
+    border-radius: 4px;
+    background: #fff;
+    color: #1f1f1f;
+}
+.ink-window-footer button.ink-window-default { background: #2f6fd1; border-color: #2a62b8; color: #fff; font-weight: 600; }
+.ink-window :focus-visible { outline: 2px solid #2f6fd1; outline-offset: 2px; }
+
+/* --- Windows 11 ------------------------------------------------------------------------- */
+
+.os-windows .ink-window {
+    font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    border-color: #c7c7c7;
+    background: #f3f3f3;
+}
+.os-windows .ink-window-bar { background: #f3f3f3; border-bottom: 0; padding-left: 1rem; min-height: 2rem; }
+.os-windows .ink-window-title { font-weight: 400; font-size: .8rem; }
+.os-windows .ink-window-controls { display: flex; order: 2; align-self: stretch; }
+.os-windows .ink-window-controls i { width: 2.75rem; display: grid; place-items: center; }
+.os-windows .ink-window-controls i::before { content: ""; display: block; }
+.os-windows .ink-window-min::before { width: .6rem; border-top: 1px solid #1f1f1f; }
+.os-windows .ink-window-max::before { width: .55rem; height: .55rem; border: 1px solid #1f1f1f; border-radius: 1px; }
+.os-windows .ink-window-close { font-size: .85rem; }
+.os-windows .ink-window-close:hover { background: #c42b1c; color: #fff; }
+.os-windows .ink-window-body { background: #fbfbfb; border-top: 1px solid #e5e5e5; border-bottom: 1px solid #e5e5e5; }
+.os-windows .ink-window-footer { background: #f3f3f3; }
+.os-windows .ink-window-footer button { border-color: #d1d1d1; border-radius: 4px; }
+.os-windows .ink-window-footer button.ink-window-default { background: #0067c0; border-color: #005ba1; }
+.os-windows .ink-window :focus-visible { outline-color: #0067c0; }
+
+/* --- macOS -------------------------------------------------------------------------------- */
+
+.os-mac .ink-window {
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", system-ui, sans-serif;
+    border-color: rgba(0, 0, 0, .25);
+    border-radius: 10px;
+    background: rgba(246, 246, 246, .92);
+    backdrop-filter: blur(20px);
+}
+.os-mac .ink-window-bar {
+    position: relative;
+    justify-content: center;
+    min-height: 1.9rem;
+    padding: 0 .6rem;
+    background: transparent;
+    border-bottom: 1px solid rgba(0, 0, 0, .1);
+}
+.os-mac .ink-window-title { flex: 0 1 auto; text-align: center; font-size: .8rem; }
+/* The close button becomes the red light; the lights span adds yellow and green after it. */
+.os-mac .ink-window-close {
+    order: 0;
+    position: absolute;
+    left: .6rem;
+    top: 50%;
+    translate: 0 -50%;
+    width: .8rem;
+    height: .8rem;
+    border-radius: 50%;
+    background: #ff5f57;
+    border: 1px solid rgba(0, 0, 0, .12);
+    font-size: 0;
+}
+.os-mac .ink-window-close::before { content: none; }
+.os-mac .ink-window-close:hover { background: #ff5f57; }
+.os-mac .ink-window-close:hover::before { content: "\2715"; font-size: .5rem; color: rgba(0, 0, 0, .55); }
+.os-mac .ink-window-lights { display: flex; gap: .5rem; position: absolute; left: 1.9rem; top: 50%; translate: 0 -50%; }
+.os-mac .ink-window-lights i { width: .8rem; height: .8rem; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .12); }
+.os-mac .ink-window-lights i:first-child { background: #febc2e; }
+.os-mac .ink-window-lights i:last-child { background: #28c840; }
+.os-mac .ink-window-body { background: rgba(255, 255, 255, .7); }
+.os-mac .ink-window-footer button { border-radius: 6px; border-color: rgba(0, 0, 0, .15); box-shadow: 0 1px 1px rgba(0, 0, 0, .06); }
+.os-mac .ink-window-footer button.ink-window-default { background: #0a84ff; border-color: #0a84ff; }
+.os-mac .ink-window :focus-visible { outline-color: #0a84ff; }

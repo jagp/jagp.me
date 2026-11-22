@@ -130,7 +130,8 @@ test('its call to action points at something that exists on the site', () => {
 test('the editor loads the compile script last', () => {
     const scripts = pageReferences('index.html').filter((url) => /^js\/ink-/.test(url));
     assert.equal(scripts[scripts.length - 1], 'js/ink-compile.js');
-    assert.equal(scripts[0], 'js/ink-store.js');
+    assert.equal(scripts[0], 'js/ink-os.js');          // the OS class is on <html> before any window opens
+    assert.equal(scripts[1], 'js/ink-store.js');       // then the store, before every part
 });
 
 /* --- Editing in place (batch 3, section 9) ----------------------------------------------------- */
