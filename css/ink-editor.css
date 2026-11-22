@@ -374,3 +374,84 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 .ink-grid-menu button:hover,
 .ink-grid-menu button:focus-visible { background: var(--ink); color: #fff; outline: none; }
 .ink-grid-menu-empty { margin: .4rem .7rem; color: #666; font-style: italic; }
+
+/* --- <ink-compile>: the floating Compile button (js/ink-compile.js) ----------------------- */
+
+/* Fixed to the right edge, low, clear of the navbar toggle; under Bootstrap's modals (1040+). */
+ink-compile {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 2rem;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: .4rem;
+}
+ink-compile:not(:defined) { display: none; }      /* without JS there is nothing to compile with */
+
+/* The handwritten "unsaved draft" tag above the button: part of the story, gone once compiled. */
+.ink-compile-note {
+    margin: 0 .4rem -.2rem 0;
+    rotate: -4deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 700;
+    font-size: 1.3rem;
+}
+
+/* Compile, and the call to action it becomes: a big, warm, must-press pill. */
+.ink-compile-run,
+.ink-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: .55rem;
+    padding: .8rem 1.5rem .8rem 1.25rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-family: "Courier New", monospace;
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: none;
+    text-decoration: none;
+    box-shadow: 0 6px 18px rgba(255, 75, 75, .45), 0 2px 4px rgba(0, 0, 0, .2);
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.ink-compile-run::before { content: "\25B6"; font-size: .8em; }   /* a "play" triangle */
+.ink-compile-run:hover,
+.ink-cta:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255, 75, 75, .55), 0 2px 4px rgba(0, 0, 0, .2); color: #fff; text-decoration: none; }
+.ink-compile-run:active { transform: translateY(1px); }
+.ink-compile-run:focus-visible,
+.ink-cta:focus-visible { outline: 3px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 6px var(--ink); }
+.ink-compile-run[disabled] { cursor: progress; opacity: .85; }
+
+/* A slow breathing glow, so the eye finds it; still for visitors who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+    .ink-compile-run:not([disabled]) { animation: ink-compile-breathe 2.4s ease-in-out infinite; }
+}
+@keyframes ink-compile-breathe {
+    50% { box-shadow: 0 6px 26px rgba(255, 75, 75, .75), 0 2px 4px rgba(0, 0, 0, .2); }
+}
+
+/* Reset: small and quiet under the main button. */
+.ink-compile-reset {
+    padding: .15rem .5rem;
+    border: 0;
+    background: rgba(255, 255, 255, .8);
+    border-radius: 4px;
+    color: #555;
+    font-size: .8rem;
+    text-transform: none;
+    text-decoration: underline;
+}
+
+/* Once compiled there is no handwriting left, so the intro's editing room closes up: the lines
+   ease back to the 2014 spacing as the last beat of Compile (instantly for reduced motion). */
+body.ink-compiled .intro .text p { margin: 0 0 10px; }
+body.ink-compiled .intro .text h1 + br + p { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .intro .text p { transition: margin .6s ease-in-out; }
+}

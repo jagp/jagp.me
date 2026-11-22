@@ -34,7 +34,7 @@
 
     var InkStore = window.InkStore;
     var play = window.InkEdit.play;                       // js/ink-edit.js: run an animation, resolve when done
-    var STAGGER_MS = 60;                                  // tiles appear one after another, top to bottom
+    var STAGGER_MS = 35;                                  // tiles appear one after another, top to bottom
 
     class InkGridElement extends HTMLElement {
         connectedCallback() {

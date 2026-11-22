@@ -22,6 +22,7 @@
     <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
     <script src="js/ink-photo.js" defer></script>   <!-- <ink-photo>: the headshot and its "choose a file" window -->
     <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
+    <script src="js/ink-compile.js" defer></script> <!-- <ink-compile>: Compile, the call to action, Reset; loads last -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -2482,4 +2483,15 @@
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
     </div><!-- #expertise2000-info/.modal -->
+    <!-- Compile (js/ink-compile.js): plays every edit on the page into place, then becomes a call to
+         action. Hidden until the script defines it (css/ink-editor.css), so visitors without JS
+         simply see the draft. -->
+    <!-- PLACEHOLDER: call to action. Jared picks newsletter signup or "Meet me!" to a contact page;
+         neither page exists yet, so it points at the contact section for now. -->
+    <ink-compile data-cta-label="Meet me!" data-cta-href="#contact">
+        <p class="ink-compile-note ink-note">unsaved draft</p>
+        <button type="button" class="ink-compile-run">Compile</button>
+        <button type="button" class="ink-compile-reset">Reset</button>
+        <p class="sr-only" aria-live="polite"></p>
+    </ink-compile>
 </body>

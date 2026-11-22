@@ -107,3 +107,28 @@ test('the grid is an ink-grid with three add marks', () => {
 test('the editor loads the grid script', () => {
     assert.ok(pageReferences('index.html').includes('js/ink-grid.js'));
 });
+
+/* --- <ink-compile>: the Compile button, its call to action, and Reset ------------------------ */
+
+const compiler = (html.match(/<ink-compile [^>]*>[\s\S]*?<\/ink-compile>/g) || []);
+
+test('the page has one ink-compile with Compile and Reset buttons and a live region', () => {
+    assert.equal(compiler.length, 1);
+    assert.match(compiler[0], /<button type="button" class="ink-compile-run">[^<]*Compile[^<]*<\/button>/);
+    assert.match(compiler[0], /<button type="button" class="ink-compile-reset">Reset<\/button>/);
+    assert.match(compiler[0], /<p class="sr-only" aria-live="polite"><\/p>/);
+});
+
+test('its call to action points at something that exists on the site', () => {
+    const { exists } = require('./helpers');
+    const href = (compiler[0] || '').match(/data-cta-href="([^"]+)"/)[1];
+    if (href.startsWith('#')) assert.match(html, new RegExp(`id="${href.slice(1)}"`), `no element ${href}`);
+    else assert.ok(exists(href), `${href} missing`);
+    assert.match(compiler[0], /data-cta-label="[^"]+"/);
+});
+
+test('the editor loads the compile script last', () => {
+    const scripts = pageReferences('index.html').filter((url) => /^js\/ink-/.test(url));
+    assert.equal(scripts[scripts.length - 1], 'js/ink-compile.js');
+    assert.equal(scripts[0], 'js/ink-store.js');
+});
