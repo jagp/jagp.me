@@ -307,8 +307,9 @@ small margin note, the four new icons drawn in red ink with a caret as pending i
 applies them (the row is an ink part with its own `publish()`, in its own group in section 2). No-JS
 visitors see the draft marks, as they do in the intro.
 
-**LinkedIn:** the link is still the 2014 `profile/view?id=73410531` URL; the current URL replaces it
-(open question 5).
+**LinkedIn:** the URL is still current (Jared); it stays live as is. The "correction pending
+(Twitter bird, old LinkedIn URL)" PLACEHOLDER comment above the row is resolved by this section and
+removed.
 
 **2014 archive:** same four disabled icons added with the same tooltips, using inline SVG (the
 archive's fontello font has only 4 glyphs). Twitter in the archive stays live, as it was in 2014.
@@ -368,5 +369,3 @@ dimensions, icon artwork, how the arrow overlay chooses its curve, file split be
 ## Open questions for Jared
 
 1. The red-pen wording for section 14 (Jared is reviewing; placeholders ship until then).
-2. Jared's current LinkedIn URL (or drop LinkedIn from the row). Until answered, the 2014 URL stays
-   with its PLACEHOLDER comment.
