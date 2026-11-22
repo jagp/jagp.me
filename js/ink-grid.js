@@ -132,6 +132,8 @@
             this.section.style.setProperty('--ink-list-w', placement.listWidth + 'px');
             this.section.style.setProperty('--ink-list-left', placement.listLeft + 'px');
             this.section.style.setProperty('--ink-grid-pad', placement.gridPad + 'px');
+            var firstRow = this.container.querySelector(':scope > .row');   // the list's heading lines up with the grid's top (batch 4)
+            this.section.style.setProperty('--ink-list-top', (firstRow ? firstRow.offsetTop : 0) + 'px');
             var rows = this.container.querySelectorAll(':scope > .row');
             if (placement.mode === 'below') rows[rows.length - 1].after(this.listBox);
             else if (this.container.firstChild !== this.listBox) this.container.insertBefore(this.listBox, this.container.firstChild);
@@ -147,27 +149,36 @@
                 return;
             }
             var origin = this.container.getBoundingClientRect();
-            var list = this.listBox.getBoundingClientRect();
+            var title = this.listBox.querySelector('.ink-list-title').getBoundingClientRect();
             svg.setAttribute('width', origin.width);
             svg.setAttribute('height', origin.height);
-            Array.prototype.forEach.call(this.querySelectorAll('.ink-plus'), function (plus, index) {
-                if (!plus.offsetParent) return;                                                  // hidden: fewer columns
-                var mark = plus.getBoundingClientRect();
-                var startX = mark.right + 4 - origin.left, startY = mark.top + mark.height / 2 - origin.top;
-                var endX = list.left - 10 - origin.left, endY = list.top + 18 + index * 10 - origin.top;
-                var length = Math.hypot(endX - startX, endY - startY);
-                if (length < 30) return;
-                var angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
-                var group = document.createElementNS(SVG, 'g');
-                group.setAttribute('transform', 'translate(' + startX + ' ' + startY + ') rotate(' + angle + ') translate(0 -7)');
-                var shaft = document.createElementNS(SVG, 'path');
-                shaft.setAttribute('d', Squiggle.squigglePath(length, 14, Squiggle.hashSeed('work-arrow:' + index), 'wobble'));
-                shaft.setAttribute('class', 'ink-arrow-shaft');
-                var head = document.createElementNS(SVG, 'path');
-                head.setAttribute('d', 'M' + (length - 12) + ' 1 L' + length + ' 7 L' + (length - 12) + ' 13');
-                group.append(shaft, head);
-                svg.appendChild(group);
-            });
+            // One pen line, like }-->: it runs from each visible + to the next, then sweeps up and
+            // over to the "work to add" heading, with one arrowhead there.
+            var marks = Array.prototype.filter.call(this.querySelectorAll('.ink-plus'), function (plus) { return plus.offsetParent; })
+                .map(function (plus) { return plus.getBoundingClientRect(); });     // hidden marks (fewer columns) are skipped
+            if (!marks.length) return;
+            var random = Squiggle.rng(Squiggle.hashSeed('work-arrow'));
+            var at = function (x, y) { return Math.round(x - origin.left) + ' ' + Math.round(y - origin.top); };
+            var middle = function (rect) { return rect.top + rect.height / 2; };
+            var d = 'M' + at(marks[0].right + 4, middle(marks[0]));
+            for (var index = 1; index < marks.length; index++) {                                  // + to +, a gently bowed line
+                var fromX = marks[index - 1].right + 4, toX = marks[index].left - 4, y = middle(marks[index]);
+                d += ' L' + at(fromX, middle(marks[index - 1])) + ' Q' + at((fromX + toX) / 2, y + (random() - 0.5) * 8) + ' ' + at(toX, y);
+                d += ' M' + at(marks[index].right + 4, y);                                        // lift the pen over the mark
+            }
+            var last = marks[marks.length - 1];
+            var startX = last.right + 4, startY = middle(last);
+            var endX = title.left - 8, endY = title.top + title.height / 2;
+            var bendX = endX - Math.max(24, (endX - startX) * 0.3), bendY = startY;               // run flat, then sweep up to the heading
+            d += ' Q' + at(bendX, bendY) + ' ' + at(endX, endY);
+            var shaft = document.createElementNS(SVG, 'path');
+            shaft.setAttribute('d', d);
+            shaft.setAttribute('class', 'ink-arrow-shaft');
+            var angle = Math.atan2(endY - bendY, endX - bendX);                                    // the head points along the curve's last stretch
+            var tip = function (turn) { return at(endX - 12 * Math.cos(angle + turn), endY - 12 * Math.sin(angle + turn)); };
+            var head = document.createElementNS(SVG, 'path');
+            head.setAttribute('d', 'M' + tip(0.45) + ' L' + at(endX, endY) + ' L' + tip(-0.45));
+            svg.append(shaft, head);
         }
 
         /* Every work tile in the section, in page order: Jared's hand-made ones and the GitHub repo

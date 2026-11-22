@@ -148,8 +148,12 @@ test("each new tile is dated, and the dates run newest first in Jared's order", 
     assert.deepEqual(dates, [...dates].sort().reverse());
 });
 
-test('the default work-to-add list names the same 15, newest first', () => {
-    assert.deepEqual(listItems, newIds);
+// Batch 4: about half the 15 start on the list (client work plus the flagship tools); the rest
+// wait in the + picker.
+test('the default work-to-add list names 8 of the 15, newest first', () => {
+    assert.deepEqual(listItems,
+        ['jagp-revisions', 'curriculum-suite', 'interface-layer', 'omnilog', 'truename', 'gitflow-regulator', 'dgfw', 'pfa']);
+    for (const id of listItems) assert.ok(newIds.includes(id), id);
 });
 
 test('the grid is an ink-grid with three add marks', () => {

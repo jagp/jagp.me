@@ -348,7 +348,7 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 .work-grid[data-ink-list="margin"] .ink-list-box,
 .work-grid[data-ink-list="squeeze"] .ink-list-box {
     position: absolute;
-    top: 0;
+    top: var(--ink-list-top, 0);                 /* the first grid row's top (js/ink-grid.js place) */
     left: var(--ink-list-left);
     width: var(--ink-list-w);
     z-index: 1;
@@ -356,7 +356,7 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 .work-grid[data-ink-list="squeeze"] .container { padding-right: calc(15px + var(--ink-grid-pad)); }
 .work-grid[data-ink-list] .ink-list-title,
 .work-grid[data-ink-list] .ink-list { margin-left: 0; max-width: none; }
-.work-grid[data-ink-list] .ink-list-title { font-size: clamp(20px, 1.6vw, 28px); }
+.work-grid[data-ink-list] .ink-list-title { font-size: clamp(20px, 1.6vw, 28px); margin-top: 0; line-height: 1; }
 .work-grid[data-ink-list] .ink-list { flex-direction: column; align-items: flex-start; font-size: clamp(16px, 1.25vw, 22px); }
 .work-grid[data-ink-list="below"] .ink-list-box { margin-top: 1.5rem; }
 .work-grid[data-ink-list="below"] .ink-list { flex-direction: row; justify-content: flex-start; width: auto; }   /* wrap to the phone's width, not one long line */
@@ -378,12 +378,12 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 
 /* The "Add work" window (js/ink-grid.js): the shared OS frame (css/ink-window.css) holding one
    list of every work item; items already on the list are greyed with a check, not hidden. */
-.ink-work-picker { width: min(36rem, 94vw); }
+.ink-work-picker { width: min(44rem, 94vw); }
 .ink-work-picker .ink-window-body { padding: .35rem; max-height: min(60vh, 32rem); overflow: auto; }
 .ink-work-items { display: flex; flex-direction: column; }
 .ink-work-item {
     display: grid;
-    grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+    grid-template-columns: minmax(7rem, 10rem) 1fr auto;
     gap: .75rem;
     align-items: baseline;
     padding: .45rem .6rem;
@@ -394,7 +394,12 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
     text-align: left;
 }
 .ink-work-item strong { font-weight: 600; overflow-wrap: anywhere; }
-.ink-work-item span { color: #6b6b6b; font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The description: up to two lines (about twice the words of one), then an ellipsis. */
+.ink-work-item span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: #6b6b6b; font-size: .85em; }
+@media (max-width: 600px) {                        /* phones: the description goes under the name, full width */
+    .ink-work-item { grid-template-columns: 1fr auto; }
+    .ink-work-item span { grid-column: 1 / -1; grid-row: 2; }
+}
 .ink-work-item em { color: #1a7f37; font-style: normal; font-size: .8em; white-space: nowrap; }
 .ink-work-item:hover:not(.is-listed) { background: #eef4fb; }
 .ink-work-item.is-listed { cursor: default; opacity: .5; }
