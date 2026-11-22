@@ -1,0 +1,183 @@
+/* <ink-grid>: the "work to add" list over the work grid, and the red + marks that add to it.
+ *
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md ("The work grid").
+ * Markup (index.html #work), which is also what visitors without JS see:
+ *     <ink-grid id="work-list">
+ *         <p class="ink-list-title ink-note">work to add</p>
+ *         <ol class="ink-list ink-note"><li data-project="dgfw">DGFW</li>...</ol>     Jared's list (layer 2)
+ *         <div class="ink-plus-row ink-note"> three <button class="ink-plus">+</button> </div>
+ *     </ink-grid>
+ *     ...and in the grid below, each new tile (layer 3), hidden until Compile:
+ *     <figure data-ink-tile="dgfw" data-shorthand="DGFW" hidden>...</figure>
+ * A typed phrase can't become a real tile, so this edit layer is a list of project ids, edited
+ * by picking (store list["work-list"]); without a saved list, Jared's markup list is the edit.
+ *
+ * What it does:
+ *   1. renders the list, each item with a strike button that takes it off
+ *   2. any + opens one menu of the projects not on the list; picking one adds it to the end
+ *   3. compile(animate) -> the listed projects' tiles appear, always in the grid's own
+ *      (newest first) order, whatever order the list was built in; the list and marks go
+ * Every tile and its modal already exist in the page: Compile only un-hides them. */
+(function () {
+    'use strict';
+
+    /* The ids of `markupOrder` that are on the list, in markup order. Ids that aren't in the grid
+       (a saved list from an older version of the page) simply drop out. */
+    function orderTiles(listIds, markupOrder) {
+        return markupOrder.filter(function (id) { return listIds.indexOf(id) !== -1; });
+    }
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = { orderTiles: orderTiles };   // Node (test/ink-grid.test.js): the pure piece only
+        return;
+    }
+
+    var InkStore = window.InkStore;
+    var play = window.InkEdit.play;                       // js/ink-edit.js: run an animation, resolve when done
+    var STAGGER_MS = 60;                                  // tiles appear one after another, top to bottom
+
+    class InkGridElement extends HTMLElement {
+        connectedCallback() {
+            if (this.ready) return;
+            this.ready = true;
+            var section = this.closest('section');
+            this.tiles = Array.prototype.slice.call(section.querySelectorAll('[data-ink-tile]'));
+            this.markupOrder = this.tiles.map(function (tile) { return tile.dataset.inkTile; });
+            this.listElement = this.querySelector('.ink-list');
+            this.jaredList = Array.prototype.map.call(this.listElement.querySelectorAll('li[data-project]'), function (item) {
+                return item.dataset.project;
+            });
+            this.buildMenu();
+            Array.prototype.forEach.call(this.querySelectorAll('.ink-plus'), function (plus) {
+                plus.setAttribute('aria-haspopup', 'true');
+                plus.setAttribute('aria-expanded', 'false');
+                plus.addEventListener('click', this.openMenu.bind(this, plus));
+            }, this);
+            this.renderList();
+        }
+
+        /* Layer 2: the saved list (minus ids no longer in the grid), else Jared's. */
+        currentList() {
+            var saved = InkStore.session.get().list[this.id];
+            var markupOrder = this.markupOrder;
+            if (!saved) return this.jaredList.slice();
+            return saved.filter(function (id) { return markupOrder.indexOf(id) !== -1; });
+        }
+
+        shorthand(id) {
+            return this.tiles[this.markupOrder.indexOf(id)].dataset.shorthand;
+        }
+
+        save(list) {
+            var id = this.id;
+            InkStore.session.update(function (state) { return InkStore.withList(state, id, list); });
+            this.renderList();
+        }
+
+        /* 1. The list, rebuilt from layer 2 each time it changes. Names go in as textContent. */
+        renderList() {
+            var self = this;
+            var items = this.currentList().map(function (id) {
+                var item = document.createElement('li');
+                item.dataset.project = id;
+                var name = document.createElement('span');
+                name.textContent = self.shorthand(id);
+                var strike = document.createElement('button');
+                strike.type = 'button';
+                strike.className = 'ink-list-remove';
+                strike.textContent = '\u00D7';                // a multiplication-sign "x"
+                strike.setAttribute('aria-label', 'Remove ' + self.shorthand(id));
+                strike.addEventListener('click', function () {
+                    self.save(self.currentList().filter(function (other) { return other !== id; }));
+                    var next = self.listElement.querySelector('.ink-list-remove');
+                    (next || self.querySelector('.ink-plus')).focus();   // keep keyboard focus in the list
+                });
+                item.append(name, strike);
+                return item;
+            });
+            this.listElement.replaceChildren.apply(this.listElement, items);
+        }
+
+        /* 2. The menu: one shared panel, placed under whichever + opened it. */
+        buildMenu() {
+            var self = this;
+            this.menu = document.createElement('div');
+            this.menu.className = 'ink-grid-menu';
+            this.menu.setAttribute('role', 'menu');
+            this.menu.setAttribute('aria-label', 'Add work');
+            this.menu.hidden = true;
+            this.menu.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape') { event.preventDefault(); self.closeMenu(); }
+            });
+            this.onOutsideClick = function (event) {
+                if (!self.menu.contains(event.target) && !event.target.closest('.ink-plus')) self.closeMenu();
+            };
+            this.appendChild(this.menu);
+        }
+
+        openMenu(plus) {
+            if (this.compiled) return;
+            if (this.opener === plus && !this.menu.hidden) { this.closeMenu(); return; }   // second click closes
+            this.closeMenu(true);
+            var self = this, list = this.currentList();
+            var missing = this.markupOrder.filter(function (id) { return list.indexOf(id) === -1; });
+            var entries = missing.map(function (id) {
+                var entry = document.createElement('button');
+                entry.type = 'button';
+                entry.setAttribute('role', 'menuitem');
+                entry.textContent = self.shorthand(id);
+                entry.addEventListener('click', function () {
+                    self.save(self.currentList().concat(id));   // added to the end of the list
+                    self.closeMenu();
+                });
+                return entry;
+            });
+            if (!entries.length) {
+                var empty = document.createElement('p');
+                empty.className = 'ink-grid-menu-empty';
+                empty.textContent = 'Everything is already on the list.';
+                entries = [empty];
+            }
+            this.menu.replaceChildren.apply(this.menu, entries);
+            // Under the + that was clicked, kept inside the grid's width.
+            var box = this.getBoundingClientRect(), mark = plus.getBoundingClientRect();
+            this.menu.style.top = (mark.bottom - box.top + 6) + 'px';
+            this.menu.style.left = Math.max(0, Math.min(mark.left - box.left - 80, box.width - 260)) + 'px';
+            this.menu.hidden = false;
+            this.opener = plus;
+            plus.setAttribute('aria-expanded', 'true');
+            var first = this.menu.querySelector('button');
+            if (first) first.focus();
+            document.addEventListener('pointerdown', this.onOutsideClick);
+        }
+
+        closeMenu(silent) {
+            if (this.menu.hidden) return;
+            this.menu.hidden = true;
+            document.removeEventListener('pointerdown', this.onOutsideClick);
+            if (this.opener) {
+                this.opener.setAttribute('aria-expanded', 'false');
+                if (!silent) this.opener.focus();
+            }
+        }
+
+        /* 3. Show the listed projects' tiles, newest first, one after another. */
+        compile(animate) {
+            if (this.compiled) return Promise.resolve();
+            this.closeMenu(true);
+            this.compiled = true;
+            var tiles = this.tiles, markupOrder = this.markupOrder;
+            var shown = orderTiles(this.currentList(), markupOrder);
+            return Promise.all(shown.map(function (id, index) {
+                var tile = tiles[markupOrder.indexOf(id)];
+                tile.hidden = false;
+                if (animate) tile.style.opacity = '0';        // invisible until its turn in the stagger
+                return new Promise(function (resolve) { setTimeout(resolve, animate ? index * STAGGER_MS : 0); })
+                    .then(function () { return play(tile, [{ opacity: 0, transform: 'translateY(.75rem)' }, { opacity: 1, transform: 'none' }], 300, animate); })
+                    .then(function () { tile.style.opacity = ''; });
+            }));
+        }
+    }
+
+    customElements.define('ink-grid', InkGridElement);
+}());

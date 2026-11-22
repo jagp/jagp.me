@@ -4,7 +4,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { read, pageReferences } = require('./helpers');
+const { read, pageReferences, NEW_PROJECTS } = require('./helpers');
 
 // The page without its HTML comments (commented-out markup never renders).
 const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
@@ -81,4 +81,29 @@ test('it offers at least 4 photos, exactly one default, each with a filename', (
 test('every photo it offers exists (data-src is not covered by the page-reference test)', () => {
     const { exists } = require('./helpers');
     for (const [, name, src] of photoOptions) assert.ok(exists(src), `${name}: ${src} missing`);
+});
+
+/* --- <ink-grid>: the work-to-add list over the work grid ------------------------------------ */
+
+// Batch 2a tiles carry data-ink-tile (the modal id minus "-info"); ids in the list match.
+const newIds = NEW_PROJECTS.map((modalId) => modalId.replace(/-info$/, ''));
+const tiles = [...html.matchAll(/<figure class="[^"]*" data-ink-tile="([^"]+)" data-shorthand="([^"]+)" hidden>/g)];
+const listItems = [...((html.match(/<ol class="ink-list ink-note">([\s\S]*?)<\/ol>/) || [])[1] || '')
+    .matchAll(/<li data-project="([^"]+)">[^<]+<\/li>/g)].map((match) => match[1]);
+
+test('the 15 new tiles are hidden in the draft, each with a shorthand', () => {
+    assert.deepEqual(tiles.map((match) => match[1]), newIds);
+});
+
+test('the default work-to-add list names the same 15, newest first', () => {
+    assert.deepEqual(listItems, newIds);
+});
+
+test('the grid is an ink-grid with three add marks', () => {
+    assert.match(html, /<ink-grid id="work-list">/);
+    assert.equal((html.match(/<button type="button" class="ink-plus"/g) || []).length, 3);
+});
+
+test('the editor loads the grid script', () => {
+    assert.ok(pageReferences('index.html').includes('js/ink-grid.js'));
 });

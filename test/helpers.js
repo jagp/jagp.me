@@ -29,4 +29,24 @@ const pageReferences = (page) => {
  *   resolveFrom('2014/index.html', '../img/a.png') -> 'img/a.png' */
 const resolveFrom = (page, url) => path.posix.join(path.posix.dirname(page), url);
 
-module.exports = { ROOT, read, exists, listFiles, PAGES, pageReferences, resolveFrom };
+/* The batch 2a projects' modal ids, newest first (chosen by Jared 2026-11-21; DGFW by its 2023 end date).
+   Used by test/work-grid.test.js (grid order) and test/ink-markup.test.js (the work-to-add list). */
+const NEW_PROJECTS = [
+    'jagp-revisions-info',
+    'curriculum-suite-info',
+    'interface-layer-info',
+    'xray-mod-info',
+    'omnilog-info',
+    'truename-info',
+    'auto-split-fix-info',
+    'itunes-ratings-info',
+    'tui-dashboard-info',
+    'gitflow-regulator-info',
+    'fear-of-abandonment-info',
+    'pt-framework-info',
+    'unscroll-info',
+    'dgfw-info',
+    'pfa-info',
+];
+
+module.exports = { ROOT, read, exists, listFiles, PAGES, pageReferences, resolveFrom, NEW_PROJECTS };

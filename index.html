@@ -21,6 +21,7 @@
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
     <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
     <script src="js/ink-photo.js" defer></script>   <!-- <ink-photo>: the headshot and its "choose a file" window -->
+    <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -157,79 +158,108 @@
 
     <section class="work-grid" id="work">
         <div class="container">
+            <!-- The work-to-add list (js/ink-grid.js): Jared's shorthand for the new projects, hidden
+                 below until Compile. The red + marks open a menu to add projects back; the list is
+                 the edit, the tiles are the compiled result. -->
+            <!-- PLACEHOLDER: shorthand names (Jared) -->
+            <ink-grid id="work-list">
+                <p class="ink-list-title ink-note">work to add</p>
+                <ol class="ink-list ink-note">
+                    <li data-project="jagp-revisions">this site</li>
+                    <li data-project="curriculum-suite">curriculum suite</li>
+                    <li data-project="interface-layer">interface layer</li>
+                    <li data-project="xray-mod">x-ray</li>
+                    <li data-project="omnilog">omnilog</li>
+                    <li data-project="truename">truename</li>
+                    <li data-project="auto-split-fix">auto-split fix</li>
+                    <li data-project="itunes-ratings">iTunes ratings</li>
+                    <li data-project="tui-dashboard">TUI dashboard</li>
+                    <li data-project="gitflow-regulator">gitflow-regulator</li>
+                    <li data-project="fear-of-abandonment">fear-of-abandonment</li>
+                    <li data-project="pt-framework">PT site</li>
+                    <li data-project="unscroll">unscroll</li>
+                    <li data-project="dgfw">DGFW</li>
+                    <li data-project="pfa">PFA theme</li>
+                </ol>
+                <div class="ink-plus-row ink-note">
+                    <span class="ink-plus-cell"><button type="button" class="ink-plus" aria-label="Add work">+</button></span>
+                    <span class="ink-plus-cell"><button type="button" class="ink-plus" aria-label="Add work">+</button></span>
+                    <span class="ink-plus-cell"><button type="button" class="ink-plus" aria-label="Add work">+</button></span>
+                </div>
+            </ink-grid>
             <div class="row">
                 <!-- New work (batch 2a), newest first; the 2014 nine follow unchanged. -->
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="jagp-revisions" data-shorthand="this site" hidden>
                     <a href="#jagp-revisions-info" data-toggle="modal">
                         <img src="img/work-jagp-revisions-thumb.png" alt="This Website, Revised">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="curriculum-suite" data-shorthand="curriculum suite" hidden>
                     <a href="#curriculum-suite-info" data-toggle="modal">
                         <img src="img/work-curriculum-suite-thumb.png" alt="Curriculum Suite">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="interface-layer" data-shorthand="interface layer" hidden>
                     <a href="#interface-layer-info" data-toggle="modal">
                         <img src="img/work-interface-layer-thumb.png" alt="Interface Layer">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="xray-mod" data-shorthand="x-ray" hidden>
                     <a href="#xray-mod-info" data-toggle="modal">
                         <img src="img/work-xray-mod-thumb.png" alt="X-Ray">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="omnilog" data-shorthand="omnilog" hidden>
                     <a href="#omnilog-info" data-toggle="modal">
                         <img src="img/work-omnilog-thumb.png" alt="Omnilog">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="truename" data-shorthand="truename" hidden>
                     <a href="#truename-info" data-toggle="modal">
                         <img src="img/work-truename-thumb.png" alt="Truename">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="auto-split-fix" data-shorthand="auto-split fix" hidden>
                     <a href="#auto-split-fix-info" data-toggle="modal">
                         <img src="img/work-auto-split-fix-thumb.png" alt="Claude Auto-Split Fix">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="itunes-ratings" data-shorthand="iTunes ratings" hidden>
                     <a href="#itunes-ratings-info" data-toggle="modal">
                         <img src="img/work-itunes-ratings-thumb.png" alt="iTunes Ratings Exporter">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="tui-dashboard" data-shorthand="TUI dashboard" hidden>
                     <a href="#tui-dashboard-info" data-toggle="modal">
                         <img src="img/work-tui-dashboard-thumb.png" alt="Claude TUI Dashboard">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="gitflow-regulator" data-shorthand="gitflow-regulator" hidden>
                     <a href="#gitflow-regulator-info" data-toggle="modal">
                         <img src="img/work-gitflow-regulator-thumb.png" alt="GitFlow Regulator">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="fear-of-abandonment" data-shorthand="fear-of-abandonment" hidden>
                     <a href="#fear-of-abandonment-info" data-toggle="modal">
                         <img src="img/work-fear-of-abandonment-thumb.png" alt="Fear of Abandonment">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="pt-framework" data-shorthand="PT site" hidden>
                     <a href="#pt-framework-info" data-toggle="modal">
                         <img src="img/work-pt-framework-thumb.png" alt="Practice Website Framework">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="unscroll" data-shorthand="unscroll" hidden>
                     <a href="#unscroll-info" data-toggle="modal">
                         <img src="img/work-unscroll-thumb.png" alt="Unscroll">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="dgfw" data-shorthand="DGFW" hidden>
                     <a href="#dgfw-info" data-toggle="modal">
                         <img src="img/work-dgfw-thumb.png" alt="DGFW">
                     </a>
                 </figure>
-                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                <figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile="pfa" data-shorthand="PFA theme" hidden>
                     <a href="#pfa-info" data-toggle="modal">
                         <img src="img/work-pfa-thumb.png" alt="Pete for America Volunteer Theme">
                     </a>

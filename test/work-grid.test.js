@@ -6,7 +6,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { read } = require('./helpers');
+const { read, NEW_PROJECTS } = require('./helpers');
 
 // The page without its HTML comments (commented-out markup never renders).
 const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
@@ -14,23 +14,7 @@ const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
 /* Modal ids, top of the grid to the bottom.
  *   NEW_PROJECTS: chosen by Jared 2026-11-21, ordered newest first (DGFW by its 2023 end date)
  *   PROJECTS_2014: the original nine, untouched */
-const NEW_PROJECTS = [
-    'jagp-revisions-info',
-    'curriculum-suite-info',
-    'interface-layer-info',
-    'xray-mod-info',
-    'omnilog-info',
-    'truename-info',
-    'auto-split-fix-info',
-    'itunes-ratings-info',
-    'tui-dashboard-info',
-    'gitflow-regulator-info',
-    'fear-of-abandonment-info',
-    'pt-framework-info',
-    'unscroll-info',
-    'dgfw-info',
-    'pfa-info',
-];
+// NEW_PROJECTS lives in helpers.js (shared with test/ink-markup.test.js).
 const PROJECTS_2014 = [
     'mml-info', 'hfd-info', 'ufva-website-info', 'ufva-mobile-info', 'busanwest-2013-info',
     'students-rss-info', 'writing-dodge-blog-info', 'illwatchanything-info', 'expertise2000-info',
