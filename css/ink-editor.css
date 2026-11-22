@@ -10,6 +10,8 @@
 /* --- <ink-edit>: the editable red text (js/ink-edit.js) ------------------------------------ */
 
 ink-edit ins.ink-insert[tabindex] { cursor: text; }
+ink-edit:not([readonly]) del.ink-strike { cursor: text; }     /* the struck words open the edit too (js/ink-edit.js) */
+.red-ink ink-choice del.ink-strike-block { cursor: pointer; } /* ...and a struck block opens its drafts (js/ink-choice.js) */
 ink-edit ins.ink-insert[tabindex]:hover { text-decoration: underline dotted; }
 ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 

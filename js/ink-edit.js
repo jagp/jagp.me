@@ -11,7 +11,8 @@
  *
  * What it does:
  *   1. on connect, shows the visitor's saved override (if any) in place of Jared's text
- *   2. click / Enter on the red text -> editable in place (plain text only), cursor at the end
+ *   2. click / Enter on the red text (or a click on the struck 2014 words) -> editable in
+ *      place (plain text only), cursor at the end
  *   3. every keystroke saves; Enter or Escape ends editing; leaving the field shows the cleaned text
  *   4. publish(animate) -> the strike completes, the 2014 phrase goes, and the red text settles
  *      into the line as ordinary type, wrapped in <span class="ink-changed"> (layer 3)
@@ -71,6 +72,10 @@
             this.edit.setAttribute('role', 'textbox');
             this.edit.setAttribute('aria-label', 'Edit: replacement for "' + this.original.textContent + '"');
             this.edit.addEventListener('click', this.startEditing.bind(this));
+            // The struck 2014 words are a way in too (batch 4): a click there edits the red text.
+            // mousedown is held back so the click doesn't first blur the field being started.
+            this.original.addEventListener('mousedown', function (event) { event.preventDefault(); });
+            this.original.addEventListener('click', this.startEditing.bind(this));
             this.edit.addEventListener('keydown', this.onKeydown.bind(this));
             this.edit.addEventListener('input', this.onInput.bind(this));
             this.edit.addEventListener('blur', this.stopEditing.bind(this));

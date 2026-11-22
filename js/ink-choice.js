@@ -18,7 +18,7 @@
  *   the visitor's typed text (store text.bio) > the version they picked (choice.bio) > the data-default one.
  *
  * What it does:
- *   1. the margin note becomes a button; activating it opens a small window (js/ink-os.js frame,
+ *   1. the margin note becomes a button; activating it (or clicking the struck block) opens a small window (js/ink-os.js frame,
  *      shown in place, laid OVER the struck block so the page never shifts): the list of saved
  *      drafts above a plain-text editing area
  *   2. picking a draft fills the area and forgets any typed text; typing saves as you go, and adds
@@ -84,6 +84,7 @@
             this.note.setAttribute('aria-expanded', 'false');
             this.note.setAttribute('aria-label', 'Edit the bio (note: ' + this.note.textContent + ')');
             this.note.addEventListener('click', this.open.bind(this));
+            this.original.addEventListener('click', this.open.bind(this));   // the struck paragraphs open it too (batch 4); the note stays the keyboard way in
             this.note.addEventListener('keydown', function (event) {
                 if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.open(); }
             }.bind(this));
