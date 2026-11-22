@@ -132,3 +132,16 @@ test('the editor loads the compile script last', () => {
     assert.equal(scripts[scripts.length - 1], 'js/ink-compile.js');
     assert.equal(scripts[0], 'js/ink-store.js');
 });
+
+/* --- Editing in place (batch 3, section 9) ----------------------------------------------------- */
+
+// Entering edit mode must not move anything: the editing rule may only add decoration
+// (outline, background), never change how the insert is laid out.
+test('editing does not change an insert\'s layout', () => {
+    const css = read('css/ink-editor.css');
+    const rules = [...css.matchAll(/ink-edit\.ink-editing ins\.ink-insert\s*\{([^}]*)\}/g)].map((match) => match[1]);
+    assert.ok(rules.length > 0, 'no editing rule found');
+    for (const body of rules) {
+        assert.doesNotMatch(body, /\b(position|translate|rotate|white-space|display|transform)\s*:/);
+    }
+});

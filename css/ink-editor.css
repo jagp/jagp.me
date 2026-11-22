@@ -29,6 +29,9 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
     translate: -50% -.1em;
     font-size: 1em;
     text-align: center;
+    white-space: normal;                         /* short edits stay on one line (max-content); a */
+    width: max-content;                          /* visitor's long one wraps at the column width, */
+    max-width: min(30em, 90vw);                  /* growing UPWARD from its bottom anchor */
 }
 .intro ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
     left: 50%;
@@ -45,17 +48,15 @@ ink-edit[kind="line"] ins.ink-insert {
     font-size: .9em;
 }
 
-/* While a visitor types, the field joins the flow so the cursor and the wrapping behave like a
-   normal text field. The page may shift while editing; it settles back on blur (spec "Long edits"). */
+/* While a visitor types, the insert stays exactly where it is (batch 3 spec, section 9): editing
+   only adds decoration, never layout (test/ink-markup.test.js checks this rule). The faint paper
+   behind it keeps the words readable where a long edit wraps up over the line above. */
 ink-edit.ink-editing ins.ink-insert {
-    position: static;
-    translate: none;
-    rotate: none;
-    white-space: normal;
     outline: 1px dashed var(--ink);
     outline-offset: 3px;
+    background: rgb(255 255 255 / .85);
+    z-index: 2;
 }
-ink-edit.ink-editing ins.ink-insert::before { content: none; }
 
 /* --- The "keep" mark (stet) on a word that survives the edit ---------------------------- */
 

@@ -86,7 +86,7 @@
         startEditing() {
             if (this.editing || this.compiled) return;
             this.editing = true;
-            this.classList.add('ink-editing');           // css/ink-editor.css lets the field into the flow while editing
+            this.classList.add('ink-editing');           // css/ink-editor.css outlines the field in place (no layout change)
             makeEditable(this.edit);
             this.edit.focus();
             caretToEnd(this.edit);
