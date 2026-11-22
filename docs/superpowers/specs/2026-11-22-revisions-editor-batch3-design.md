@@ -132,8 +132,8 @@ whole pass stays under about 8 seconds.
 ### 4. Work picker dialog
 
 - Any red "+" opens one modal `<dialog>` in the OS frame, titled "Add work".
-- Two groups: **Projects** (the 15 grid items, newest first) and **From GitHub** (repos, section 6),
-  each entry showing its shorthand name and a one-line description.
+- One list of every work item (the 15 projects and the GitHub repos from section 6, treated alike),
+  newest first, each entry showing its shorthand name and a one-line description.
 - Entries already on the list are greyed, show a small "on the list" tag with a check, and are
   `aria-disabled="true"` (still focusable, so screen readers hear why). Picking an available entry
   adds it to the end of the list and closes the dialog, focus back to the "+".
@@ -141,14 +141,40 @@ whole pass stays under about 8 seconds.
 
 ### 5. Where the work list sits
 
-- Measure the free space to the right of the grid's container. If it is at least **300 px**, the
-  list is positioned in that margin, top-aligned with the grid. Otherwise it flows **below** the grid.
+Jared wants the list **alongside the grid on everything but a phone**. The grid gives up width to
+make the margin column when the real margin is too narrow.
+
+- **List column width** `L = clamp(200px, 20vw, 300px)`. List font (Caveat) `clamp(16px, 1.25vw,
+  22px)`; title proportionally larger. Caveat averages about 0.38 em per character, so at 16-22 px
+  the longest grid shorthand ("fear-of-abandonment", 19 chars) is about 115-160 px; long repo names
+  (up to 35 chars) wrap at hyphens within L.
+- If the margin right of the container is at least `L + 20px`, the list sits in that true margin and
+  the grid is untouched. Otherwise the work section's grid narrows by the shortfall and the list takes
+  the freed column.
+- Grid columns follow the grid's resulting width, with a minimum tile width of 280 px, capped at 3
+  (drop a column rather than squeeze tiles below 280 px).
+- Below 576 px of CSS width (a phone), the list flows **below** the grid instead.
+
+Worked out at common widths (Bootstrap 3 containers; tile widths approximate):
+
+| Viewport | Container | Right margin | List L | Grid width | Grid |
+|---|---|---|---|---|---|
+| 1920 | 1170 | 375 | 300 (true margin) | 1170 | 3 x 390 (unchanged) |
+| 1440 | 1170 | 135 | 288 | ~1000 | 3 x ~333 |
+| 1280 | 1170 | 55 | 256 | ~950 | 3 x ~316 |
+| 1024 | 970 | 27 | 205 | ~770 | 2 x ~385 (already 2 today) |
+| 800 | 750 | 25 | 200 | ~555 | 1 x 555 (was 2 x 375) |
+| 375 phone | fluid | - | below grid | full | 1 column |
+
+- **Phones need the viewport meta tag (Claude's call):** `index.html` has no
+  `<meta name="viewport">`, so phones currently lay the page out at about 980 px and zoom out; the
+  "below on phones" rule could never trigger. This batch adds
+  `<meta name="viewport" content="width=device-width, initial-scale=1">` to `index.html` (not the
+  2014 archive) and checks the whole page at 375 px, since every section's phone layout changes.
 - Re-evaluated on resize (ResizeObserver on the section).
 - The red arrows from each "+" to the list become one SVG overlay (`.ink-arrows`) drawn from the
   "+" positions to the list's nearest edge: hand-drawn-ish curves using the squiggle generator's
   seeded wobble, with arrowheads at the list. Redrawn whenever the layout changes.
-- Note: at Bootstrap's 1170 px container, the right margin reaches 300 px only on viewports about
-  1770 px wide or more, so most laptops will see the below-the-grid layout. See open question 1.
 
 ### 6. GitHub repos as work items
 
@@ -168,7 +194,7 @@ skill-rental-car-quote, cc-remote-control-wakeup, jbot-ai, screeps, test-integra
 
 **Live check.** On load, one unauthenticated request to
 `https://api.github.com/users/jagp/repos?per_page=100&type=owner`, cached in sessionStorage for an
-hour. New repos (not in the snapshot, not excluded) are appended to the "From GitHub" group. Any
+hour. New repos (not in the snapshot, not excluded) join the work items in date order. Any
 failure (offline, rate limit, CORS, bad JSON, slow beyond 4 s) is silent: the snapshot stands.
 Snapshot entries are never removed by the live result (a deleted repo lingers until the next
 snapshot run; acceptable).
@@ -194,8 +220,11 @@ existing ones:
   copy of its data (new v1 key `repos`: name, description, language, topics, dates, url), so a repo
   first seen live still rebuilds its tile on a later visit when the live check fails. `ink-grid`
   waits for repo tiles to be built before reading the list.
-- **Grid order (Claude's call):** repo tiles form their own block after the 15 projects and before
-  the 2014 nine, most recently pushed first.
+- **First-class grid items (Jared):** repo tiles are not a separate block. They interleave with the
+  15 projects by date, newest first, and the 2014 nine stay at the end as today. Every new-era tile
+  gets a `data-date` (YYYY-MM): the 15 from their repo's creation month where they have a repo,
+  else Jared's year with month 01 (Claude's call, marked PLACEHOLDER for Jared to correct); repos
+  from `created_at`. `orderTiles` sorts by `data-date` instead of markup order.
 - Repo pop-ups are marked `<!-- PLACEHOLDER -->`-equivalent in code comments: Jared can promote any
   repo to a hand-written item later.
 
@@ -211,15 +240,9 @@ is no confirmation, matching today.
 - Shown once per browser session (sessionStorage flag, try/catch; if storage fails it shows every
   load, which is fine).
 - Every button dismisses it and leaves the page in draft mode. Escape too.
-- Copy: Jared picks one (open question 3). Candidates:
-  - **Word's unsaved-changes prompt:** title "jagp.me", body "Do you want to save changes to
-    jagp-me-FINAL-final-v3(2).html? Your changes will be lost if you don't save them." Buttons
-    **Save** / **Don't Save** / **Cancel**.
-  - **Windows 95 shutdown:** "It is now safe to edit this website." One button: **OK**.
-  - **BIOS keyboard error:** "Keyboard detected. Press any key to edit someone else's homepage."
-    Dismisses on any key or click.
-  - **Mac bomb dialog:** "Sorry, a system error occurred. This website is an unsaved draft. Restart?"
-    Buttons **Restart** / **Resume**.
+- Copy (Jared's pick, Word's unsaved-changes prompt): title "jagp.me", body "Do you want to save
+  changes to jagp-me-FINAL-final-v3(4).html.bak? Your changes will be lost if you don't save them."
+  Buttons **Save** / **Don't Save** / **Cancel**, all of which let you in.
 
 ### 9. Editing in place
 
@@ -274,7 +297,7 @@ tooltip (and `title`/visually-hidden text for assistive tech) with the reason:
 - Twitter: "Closed 2017 when I broke free from the politics rage machine"
 - Klout: "revenue <- social rank was the worst"
 - Tumblr: "RIP Tumblr 8'("
-- Instagram: (open question 2)
+- Instagram: "yawn zzzz"
 
 The row becomes a flexbox with space distributed evenly, so any number of icons fits.
 
@@ -344,9 +367,6 @@ dimensions, icon artwork, how the arrow overlay chooses its curve, file split be
 
 ## Open questions for Jared
 
-1. The right-margin rule only triggers on very wide screens (about 1770 px+). Keep it as stated, or
-   narrow the grid to make a margin column on ordinary laptops?
-2. Instagram's disabled reason?
-3. Which gate copy?
-4. The red-pen wording for section 14 (or keep the placeholders for now).
-5. Your current LinkedIn URL (or drop LinkedIn from the row).
+1. The red-pen wording for section 14 (Jared is reviewing; placeholders ship until then).
+2. Jared's current LinkedIn URL (or drop LinkedIn from the row). Until answered, the 2014 URL stays
+   with its PLACEHOLDER comment.
