@@ -1,28 +1,67 @@
-/* <ink-choice>: the bio, struck as a block, with Jared's prewritten versions to choose from.
+/* <ink-choice>: the bio, struck as a block, with Jared's versions offered as "Saved drafts".
  *
- * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md ("Bio").
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md ("Bio") and the batch 3 spec
+ * (section 12, "Saved drafts").
  * Markup (index.html "In the Past"), which is also what visitors without JS see:
  *     <ink-choice id="bio">
- *         <del class="ink-strike-block"><p>2014...</p></del>        layer 1: the 2014 paragraphs
- *         <ins class="ink-note">add in DG here</ins>                Jared's margin note (commentary)
- *         <template data-option="open-source" data-label="Open source" data-default><p>...</p></template>
- *         <template data-option="recruiter" data-label="Recruiter"><p>...</p></template>
+ *         <del class="ink-strike-block"><p>2014...</p></del>                         layer 1: the 2014 paragraphs
+ *         <ins class="ink-note">add in DG here</ins>                                 Jared's margin note (commentary)
+ *         <template data-option="open-source" data-label="Open source" data-saved="2026-11-19T23:42" data-default>
+ *             <p>...</p>
+ *         </template>
+ *         ...
  *     </ink-choice>
+ * data-label is an internal name only (who that version is for); visitors see each version as a
+ * saved draft: its data-saved time as the title, and the start of its text as a grey snippet,
+ * the way a mail client lists drafts.
  * The bio text (layer 2) is, in order of preference:
  *   the visitor's typed text (store text.bio) > the version they picked (choice.bio) > the data-default one.
  *
  * What it does:
- *   1. the margin note becomes a button; activating it opens a panel laid OVER the struck block
- *      (absolutely positioned, so the page never shifts): a strip of version buttons above a
- *      plain-text editing area
- *   2. picking a version fills the area and forgets any typed text; typing saves as you go
- *   3. Escape, or a click outside, closes the panel and returns focus to the note
- *   4. compile(animate) -> the struck block and the note go, the bio's paragraphs take their place */
+ *   1. the margin note becomes a button; activating it opens a small window (js/ink-os.js frame,
+ *      shown in place, laid OVER the struck block so the page never shifts): the list of saved
+ *      drafts above a plain-text editing area
+ *   2. picking a draft fills the area and forgets any typed text; typing saves as you go, and adds
+ *      a "Current draft (edited)" row at the top of the list
+ *   3. Escape, the window's close control, or a click outside closes it and returns focus to the note
+ *   4. publish(animate) -> the struck block and the note go, the bio's paragraphs take their place */
 (function () {
     'use strict';
 
+    /* --- Pure pieces (also tested under Node: test/ink-choice.test.js) ------------------------ */
+
+    /* A mail-client style preview of a draft's text:
+     *   1. drop an opening that only addresses the reader: "Hi there," / "Dear reader," /
+     *      "To: anyone" / a lone "Sam," line (whatever follows it on the line is kept)
+     *   2. join everything onto one line
+     *   3. if it's longer than `max`, cut at the last whole word and add an ellipsis */
+    function draftSnippet(text, max) {
+        max = max || 100;
+        var body = String(text)
+            .replace(/^\s*(?:(?:hi|hello|hey|dear|greetings)\b[^,\n!:]*[,!:]?|to:[^\n]*|[A-Z][a-z]+,[ \t]*\n)\s*/i, '')   // 1.
+            .replace(/\s+/g, ' ').trim();                                                                               // 2.
+        if (body.length <= max) return body;
+        var cut = body.slice(0, max);                                                                                   // 3.
+        var lastSpace = cut.lastIndexOf(' ');
+        return (lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.]+$/, '') + '\u2026';
+    }
+
+    /* "2026-11-19T23:42" -> "Nov 19, 11:42 PM" (in the visitor's own locale and clock). */
+    function formatSaved(iso, locale) {
+        return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })
+            .format(new Date(iso));
+    }
+
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = { draftSnippet: draftSnippet, formatSaved: formatSaved };   // Node: pure pieces only
+        return;
+    }
+
+    /* --- The element -------------------------------------------------------------------------- */
+
     var InkStore = window.InkStore;
     var play = window.InkEdit.play;                      // js/ink-edit.js: run an animation, resolve when done
+    var TYPED = '';                                      // the list's key for the visitor's own typed draft
 
     /* A template's paragraphs as plain text, one blank line between them. */
     function templateText(template) {
@@ -39,7 +78,7 @@
             this.note = this.querySelector(':scope > ins.ink-note');
             this.options = Array.prototype.slice.call(this.querySelectorAll(':scope > template[data-option]'));
 
-            // 1. The note is the way in: a focusable button that opens the panel.
+            // 1. The note is the way in: a focusable button that opens the window.
             this.note.tabIndex = 0;
             this.note.setAttribute('role', 'button');
             this.note.setAttribute('aria-expanded', 'false');
@@ -51,6 +90,8 @@
             this.buildPanel();
         }
 
+        typed() { return InkStore.session.get().text[this.id]; }
+
         /* The current version's key: the visitor's pick if it still exists, else Jared's default. */
         currentOption() {
             var picked = InkStore.session.get().choice[this.id];
@@ -60,33 +101,28 @@
             return fallback.dataset.option;
         }
 
-        /* Layer 2: typed text if any, else the current version's text. */
-        currentText() {
-            var typed = InkStore.session.get().text[this.id];
-            if (typed !== undefined) return typed;
-            var key = this.currentOption();
+        optionText(key) {
             return templateText(this.options.filter(function (option) { return option.dataset.option === key; })[0]);
         }
 
-        /* The panel: version buttons + a plain-text area. Built once, hidden until opened. */
+        /* Layer 2: typed text if any, else the current version's text. */
+        currentText() {
+            var typed = this.typed();
+            return typed !== undefined ? typed : this.optionText(this.currentOption());
+        }
+
+        /* The window: a frame (js/ink-os.js) titled "Saved drafts", moved inside <ink-choice> so it
+           can sit over the struck block, holding the drafts list and the plain-text area. */
         buildPanel() {
             var self = this;
-            this.panel = document.createElement('div');
-            this.panel.className = 'ink-choice-panel';
-            this.panel.hidden = true;
+            var frame = window.InkOS.frame('Saved drafts');
+            this.panel = frame.root;
+            this.panel.classList.add('ink-choice-panel');
 
-            var strip = document.createElement('div');
-            strip.className = 'ink-choice-options';
-            strip.setAttribute('role', 'group');
-            strip.setAttribute('aria-label', 'Versions of this bio');
-            this.optionButtons = this.options.map(function (option) {
-                var button = document.createElement('button');
-                button.type = 'button';
-                button.textContent = option.dataset.label;
-                button.addEventListener('click', function () { self.pick(option.dataset.option); });
-                strip.appendChild(button);
-                return button;
-            });
+            this.list = document.createElement('div');
+            this.list.className = 'ink-choice-drafts';
+            this.list.setAttribute('role', 'group');
+            this.list.setAttribute('aria-label', 'Saved drafts');
 
             this.area = document.createElement('div');
             this.area.className = 'ink-choice-area';
@@ -97,47 +133,72 @@
             this.area.addEventListener('input', function () {
                 var text = self.area.innerText;          // innerText keeps the line breaks the visitor typed
                 InkStore.session.update(function (state) { return InkStore.withText(state, self.id, text, 'bio'); });
-                self.markPressed(null);                  // typed text belongs to no version
+                self.renderList();                       // the "Current draft (edited)" row appears / updates
             });
 
-            this.panel.append(strip, this.area);
+            frame.body.append(this.list, this.area);
             this.panel.addEventListener('keydown', function (event) {
                 if (event.key === 'Escape') { event.preventDefault(); self.close(); }
             });
-            // A click elsewhere closes the panel WITHOUT moving focus back to the note: that focus()
+            this.panel.addEventListener('close', function () { self.closed(); });   // the frame's own close control
+            // A click elsewhere closes the window WITHOUT moving focus back to the note: that focus()
             // would scroll the page back here and the visitor's click would land on something else.
             this.onOutsideClick = function (event) { if (!self.contains(event.target)) self.close(true); };
             this.appendChild(this.panel);
         }
 
-        /* aria-pressed on the version shown (none when the visitor has typed their own). */
-        markPressed(key) {
-            this.optionButtons.forEach(function (button, index) {
-                button.setAttribute('aria-pressed', String(this.options[index].dataset.option === key));
-            }, this);
+        /* 2. The drafts, newest first: the visitor's typed one (if any) on top, then Jared's.
+           Each row: a bold saved-time title and a grey snippet; the shown one is aria-pressed. */
+        renderList() {
+            var self = this, typed = this.typed();
+            var rows = this.options.slice().sort(function (a, b) {
+                return a.dataset.saved < b.dataset.saved ? 1 : -1;
+            }).map(function (option) {
+                return { key: option.dataset.option, title: formatSaved(option.dataset.saved), text: templateText(option) };
+            });
+            if (typed !== undefined) rows.unshift({ key: TYPED, title: 'Current draft (edited)', text: typed });
+            var shown = typed !== undefined ? TYPED : this.currentOption();
+            this.list.replaceChildren.apply(this.list, rows.map(function (row) {
+                var button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'ink-choice-draft';
+                button.setAttribute('aria-pressed', String(row.key === shown));
+                var title = document.createElement('strong');
+                title.textContent = row.title;           // textContent only: typed text never becomes markup
+                var snippet = document.createElement('span');
+                snippet.textContent = draftSnippet(row.text);
+                button.append(title, snippet);
+                if (row.key !== TYPED) button.addEventListener('click', function () { self.pick(row.key); });
+                return button;
+            }));
         }
 
         open() {
-            if (this.compiled || !this.panel.hidden) return;
+            if (this.published || this.panel.open) return;
             this.area.textContent = this.currentText();  // textContent: never parsed as HTML (pre-wrap shows the breaks)
-            var typed = InkStore.session.get().text[this.id] !== undefined;
-            this.markPressed(typed ? null : this.currentOption());
-            this.panel.hidden = false;
+            this.renderList();
+            this.panel.show();                           // in place, not modal: it belongs to this spot on the page
             this.note.setAttribute('aria-expanded', 'true');
             this.area.focus();
             window.InkEdit.caretToEnd(this.area);
             document.addEventListener('pointerdown', this.onOutsideClick);
         }
 
+        /* 3. Close: Escape returns focus to the note (keyboard users); an outside click leaves it. */
         close(leaveFocus) {
-            if (this.panel.hidden) return;
-            this.panel.hidden = true;
-            this.note.setAttribute('aria-expanded', 'false');
-            document.removeEventListener('pointerdown', this.onOutsideClick);
-            if (!leaveFocus) this.note.focus();          // Escape: back to the note (keyboard users)
+            if (!this.panel.open) return;
+            this.leaveFocus = leaveFocus;
+            this.panel.close();                          // fires 'close' -> closed()
         }
 
-        /* 2. A version picked: show it and forget any typed text. */
+        closed() {
+            this.note.setAttribute('aria-expanded', 'false');
+            document.removeEventListener('pointerdown', this.onOutsideClick);
+            if (!this.leaveFocus && !this.published) this.note.focus();
+            this.leaveFocus = false;
+        }
+
+        /* 2. A draft picked: show it and forget any typed text. */
         pick(key) {
             var id = this.id;
             InkStore.session.update(function (state) {
@@ -145,14 +206,16 @@
                 return InkStore.withText(next, id, '', 'bio');   // empty -> the typed override is dropped
             });
             this.area.textContent = this.currentText();
-            this.markPressed(key);
+            this.renderList();
+            this.list.querySelector('[aria-pressed="true"]').focus();   // the rows were rebuilt: keep focus (and Escape) in the window
         }
 
         /* 4. Replace the struck block (and the note) with the bio's paragraphs. */
-        compile(animate) {
-            if (this.compiled) return Promise.resolve();
-            if (!this.panel.hidden) this.close(true);
-            this.compiled = true;
+        publish(animate) {
+            if (this.published) return Promise.resolve();
+            if (this.panel.open) this.close(true);
+            this.published = true;
+            this.panel.remove();
             var self = this;
             var paragraphs = this.currentText().split(/\n{2,}/).map(function (text) {
                 var paragraph = document.createElement('p');
@@ -170,6 +233,8 @@
                 }));
             });
         }
+
+        compile(animate) { return this.publish(animate); }   // until js/ink-compile.js is renamed (batch 3 task 5)
     }
 
     customElements.define('ink-choice', InkChoiceElement);

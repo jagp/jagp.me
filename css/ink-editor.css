@@ -129,41 +129,45 @@ body.ink-compiled .revision-caret { display: none; }   /* inserted sections open
 .red-ink ins.ink-note:hover { text-decoration: underline dotted; }
 .red-ink ins.ink-note:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* The panel over the struck block: version buttons, then the text. */
-.ink-choice-panel {
+/* The "Saved drafts" window (js/ink-choice.js): the shared OS frame (css/ink-window.css), shown in
+   place over the struck block (absolutely positioned inside <ink-choice>, so nothing shifts).
+   A mail-client list of drafts (bold saved time, grey snippet), then the plain-text area. */
+.ink-choice-panel[open] {
     position: absolute;
-    top: 1.6em;
-    left: -1em;
-    right: -1em;
+    inset: 1.6em -1em auto -1em;
+    width: auto;
+    margin: 0;
     z-index: 5;
-    padding: 1em;
-    background: #fff;
-    color: #333;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
+}
+.ink-choice-panel .ink-window-body { padding: 0; }
+.ink-choice-drafts { display: flex; flex-direction: column; border-bottom: 1px solid #e3e3e3; }
+.ink-choice-draft {
+    display: flex;
+    gap: .75em;
+    align-items: baseline;
+    padding: .45em .9em;
+    border: 0;
+    border-bottom: 1px solid #f0f0f0;
+    background: none;
+    color: #1f1f1f;
     text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
 }
-.ink-choice-panel[hidden] { display: none; }
-.ink-choice-options { display: flex; flex-wrap: wrap; gap: .5em; margin-bottom: .75em; }
-.ink-choice-options button {
-    padding: .3em .8em;
-    border: 1px solid var(--ink);
-    border-radius: 999px;
-    background: transparent;
-    color: var(--ink);
-    font-family: var(--ink-font);
-    font-weight: 700;
-    font-size: 1.1em;
-}
-.ink-choice-options button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.ink-choice-draft:last-child { border-bottom: 0; }
+.ink-choice-draft strong { flex: none; min-width: 8.5em; font-weight: 600; }
+.ink-window .ink-choice-draft span { flex: 1; color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; }
+.ink-choice-draft:hover { background: #f2f6fc; }
+.ink-choice-draft[aria-pressed="true"] { background: #e3edfb; box-shadow: inset 3px 0 0 #2f6fd1; }
 .ink-choice-area {
     min-height: 8em;
+    padding: .75em .9em;
+    color: #333;
     white-space: pre-wrap;                     /* the visitor's line breaks show as typed */
     outline: none;
     cursor: text;
 }
-.ink-choice-area:focus-visible { box-shadow: inset 0 -2px 0 var(--ink); }
+.ink-choice-area:focus-visible { box-shadow: inset 0 -2px 0 #2f6fd1; }
 
 /* --- <ink-photo>: the headshot (js/ink-photo.js) ---------------------------------------- */
 
@@ -216,9 +220,6 @@ ink-photo.ink-photo-compiled .ink-photo-x { display: none; }
 .ink-picker-file[aria-pressed="true"] { background: #dcebfb; border-color: #8ab4e6; }
 .ink-picker-name { flex: 1; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-/* The 2014 stylesheet uppercases and bolds every button (css/portfolio.css); inside the editor's
-   own controls that reads as shouting (windows reset it in css/ink-window.css). */
-.ink-choice-options button { text-transform: none; letter-spacing: normal; }
 
 /* --- <ink-grid>: the work-to-add list and the + marks (js/ink-grid.js) -------------------- */
 

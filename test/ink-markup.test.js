@@ -50,7 +50,7 @@ test('bio is an ink-choice with the 2014 paragraphs struck as a block, and a mar
 });
 
 test('it offers 3 or 4 bio options, exactly one default, each with a label', () => {
-    const options = [...bio.matchAll(/<template data-option="([^"]+)" data-label="([^"]+)"( data-default)?>/g)];
+    const options = [...bio.matchAll(/<template data-option="([^"]+)" data-label="([^"]+)"(?: data-saved="[^"]*")?( data-default)?>/g)];
     assert.ok(options.length >= 3 && options.length <= 4, `${options.length} options`);
     assert.equal(options.filter((match) => match[3]).length, 1);
 });
@@ -145,4 +145,14 @@ test('editing does not change an insert\'s layout', () => {
     for (const body of rules) {
         assert.doesNotMatch(body, /\b(position|translate|rotate|white-space|display|transform)\s*:/);
     }
+});
+
+/* --- The bio's saved drafts (batch 3, section 12) ---------------------------------------------- */
+
+test('every bio version carries a distinct saved time', () => {
+    const saved = [...html.matchAll(/<template data-option="[^"]+"[^>]*\bdata-saved="([^"]*)"/g)].map((match) => match[1]);
+    const options = [...html.matchAll(/<template data-option=/g)].length;
+    assert.equal(saved.length, options, 'a version is missing data-saved');
+    for (const value of saved) assert.match(value, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
+    assert.equal(new Set(saved).size, saved.length, 'two versions share a saved time');
 });
