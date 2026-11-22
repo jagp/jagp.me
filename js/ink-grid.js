@@ -141,7 +141,11 @@
         drawArrows(show) {                                                                        // 3.
             var Squiggle = window.InkSquiggle, svg = this.arrows, SVG = 'http://www.w3.org/2000/svg';
             svg.replaceChildren();
-            if (!show) return;
+            if (!show) {                                    // list below: no arrows, and no leftover desktop-sized
+                svg.removeAttribute('width');               // box (it would widen the page after a rotate to portrait)
+                svg.removeAttribute('height');
+                return;
+            }
             var origin = this.container.getBoundingClientRect();
             var list = this.listBox.getBoundingClientRect();
             svg.setAttribute('width', origin.width);
