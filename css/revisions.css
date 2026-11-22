@@ -3,18 +3,6 @@
  * as it was in 2014, so every Revisions change is an override here instead.
  * Spec: docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Batch 1". */
 
-/* --- Intro without the headshot -------------------------------------------------------
-   The 2014 intro stacked a round photo above the text inside a full-height section
-   (css/portfolio.css .intro / .headshot). With the photo gone, center the text block in
-   that height instead of leaving it hanging near the top. Width and font sizes at each
-   breakpoint still come from css/portfolio.css (.intro .text). */
-.intro {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-.intro .text { margin: 0 auto; }               /* the 5% top margin made room for the photo */
-
 /* --- New sections, marked with a proofreader's caret ------------------------------------
    Sections the 2014 page never had are "inserted" the way an editor inserts text: a red
    caret in the margin marks the spot, and clicking it opens what was inserted.

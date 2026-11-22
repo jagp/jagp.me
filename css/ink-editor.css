@@ -172,3 +172,95 @@ body.ink-compiled .ink-note { display: none; }   /* commentary goes when the pag
     cursor: text;
 }
 .ink-choice-area:focus-visible { box-shadow: inset 0 -2px 0 var(--ink); }
+
+/* --- <ink-photo>: the headshot (js/ink-photo.js) ---------------------------------------- */
+
+/* Fills the 2014 .headshot box (css/portfolio.css sets its height; the img's max-height: 100%
+   needs a parent with that height), and is the positioning box for the X. */
+.headshot ink-photo { display: inline-block; position: relative; height: 100%; cursor: pointer; }
+.headshot ink-photo:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
+
+/* The red X: two pen strokes corner to corner across the photo. */
+.red-ink ink-photo::before,
+.red-ink ink-photo::after {
+    content: "";
+    position: absolute;
+    left: -6%;
+    right: -6%;
+    top: 50%;
+    height: .3rem;
+    border-radius: .15rem;
+    background: var(--ink);
+    pointer-events: none;
+}
+.red-ink ink-photo::before { rotate: 42deg; }
+.red-ink ink-photo::after  { rotate: -40deg; }
+ink-photo.ink-photo-compiled { cursor: auto; }
+ink-photo.ink-photo-compiled::before,
+ink-photo.ink-photo-compiled::after { content: none; }
+
+/* The "choose a file" window: a generic desktop file dialog, not any real OS's. */
+.ink-picker {
+    width: min(34rem, 92vw);
+    padding: 0;
+    border: 1px solid #9a9a9a;
+    border-radius: 8px;
+    background: #f7f7f7;
+    color: #222;
+    font-family: system-ui, sans-serif;
+    font-size: .95rem;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+}
+.ink-picker::backdrop { background: rgba(0, 0, 0, .35); }
+.ink-picker-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: .5rem .5rem .5rem .9rem;
+    background: #e4e4e4;
+    border-bottom: 1px solid #cfcfcf;
+    font-weight: 600;
+}
+.ink-picker-close { border: 0; background: none; font-size: 1.3rem; line-height: 1; padding: 0 .4rem; }
+.ink-picker-path { padding: .45rem .9rem; border-bottom: 1px solid #e0e0e0; color: #555; font-size: .85rem; }
+.ink-picker-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: .5rem;
+    padding: .9rem;
+    max-height: 50vh;
+    overflow: auto;
+    background: #fff;
+}
+.ink-picker-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    font-size: .8rem;
+    overflow-wrap: anywhere;                   /* wraps at the hyphens first, mid-word only if it must */
+}
+.ink-picker-file img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 3px; }
+.ink-picker-file:hover { background: #eef4fb; }
+.ink-picker-file[aria-selected="true"] { background: #dcebfb; border-color: #8ab4e6; }
+.ink-picker-foot {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .6rem .9rem;
+    border-top: 1px solid #cfcfcf;
+}
+.ink-picker-name { flex: 1; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ink-picker-foot button { padding: .3rem 1rem; border: 1px solid #a8a8a8; border-radius: 4px; background: #fff; }
+.ink-picker-foot .ink-picker-open { background: #2f6fd1; border-color: #2a62b8; color: #fff; }
+
+/* The 2014 stylesheet uppercases and bolds every button (css/portfolio.css); inside the editor's
+   own controls that reads as shouting, and file names must show exactly as named. */
+.ink-picker button,
+.ink-choice-options button { text-transform: none; letter-spacing: normal; }
+.ink-picker button { font: inherit; }
+.ink-picker-foot .ink-picker-open { font-weight: 600; }

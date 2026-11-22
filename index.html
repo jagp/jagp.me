@@ -20,6 +20,7 @@
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
     <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
+    <script src="js/ink-photo.js" defer></script>   <!-- <ink-photo>: the headshot and its "choose a file" window -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -88,7 +89,21 @@
     </header>
 
     <section class="intro fullscreen">
-        <!-- The 2014 photo returns under a red X in <ink-photo> (plan Task 4). -->
+        <!-- The 2014 photo under a red X; clicking it opens a "choose a file" window of Jared's photos
+             (js/ink-photo.js). Nothing changes until Compile. -->
+        <div class="headshot">
+            <ink-photo id="headshot">
+                <img class="ink-original" src="img/headshot-square.png" alt="My Headshot">
+                <!-- PLACEHOLDER: Jared supplies the photos (professional, funny, college, engineering, ...);
+                     every entry points at the 2014 photo until then -->
+                <template>
+                    <button data-photo="professional" data-src="img/headshot-square.png" data-filename="jared-professional.jpg" data-default></button>
+                    <button data-photo="funny" data-src="img/headshot-square.png" data-filename="jared-funny.jpg"></button>
+                    <button data-photo="college" data-src="img/headshot-square.png" data-filename="jared-college.jpg"></button>
+                    <button data-photo="engineering" data-src="img/headshot-square.png" data-filename="jared-engineering.jpg"></button>
+                </template>
+            </ink-photo>
+        </div>
         <div class="text">
             <h1>Hello, <small class="first-letter-bold">I'm Jared Ashton Gourley Parmenter</small></h1>
             <br />

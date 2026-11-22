@@ -7,8 +7,9 @@ const { read, pageReferences } = require('./helpers');
 
 const html = read('index.html');
 
-test('revisions page has no headshot', () => {
-    assert.doesNotMatch(html, /headshot/);
+// Batch 1 removed the headshot; the draft editor brings it back under a red X (js/ink-photo.js).
+test('revisions page shows the 2014 headshot under a red X', () => {
+    assert.match(html, /<div class="headshot">\s*<ink-photo id="headshot">/);
 });
 
 test('revisions page loads css/revisions.css', () => {

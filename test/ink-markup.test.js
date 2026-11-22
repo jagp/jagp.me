@@ -63,3 +63,22 @@ test('each bio option is short: no more words than the 2014 paragraphs it replac
         assert.ok(words(body) <= struckWords, `${name}: ${words(body)} words, 2014 had ${struckWords}`);
     }
 });
+
+/* --- <ink-photo id="headshot">: the 2014 photo under a red X --------------------------------- */
+
+const photo = (html.match(/<ink-photo id="headshot">[\s\S]*?<\/ink-photo>/) || [''])[0];
+const photoOptions = [...photo.matchAll(/<button data-photo="([^"]+)" data-src="([^"]+)" data-filename="([^"]+)"( data-default)?><\/button>/g)];
+
+test('the headshot is an ink-photo over the 2014 photo', () => {
+    assert.match(photo, /<img class="ink-original" src="img\/headshot-square\.png" alt="[^"]+">/);
+});
+
+test('it offers at least 4 photos, exactly one default, each with a filename', () => {
+    assert.ok(photoOptions.length >= 4, `${photoOptions.length} photos`);
+    assert.equal(photoOptions.filter((match) => match[4]).length, 1);
+});
+
+test('every photo it offers exists (data-src is not covered by the page-reference test)', () => {
+    const { exists } = require('./helpers');
+    for (const [, name, src] of photoOptions) assert.ok(exists(src), `${name}: ${src} missing`);
+});
