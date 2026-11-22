@@ -172,3 +172,13 @@ test('every bio version carries a distinct saved time', () => {
     for (const value of saved) assert.match(value, /^\d{4}-\d\d-\d\dT\d\d:\d\d$/);
     assert.equal(new Set(saved).size, saved.length, 'two versions share a saved time');
 });
+
+/* --- The work picker (batch 3, section 4) ------------------------------------------------------ */
+
+// The per-"+" dropdown and its dead end are gone: every "+" opens one "Add work" window listing
+// every work item, with those already on the list greyed out instead of hidden.
+test('the work picker replaced the old dropdown menu', () => {
+    assert.doesNotMatch(read('css/ink-editor.css'), /\.ink-grid-menu/);
+    assert.doesNotMatch(read('js/ink-grid.js'), /Everything is already on the list/);
+    assert.match(read('js/ink-grid.js'), /InkOS\.frame\('Add work'/);
+});

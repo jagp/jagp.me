@@ -54,7 +54,7 @@
             });
             this.buildMenu();
             Array.prototype.forEach.call(this.querySelectorAll('.ink-plus'), function (plus) {
-                plus.setAttribute('aria-haspopup', 'true');
+                plus.setAttribute('aria-haspopup', 'dialog');
                 plus.setAttribute('aria-expanded', 'false');
                 plus.addEventListener('click', this.openMenu.bind(this, plus));
             }, this);
@@ -118,74 +118,89 @@
             this.listElement.replaceChildren.apply(this.listElement, items);
         }
 
-        /* 2. The menu: one shared panel, placed under whichever + opened it. */
+        /* 2. The picker: one "Add work" window (js/ink-os.js frame, modal) shared by all three +s.
+         *   - lists EVERY work item, newest first: Jared's hand-made projects and the GitHub repos
+         *     (js/ink-repos.js), each with its name and a one-line description (the first line of
+         *     its pop-up)
+         *   - items already on the list stay in it, greyed with a check and "on the list", so the
+         *     visitor sees the whole catalogue; they're aria-disabled (still focusable, so a screen
+         *     reader hears why) and do nothing when picked
+         *   - picking an available item adds it to the end of the list and closes the window;
+         *     closing in any way returns focus to the + that opened it */
         buildMenu() {
             var self = this;
-            this.menu = document.createElement('div');
-            this.menu.className = 'ink-grid-menu';
-            this.menu.setAttribute('role', 'group');
-            this.menu.setAttribute('aria-label', 'Add work');
-            this.menu.hidden = true;
-            this.menu.addEventListener('keydown', function (event) {
-                if (event.key === 'Escape') { event.preventDefault(); self.closeMenu(); }
+            var frame = window.InkOS.frame('Add work', { closeLabel: 'Cancel' });
+            this.menu = frame.root;
+            this.menu.classList.add('ink-work-picker');
+            this.menuList = document.createElement('div');
+            this.menuList.className = 'ink-work-items';
+            this.menuList.setAttribute('role', 'group');
+            this.menuList.setAttribute('aria-label', 'Work');
+            frame.body.appendChild(this.menuList);
+            var cancel = document.createElement('button');
+            cancel.type = 'button';
+            cancel.textContent = 'Cancel';
+            cancel.addEventListener('click', function () { self.menu.close(); });
+            frame.footer.appendChild(cancel);
+            this.menu.addEventListener('close', function () {
+                if (!self.opener) return;
+                self.opener.setAttribute('aria-expanded', 'false');
+                if (!self.published) self.opener.focus();
             });
-            // A click elsewhere closes the menu without pulling focus (and the scroll) back to the +.
-            this.onOutsideClick = function (event) {
-                if (!self.menu.contains(event.target) && !event.target.closest('.ink-plus')) self.closeMenu(true);
-            };
-            this.appendChild(this.menu);
+        }
+
+        /* The first line of a tile's pop-up: its one-line description in the picker. */
+        description(id) {
+            var link = this.tiles[this.markupOrder.indexOf(id)].querySelector('a[href^="#"]');
+            var first = link && document.querySelector(link.getAttribute('href') + ' .modal-body p');
+            return first ? first.textContent.replace(/\s+/g, ' ').trim() : '';
         }
 
         openMenu(plus) {
             if (this.published) return;
-            if (this.opener === plus && !this.menu.hidden) { this.closeMenu(); return; }   // second click closes
-            this.closeMenu(true);
             var self = this, list = this.currentList();
-            var missing = this.markupOrder.filter(function (id) { return list.indexOf(id) === -1; });
-            var entries = missing.map(function (id) {
+            var newestFirst = orderTiles(this.markupOrder, this.tiles.map(function (tile) {
+                return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
+            }));
+            this.menuList.replaceChildren.apply(this.menuList, newestFirst.map(function (id) {
+                var listed = list.indexOf(id) !== -1;
                 var entry = document.createElement('button');
                 entry.type = 'button';
-                entry.textContent = self.shorthand(id);
-                entry.addEventListener('click', function () {
-                    self.save(self.currentList().concat(id));   // added to the end of the list
-                    self.closeMenu();
-                });
+                entry.className = listed ? 'ink-work-item is-listed' : 'ink-work-item';
+                var name = document.createElement('strong');
+                name.textContent = self.shorthand(id);
+                var about = document.createElement('span');
+                about.textContent = self.description(id);
+                entry.append(name, about);
+                if (listed) {
+                    entry.setAttribute('aria-disabled', 'true');
+                    var tag = document.createElement('em');
+                    tag.textContent = '\u2713 on the list';
+                    entry.appendChild(tag);
+                } else {
+                    entry.addEventListener('click', function () {
+                        self.save(self.currentList().concat(id));   // added to the end of the list
+                        self.menu.close();
+                    });
+                }
                 return entry;
-            });
-            if (!entries.length) {
-                var empty = document.createElement('p');
-                empty.className = 'ink-grid-menu-empty';
-                empty.textContent = 'Everything is already on the list.';
-                entries = [empty];
-            }
-            this.menu.replaceChildren.apply(this.menu, entries);
-            // Under the + that was clicked, kept inside the grid's width.
-            var box = this.getBoundingClientRect(), mark = plus.getBoundingClientRect();
-            this.menu.style.top = (mark.bottom - box.top + 6) + 'px';
-            this.menu.style.left = Math.max(0, Math.min(mark.left - box.left - 80, box.width - 260)) + 'px';
-            this.menu.hidden = false;
+            }));
             this.opener = plus;
             plus.setAttribute('aria-expanded', 'true');
-            var first = this.menu.querySelector('button');
+            this.menu.showModal();
+            var first = this.menuList.querySelector('.ink-work-item:not(.is-listed)') || this.menuList.querySelector('button');
             if (first) first.focus();
-            document.addEventListener('pointerdown', this.onOutsideClick);
         }
 
-        closeMenu(silent) {
-            if (this.menu.hidden) return;
-            this.menu.hidden = true;
-            document.removeEventListener('pointerdown', this.onOutsideClick);
-            if (this.opener) {
-                this.opener.setAttribute('aria-expanded', 'false');
-                if (!silent) this.opener.focus();
-            }
+        closeMenu() {
+            if (this.menu.open) this.menu.close();
         }
 
         /* 3. Show the listed projects' tiles, newest first, one after another. */
         publish(animate) {
             if (this.published) return Promise.resolve();
-            this.closeMenu(true);
             this.published = true;
+            this.closeMenu();
             var tiles = this.tiles, markupOrder = this.markupOrder;
             var shown = orderTiles(this.currentList(), tiles.map(function (tile) {
                 return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };

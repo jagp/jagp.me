@@ -299,37 +299,28 @@ ink-grid { display: block; position: relative; margin: 0 15px 1.5rem; }   /* 15p
 .ink-plus:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
 ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the marks are just ink */
 
-/* The menu under a + */
-.ink-grid-menu {
-    position: absolute;
-    z-index: 5;
-    display: flex;
-    flex-direction: column;
-    min-width: 16rem;
-    max-height: 22rem;
-    overflow: auto;
-    padding: .4rem;
-    background: #fff;
-    border: 2px solid var(--ink);
-    border-radius: 4px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, .25);
-}
-.ink-grid-menu[hidden] { display: none; }
-.ink-grid-menu button {
-    padding: .35rem .7rem;
+/* The "Add work" window (js/ink-grid.js): the shared OS frame (css/ink-window.css) holding one
+   list of every work item; items already on the list are greyed with a check, not hidden. */
+.ink-work-picker { width: min(36rem, 94vw); }
+.ink-work-picker .ink-window-body { padding: .35rem; max-height: min(60vh, 32rem); overflow: auto; }
+.ink-work-items { display: flex; flex-direction: column; }
+.ink-work-item {
+    display: grid;
+    grid-template-columns: minmax(8rem, 12rem) 1fr auto;
+    gap: .75rem;
+    align-items: baseline;
+    padding: .45rem .6rem;
     border: 0;
-    border-radius: 3px;
+    border-radius: 4px;
     background: none;
-    color: #333;
-    font-family: var(--ink-font);
-    font-size: 1.3rem;
-    font-weight: 700;
+    color: #1f1f1f;
     text-align: left;
-    text-transform: none;
 }
-.ink-grid-menu button:hover,
-.ink-grid-menu button:focus-visible { background: var(--ink); color: #fff; outline: none; }
-.ink-grid-menu-empty { margin: .4rem .7rem; color: #666; font-style: italic; }
+.ink-work-item strong { font-weight: 600; overflow-wrap: anywhere; }
+.ink-work-item span { color: #6b6b6b; font-size: .85em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ink-work-item em { color: #1a7f37; font-style: normal; font-size: .8em; white-space: nowrap; }
+.ink-work-item:hover:not(.is-listed) { background: #eef4fb; }
+.ink-work-item.is-listed { cursor: default; opacity: .5; }
 
 /* --- <ink-publish>: the Publish bar (js/ink-publish.js) -------------------------------------
 
