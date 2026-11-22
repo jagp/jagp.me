@@ -52,7 +52,7 @@ for (const file of listFiles('2014/css', '.css')) {
      2. read each one as text and turn Windows line endings (\r\n) into \n: git on Windows
         checks files out with \r\n, Cloudflare's Linux build sees \n, and both must agree
      3. feed each file's path and normalized contents into one SHA-256 */
-const ARCHIVE_HASH = '9a4fd07aa1e322649778fbaf5c3c3557ecb0f6dc79780906f0fa208277fcfc04';
+const ARCHIVE_HASH = 'dc8b093e95b0871389651e98499af5869198f21961cc2e76edef56ccd3b45e0b';
 
 function archiveHash(root) {
     const base = path.join(root, '2014');

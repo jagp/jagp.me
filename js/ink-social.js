@@ -91,6 +91,7 @@
         var icon = el('span', 'social-link is-disabled');
         icon.tabIndex = 0;
         icon.dataset.disabledReason = reason;
+        icon.setAttribute('aria-disabled', 'true');           // announced as unavailable, though it can take focus
         icon.innerHTML = iconMarkup;                      // library SVG or the 2014 font glyph: never visitor text
         icon.appendChild(label(name + ' (' + reason + ')'));
         return icon;

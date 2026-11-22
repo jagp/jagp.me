@@ -54,6 +54,7 @@ test('the 2014 archive gains the four closed accounts, disabled, and keeps Twitt
     for (const network of ['facebook', 'tumblr', 'klout', 'instagram']) {
         const tag = (archiveRow.match(new RegExp(`<span[^>]*data-network="${network}"[^>]*>`)) || [''])[0];
         assert.ok(tag.includes(`data-disabled-reason="${REASONS[network]}"`), `${network}: ${tag}`);
+        assert.ok(tag.includes('aria-disabled="true"'), `${network} is not marked aria-disabled`);
     }
     assert.match(archiveRow, /<a href="http:\/\/twitter\.com\/jared_parmenter"/);
 });
