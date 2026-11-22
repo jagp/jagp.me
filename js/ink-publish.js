@@ -104,7 +104,8 @@
                 }, Promise.resolve())
                 : Promise.all(parts.map(function (part) { return part.publish(false); }));
 
-            return pass.then(function () {
+            // A part that fails mid-animation is logged, and the page still finishes publishing.
+            return pass.catch(function (error) { console.error(error); }).then(function () {
                 Array.prototype.forEach.call(document.querySelectorAll('details.revision-insert'), function (details) {
                     details.open = true;                          // 3.
                 });
