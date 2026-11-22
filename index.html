@@ -105,14 +105,15 @@
         <div class="headshot">
             <ink-photo id="headshot">
                 <img class="ink-original" src="img/headshot-square.png" alt="My Headshot">
-                <!-- PLACEHOLDER: Jared supplies the photos (professional, funny, college, engineering, ...);
-                     every entry points at the 2014 photo until then -->
+                <!-- Jared's photos, from the identity-refresh profile-images folder: the 2026 headshot
+                     (his current bio picture, the default), his Kingdom of Loathing adventurer, and the
+                     2014 photo. PLACEHOLDER: a fourth photo when Jared has one (no other headshot found). -->
                 <template>
-                    <button data-photo="professional" data-src="img/headshot-square.png" data-filename="jared-professional.jpg" data-default></button>
-                    <button data-photo="funny" data-src="img/headshot-square.png" data-filename="jared-funny.jpg"></button>
-                    <button data-photo="college" data-src="img/headshot-square.png" data-filename="jared-college.jpg"></button>
-                    <button data-photo="engineering" data-src="img/headshot-square.png" data-filename="jared-engineering.jpg"></button>
+                    <button data-photo="2026" data-src="img/headshot-2026.jpg" data-filename="jared-2026.jpg" data-default></button>
+                    <button data-photo="adventurer" data-src="img/headshot-adventurer.png" data-filename="kol-adventurer.png"></button>
+                    <button data-photo="2014" data-src="img/headshot-square.png" data-filename="jared-2014.png"></button>
                 </template>
+                <span class="ink-note ink-photo-note" aria-hidden="true">new picture</span>
             </ink-photo>
         </div>
         <div class="text">

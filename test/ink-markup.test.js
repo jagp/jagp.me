@@ -120,9 +120,14 @@ test('the headshot is an ink-photo over the 2014 photo', () => {
     assert.match(photo, /<img class="ink-original" src="img\/headshot-square\.png" alt="[^"]+">/);
 });
 
-test('it offers at least 4 photos, exactly one default, each with a filename', () => {
-    assert.ok(photoOptions.length >= 4, `${photoOptions.length} photos`);
+// Three real photos exist today (2026 headshot, the KoL adventurer, 2014); a fourth waits on Jared.
+test('it offers at least 3 photos, exactly one default, each with a filename', () => {
+    assert.ok(photoOptions.length >= 3, `${photoOptions.length} photos`);
     assert.equal(photoOptions.filter((match) => match[4]).length, 1);
+});
+
+test('the photo carries a "new picture" pen note (commentary, gone on Publish)', () => {
+    assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">new picture<\/span>/);
 });
 
 test('every photo it offers exists (data-src is not covered by the page-reference test)', () => {

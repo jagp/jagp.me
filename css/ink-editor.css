@@ -264,6 +264,23 @@ body.ink-published .revision-caret { display: none; }   /* inserted sections ope
     color: var(--ink);
 }
 .ink-photo-x path { fill: none; stroke: currentColor; stroke-width: 5px; stroke-linecap: round; }
+/* Jared's note beside the X: "new picture", handwritten up and to the right of the photo with an
+   arrow pointing down-left into it (part of ink-photo, so a click on it opens the picker too).
+   Gone on Publish with the other notes. */
+.red-ink .ink-photo-note {
+    position: absolute;
+    left: 100%;
+    top: 4%;
+    margin-left: .6rem;
+    color: var(--ink);
+    font: 700 1.7rem/1 var(--ink-font);
+    white-space: nowrap;
+    rotate: -8deg;
+}
+.red-ink .ink-photo-note::before { content: "\2199"; margin-right: .2em; }   /* the arrow, pointing at the photo */
+@media (max-width: 600px) {                       /* phones: less room beside the photo, so smaller, on two lines */
+    .red-ink .ink-photo-note { top: 8%; margin-left: .2rem; width: 4.5em; font-size: 1.2rem; white-space: normal; }
+}
 ink-photo.ink-photo-published { cursor: auto; }
 ink-photo.ink-photo-published .ink-photo-x { display: none; }
 
