@@ -124,7 +124,7 @@
      *   1. remove any squiggles from an earlier draw
      *   2. find the origin the SVGs are positioned from: the element's padding box (block) or its
      *      first line box (inline; that's how browsers place absolute children of a wrapped inline)
-     *   3. for each line, an absolutely positioned SVG with a seeded path, drawn in currentColor
+     *   3. for each line (or the whole box, for .ink-strike-box), an absolutely positioned SVG with a seeded path, drawn in currentColor
      *      (the element's CSS sets color: var(--ink) on .ink-squiggle) */
     function strike(element, style) {
         Array.prototype.forEach.call(element.querySelectorAll(':scope > svg.ink-squiggle'), function (svg) { svg.remove(); });
@@ -135,7 +135,9 @@
         var origin = inline ? element.getClientRects()[0] : element.getBoundingClientRect();
         if (!origin) return;
         var name = element.id || element.closest('[id]') && element.closest('[id]').id || element.textContent.slice(0, 40);
-        lineRects(element).forEach(function (line, index) {
+        // An icon (no text lines to measure, e.g. a font glyph) is struck across its whole box.
+        var lines = element.classList.contains('ink-strike-box') ? [element.getBoundingClientRect()] : lineRects(element);
+        lines.forEach(function (line, index) {
             var width = line.right - line.left + 6, height = line.bottom - line.top;
             var svg = document.createElementNS(SVG, 'svg');
             svg.setAttribute('class', 'ink-squiggle');
