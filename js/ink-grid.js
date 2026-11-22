@@ -45,9 +45,9 @@
         connectedCallback() {
             if (this.ready) return;
             this.ready = true;
-            var section = this.closest('section');
-            this.tiles = Array.prototype.slice.call(section.querySelectorAll('[data-ink-tile]'));
-            this.markupOrder = this.tiles.map(function (tile) { return tile.dataset.inkTile; });
+            this.collectTiles();
+            // Repos found by js/ink-repos.js's live check arrive after the grid starts.
+            document.addEventListener('ink-repos-added', this.collectTiles.bind(this));
             this.listElement = this.querySelector('.ink-list');
             this.jaredList = Array.prototype.map.call(this.listElement.querySelectorAll('li[data-project]'), function (item) {
                 return item.dataset.project;
@@ -59,6 +59,13 @@
                 plus.addEventListener('click', this.openMenu.bind(this, plus));
             }, this);
             this.renderList();
+        }
+
+        /* Every work tile in the section, in page order: Jared's hand-made ones and the GitHub repo
+           tiles js/ink-repos.js placed among them by date. */
+        collectTiles() {
+            this.tiles = Array.prototype.slice.call(this.closest('section').querySelectorAll('[data-ink-tile]'));
+            this.markupOrder = this.tiles.map(function (tile) { return tile.dataset.inkTile; });
         }
 
         /* Layer 2: the saved list (minus ids no longer in the grid), else Jared's. */
@@ -75,7 +82,15 @@
 
         save(list) {
             var id = this.id;
-            InkStore.session.update(function (state) { return InkStore.withList(state, id, list); });
+            var tiles = this.tiles, markupOrder = this.markupOrder;
+            InkStore.session.update(function (state) {
+                var next = InkStore.withList(state, id, list);
+                list.forEach(function (tileId) {                 // a picked GitHub repo: keep its data, so its tile
+                    var repo = tiles[markupOrder.indexOf(tileId)].inkRepo;   // can be rebuilt when GitHub is unreachable
+                    if (repo) next = InkStore.withRepo(next, repo);
+                });
+                return next;
+            });
             this.renderList();
         }
 

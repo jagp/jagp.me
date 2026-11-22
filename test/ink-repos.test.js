@@ -66,3 +66,13 @@ test('repoId makes a safe element id from any repo name', () => {
     assert.equal(repos.repoId('Executive-Taskmaster-Claude-Harness'), 'gh-executive-taskmaster-claude-harness');
     assert.equal(repos.repoId('pfa-img.com'), 'gh-pfa-img-com');
 });
+
+test('the snapshot holds the repos the grid does not already show', () => {
+    global.window = {};
+    require('../js/github-snapshot.js');
+    const names = global.window.GitHubSnapshot.repos.map((repo) => repo.name);
+    delete global.window;
+    const grid = repos.gridRepoNames(read('index.html'));
+    assert.ok(names.length > 0);
+    for (const name of names) assert.ok(!grid.includes(name), `${name} is already a hand-made tile`);
+});
