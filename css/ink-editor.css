@@ -26,9 +26,11 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 .intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
 body:not(.ink-published) :is(.present, .future) p:has(ink-edit) { margin-top: 2.4em; line-height: 2.6; }
 body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* clears the subtitle's "keep" mark as well as its own edit */
-:is(.intro, .present p, .future p) ink-edit { position: relative; }
+/* Plain selector lists, not :is(): :is() takes its most specific argument's weight, which would
+   lift the .intro rules above ink-edit[kind="line"] below and change the intro's long edits. */
+.intro ink-edit, .present p ink-edit, .future p ink-edit { position: relative; }
 .intro ink-edit[id^="role-"] { font-weight: bold; }
-:is(.intro, .present p, .future p) ink-edit ins.ink-insert {
+.intro ink-edit ins.ink-insert, .present p ink-edit ins.ink-insert, .future p ink-edit ins.ink-insert {
     left: 50%;
     bottom: 100%;
     translate: -50% -.1em;
@@ -38,7 +40,7 @@ body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* cle
     width: max-content;                          /* visitor's long one wraps at the column width, */
     max-width: min(30em, 90vw);                  /* growing UPWARD from its bottom anchor */
 }
-:is(.intro, .present p, .future p) ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
+.intro ink-edit ins.ink-insert::before, .present p ink-edit ins.ink-insert::before, .future p ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
     left: 50%;
     top: 70%;
     translate: -50% 0;
@@ -47,8 +49,22 @@ body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* cle
 /* Phones (batch 3 adds the viewport tag, so the intro really is ~375px wide there): neighbouring
    inserts would collide sideways, so each wraps into a narrow column that grows upward instead. */
 @media (max-width: 600px) {
-    :is(.intro, .present p, .future p) ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
+    .intro ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
     .intro .text p { margin-bottom: 3.2em; }
+    /* The Presently / In the future edits sit mid-paragraph on struck phrases that wrap, so a box
+       centered above one runs off the screen. On phones each insert drops onto its own line right
+       after its struck phrase instead (in the flow, no caret), and the lines need no extra room. */
+    .present p ink-edit ins.ink-insert, .future p ink-edit ins.ink-insert {
+        position: static;
+        display: block;
+        width: auto;
+        max-width: none;
+        translate: none;
+        text-align: left;
+    }
+    .present p ink-edit ins.ink-insert::before, .future p ink-edit ins.ink-insert::before { content: none; }
+    body:not(.ink-published) :is(.present, .future) p:has(ink-edit) { line-height: inherit; margin-top: 1em; }
+    body:not(.ink-published) .future p:has(ink-edit) { margin-top: 2.2em; }   /* still clears the "keep" mark */
 }
 
 /* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
