@@ -16,7 +16,33 @@ const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( read
 
 test('the intro, subtitle and Presently edits are ink-edit parts with one del and one ins', () => {
     assert.deepEqual(edits.map((match) => match[1]),
-        ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun', 'presently']);
+        ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun', 'presently',
+            'job-hunt', 'job-title', 'future-head', 'future-social']);
+});
+
+/* --- Red-pen marks on "Presently" and "In the future" (batch 3 spec, section 14) ------------- */
+
+test('the Presently and In the future edits have the right kinds', () => {
+    const kinds = Object.fromEntries(edits.map((match) => [match[1], match[2]]));
+    assert.deepEqual([kinds['job-hunt'], kinds['job-title'], kinds['future-head'], kinds['future-social']], ['line', 'word', 'word', 'line']);
+});
+
+test('"I\'d love to work with you." carries the keep mark', () => {
+    assert.match(html, /<small><span class="ink-stet">I'd love to work with you\.<\/span><\/small>/);
+});
+
+test('the Code School link gets a link-rot tick and a margin note (commentary, not an edit)', () => {
+    assert.match(html, /<a class="ink-tick" href="https:\/\/www\.codeschool\.com\/[^"]*"/);
+    assert.match(html, /<p class="ink-note link-rot">link rot: [^<]+<\/p>/);
+});
+
+test('the Presently "correction pending" placeholders name the drafted wording instead', () => {
+    const page = read('index.html');
+    assert.doesNotMatch(page, /correction pending \(Code School/);
+    assert.doesNotMatch(page, /correction pending \(the 2014 job hunt\)/);
+    assert.match(page, /PLACEHOLDER: link-rot note wording/);
+    assert.match(page, /PLACEHOLDER: job-hunt and job-title wording/);
+    assert.match(page, /PLACEHOLDER: "Right now" heading and the social line wording/);
 });
 
 test('only the subtitle and Presently edits are readonly', () => {
