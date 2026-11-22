@@ -27,7 +27,7 @@
     var SECTIONS = ['text', 'choice', 'list', 'repos'];   // every { key: value } section of a state
 
     function emptyState() {
-        return { v: VERSION, text: {}, choice: {}, list: {}, repos: {} };
+        return { v: VERSION, text: {}, choice: {}, list: {}, repos: {}, social: [] };
     }
 
     /* Is this a plain { key: value } object whose every value passes `isValue`? */
@@ -59,7 +59,29 @@
                 if (repo && typeof repo === 'object' && typeof repo.name === 'string') state.repos[name] = repo;
             });
         }
+        // Links the visitor added to the social row (batch 3): each one is checked again here,
+        // because saved data can be edited by hand; a bad one is dropped, the rest kept.
+        if (Array.isArray(parsed.social)) state.social = parsed.social.filter(isSocialLink);
         return state;
+    }
+
+    /* A typed URL -> the trimmed URL if it's a real http(s) link, else null. Nothing else may
+       become a link on the page (no javascript:, data:, ftp:, ...). */
+    function validSocialUrl(text) {
+        var trimmed = String(text).trim();
+        try {
+            var protocol = new URL(trimmed).protocol;
+            return protocol === 'http:' || protocol === 'https:' ? trimmed : null;
+        } catch (error) { return null; }
+    }
+
+    /* One added social link: an icon name, an http(s) URL (or none, when shown disabled), and the
+       reason shown on a disabled one (at most REASON_LIMIT characters). */
+    var REASON_LIMIT = 80;
+    function isSocialLink(link) {
+        return !!link && typeof link === 'object' && typeof link.icon === 'string' && typeof link.disabled === 'boolean' &&
+            typeof link.reason === 'string' && link.reason.length <= REASON_LIMIT && typeof link.url === 'string' &&
+            (validSocialUrl(link.url) !== null || (link.disabled && link.url === ''));
     }
 
     /* Clean up what a visitor typed or pasted, for one field kind:
@@ -73,10 +95,17 @@
         return cleaned.trim().slice(0, LIMITS[kind]).trim();
     }
 
-    /* Copy a state with one section changed. The with* helpers never mutate what they're given. */
-    function withSection(state, section, id, value) {
+    /* A shallow copy of every section, so a change never touches the state it was made from. */
+    function copyState(state) {
         var next = { v: VERSION };
         SECTIONS.forEach(function (name) { next[name] = Object.assign({}, state[name]); });
+        next.social = (state.social || []).slice();
+        return next;
+    }
+
+    /* Copy a state with one section changed. The with* helpers never mutate what they're given. */
+    function withSection(state, section, id, value) {
+        var next = copyState(state);
         if (value === undefined) delete next[section][id];
         else next[section][id] = value;
         return next;
@@ -104,6 +133,13 @@
         return withSection(state, 'repos', repo.name, repo);
     }
 
+    /* The visitor's added social links, in the order they were added. */
+    function withSocial(state, links) {
+        var next = copyState(state);
+        next.social = links.filter(isSocialLink);
+        return next;
+    }
+
     /* A live session over a Storage (or null when storage is unavailable).
      *   - reads the saved state once, then keeps it in memory
      *   - every update() writes straight through (tiny, synchronous writes; no debounce needed)
@@ -128,7 +164,8 @@
     var api = {
         STORAGE_KEY: STORAGE_KEY, VERSION: VERSION, LIMITS: LIMITS,
         emptyState: emptyState, parseState: parseState, normalizeText: normalizeText,
-        withText: withText, withChoice: withChoice, withList: withList, withRepo: withRepo, createSession: createSession,
+        withText: withText, withChoice: withChoice, withList: withList, withRepo: withRepo, withSocial: withSocial,
+        validSocialUrl: validSocialUrl, REASON_LIMIT: REASON_LIMIT, createSession: createSession,
     };
 
     if (typeof module !== 'undefined' && module.exports) {

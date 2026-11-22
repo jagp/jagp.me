@@ -27,7 +27,7 @@ test('state survives a save and load', () => {
     state = store.withChoice(state, 'bio', 'recruiter');
     state = store.withList(state, 'work', ['dgfw', 'pfa', 'dgfw']);
     assert.deepEqual(store.parseState(JSON.stringify(state)),
-        { v: 1, text: { 'role-1': 'Tinkerer' }, choice: { bio: 'recruiter' }, list: { work: ['dgfw', 'pfa'] }, repos: {} });
+        { v: 1, text: { 'role-1': 'Tinkerer' }, choice: { bio: 'recruiter' }, list: { work: ['dgfw', 'pfa'] }, repos: {}, social: [] });
 });
 
 test('the with* helpers never change the state they are given', () => {
@@ -92,4 +92,25 @@ test('junk repo entries are dropped without losing the rest of the state', () =>
     const state = store.parseState(raw);
     assert.equal(state.text['role-1'], 'hi');
     assert.deepEqual(Object.keys(state.repos), ['good']);
+});
+
+/* --- Visitor-added social links (batch 3, section 13) ------------------------------------------ */
+
+test('validSocialUrl accepts only http(s) links, trimmed', () => {
+    for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'ftp://x', '', '   ', 'not a url', 'JAVASCRIPT:alert(1)']) {
+        assert.equal(store.validSocialUrl(bad), null, bad);
+    }
+    assert.equal(store.validSocialUrl(' https://bsky.app/profile/x '), 'https://bsky.app/profile/x');
+    assert.equal(store.validSocialUrl('http://example.com'), 'http://example.com');
+});
+
+test('social links survive a save and load; bad ones are dropped on load', () => {
+    const good = { icon: 'bluesky', url: 'https://bsky.app/profile/x', disabled: false, reason: '' };
+    const closed = { icon: 'myspace', url: '', disabled: true, reason: 'Tom moved on' };
+    const state = store.withSocial(store.emptyState(), [good, closed]);
+    assert.deepEqual(store.parseState(JSON.stringify(state)).social, [good, closed]);
+    const raw = JSON.stringify({ v: 1, text: { 'role-1': 'hi' }, social: [good, { icon: 'x', url: 'javascript:alert(1)', disabled: false, reason: '' }, 'junk'] });
+    const loaded = store.parseState(raw);
+    assert.deepEqual(loaded.social, [good]);
+    assert.equal(loaded.text['role-1'], 'hi');
 });
