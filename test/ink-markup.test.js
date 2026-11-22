@@ -14,39 +14,60 @@ const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
 // <ink-edit id="role-1" kind="word"> <del class="ink-strike">2014</del> <ins class="ink-insert">Jared</ins> </ink-edit>
 const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( readonly)?>\s*<del class="ink-strike">[^<]+<\/del>\s*<ins class="ink-insert">[^<]+<\/ins>\s*<\/ink-edit>/g)];
 
-test('the intro, subtitle and Presently edits are ink-edit parts with one del and one ins', () => {
+test('the intro, subtitle, Presently and In the future edits are ink-edit parts with one del and one ins', () => {
     assert.deepEqual(edits.map((match) => match[1]),
-        ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun', 'presently',
-            'job-hunt', 'job-title', 'future-head', 'future-social']);
+        ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun',
+            'presently-sub', 'future-head', 'future-social']);
 });
 
-/* --- Red-pen marks on "Presently" and "In the future" (batch 3 spec, section 14) ------------- */
+/* --- Red-pen marks on "Presently" and "In the future" (batch 3 section 14, batch 4) ---------- */
 
-test('the Presently and In the future edits have the right kinds', () => {
+test('the Presently subtitle and In the future edits have the right kinds', () => {
     const kinds = Object.fromEntries(edits.map((match) => [match[1], match[2]]));
-    assert.deepEqual([kinds['job-hunt'], kinds['job-title'], kinds['future-head'], kinds['future-social']], ['line', 'word', 'word', 'line']);
+    assert.deepEqual([kinds['presently-sub'], kinds['future-head'], kinds['future-social']], ['line', 'word', 'line']);
+});
+
+// Batch 4: the whole Presently body is struck and replaced by saved drafts, like the bio.
+const now = (html.match(/<ink-choice id="now">[\s\S]*?<\/ink-choice>/) || [''])[0];
+
+test('Presently is an ink-choice: the five 2014 paragraphs struck as a block, a margin note, three drafts', () => {
+    assert.ok(now, 'no <ink-choice id="now">');
+    const struck = (now.match(/<del class="ink-strike-block">([\s\S]*?)<\/del>/) || ['', ''])[1];
+    assert.equal((struck.match(/<p>/g) || []).length, 5);
+    assert.match(struck, /Mi Mexico Lindo Grill/);
+    assert.match(now, /<ins class="ink-note">[^<]+<\/ins>/);
+    const drafts = [...now.matchAll(/<template data-option="[^"]+"[^>]*>([\s\S]*?)<\/template>/g)];
+    assert.equal(drafts.length, 3);
+    assert.equal((now.match(/data-default/g) || []).length, 1);
+    for (const [, body] of drafts) {
+        const text = body.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        assert.ok(text.length > 0 && text.length <= 1200, `draft is ${text.length} characters`);
+    }
+});
+
+test('the Presently heading is plain again; the old phrase edits and link-rot marks are gone', () => {
+    assert.match(html, /<h1>Presently<small>/);
+    for (const gone of ['id="presently"', 'id="job-hunt"', 'id="job-title"', 'ink-tick', 'link-rot']) {
+        assert.ok(!html.includes(gone), gone);
+    }
+});
+
+test('no draft names a client (clients are described, never named)', () => {
+    assert.doesNotMatch(now, /CF Cold Storage|Costas|Sophia|Stephenson/i);
 });
 
 test('"I\'d love to work with you." carries the keep mark', () => {
     assert.match(html, /<small><span class="ink-stet">I'd love to work with you\.<\/span><\/small>/);
 });
 
-test('the Code School link gets a link-rot tick and a margin note (commentary, not an edit)', () => {
-    assert.match(html, /<a class="ink-tick" href="https:\/\/www\.codeschool\.com\/[^"]*"/);
-    assert.match(html, /<p class="ink-note link-rot">link rot: [^<]+<\/p>/);
-});
-
-test('the Presently "correction pending" placeholders name the drafted wording instead', () => {
+test('the Presently and In the future placeholders name the drafted wording', () => {
     const page = read('index.html');
-    assert.doesNotMatch(page, /correction pending \(Code School/);
-    assert.doesNotMatch(page, /correction pending \(the 2014 job hunt\)/);
-    assert.match(page, /PLACEHOLDER: link-rot note wording/);
-    assert.match(page, /PLACEHOLDER: job-hunt and job-title wording/);
+    assert.match(page, /PLACEHOLDER: Presently drafts/);
     assert.match(page, /PLACEHOLDER: "Right now" heading and the social line wording/);
 });
 
-test('only the subtitle and Presently edits are readonly', () => {
-    assert.deepEqual(edits.filter((match) => match[3]).map((match) => match[1]), ['past-verb', 'past-noun', 'presently']);
+test('only the In the Past subtitle edits are readonly', () => {
+    assert.deepEqual(edits.filter((match) => match[3]).map((match) => match[1]), ['past-verb', 'past-noun']);
 });
 
 test('"puzzles" carries the keep mark', () => {

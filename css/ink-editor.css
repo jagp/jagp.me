@@ -109,17 +109,6 @@ ink-edit.ink-editing ins.ink-insert {
     line-height: 1;
 }
 
-/* --- The margin tick on a dead link (Presently: Code School) ------------------------------ */
-
-/* A small red tick after the link points the reader to the link-rot note below the paragraph. */
-.red-ink .ink-tick::after {
-    content: "\2713";
-    margin-left: .15em;
-    color: var(--ink);
-    font: 700 .9em var(--ink-font);
-    vertical-align: super;
-}
-
 /* --- After Publish ----------------------------------------------------------------------- */
 
 /* Text Publish changed: a faint wavy underline, like a word processor marking changed text. */
@@ -131,7 +120,6 @@ ink-edit.ink-editing ins.ink-insert {
 body.ink-published .ink-stet { text-decoration: none; }
 body.ink-published .ink-stet::after { content: none; }
 body.ink-published .ink-note { display: none; }   /* commentary goes when the page is published */
-body.ink-published .ink-tick::after { content: none; }   /* ...and so do the link-rot ticks */
 body.ink-published .revision-caret { display: none; }   /* inserted sections open in place; their caret goes */
 
 /* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
@@ -508,10 +496,8 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 }
 /* ...the struck Twitter icon (js/ink-squiggle.js scribbles over its box)... */
 .red-ink del.ink-strike-box { text-decoration: none; }
-/* ...and the margin note giving Twitter's reason. The Presently link-rot note (index.html, under
-   the Code School paragraph) is the same handwritten one-liner. */
-.red-ink .social-note,
-.red-ink .link-rot {
+/* ...and the margin note giving Twitter's reason. */
+.red-ink .social-note {
     margin: .4rem 0 0;
     color: var(--ink);
     font: 700 1.2rem var(--ink-font);
