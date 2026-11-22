@@ -32,8 +32,40 @@
             .map(function (tile) { return tile.id; });
     }
 
+    /* Where the work-to-add list goes at a given width (batch 3 spec, section 5). Jared wants it
+     * BESIDE the grid on everything but a phone, so when the real margin is too narrow the grid
+     * gives up width for it:
+     *   1. the list column is L = 20% of the viewport, kept between 200 and 300px
+     *   2. phones (under 576px) put the list below the grid instead
+     *   3. otherwise the list's right edge sits 12px in from the viewport edge, in the margin
+     *      right of Bootstrap's container (M = half the space the container leaves). Its left edge
+     *      is listLeft, measured from the container's left edge
+     *   4. the grid must end 20px before the list: gridPad is how much extra right padding the
+     *      container needs for that (0 means the list fits in the true margin: mode 'margin';
+     *      more means the grid is squeezed: mode 'squeeze')
+     *   5. columns: as many 280px-wide tiles as the grid's width holds, from 1 to 3
+     * Inputs: viewport and container widths in px (Bootstrap's container includes 15px padding
+     * on each side, so its content is container - 30). */
+    var LIST_GAP = 20, EDGE = 12, MIN_TILE = 280, PHONE = 576;
+    function listPlacement(sizes) {
+        var viewport = sizes.viewport, container = sizes.container;
+        var listWidth = Math.min(300, Math.max(200, viewport * 0.2));                               // 1.
+        var columns = function (gridWidth) { return Math.min(3, Math.max(1, Math.floor(gridWidth / MIN_TILE))); };
+        if (viewport < PHONE) {                                                                       // 2.
+            return { mode: 'below', listWidth: listWidth, listLeft: 0, gridPad: 0, gridWidth: container - 30, columns: columns(container - 30) };
+        }
+        var margin = (viewport - container) / 2;
+        var listLeft = container + margin - EDGE - listWidth;                                         // 3.
+        var gridPad = Math.max(0, (container - 15) - (listLeft - LIST_GAP));                          // 4.
+        var gridWidth = container - 30 - gridPad;
+        return {
+            mode: gridPad === 0 ? 'margin' : 'squeeze', listWidth: listWidth, listLeft: listLeft,
+            gridPad: gridPad, gridWidth: gridWidth, columns: columns(gridWidth),                        // 5.
+        };
+    }
+
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { orderTiles: orderTiles };   // Node (test/ink-grid.test.js): the pure piece only
+        module.exports = { orderTiles: orderTiles, listPlacement: listPlacement };   // Node (test/ink-grid.test.js): the pure pieces only
         return;
     }
 
@@ -58,7 +90,80 @@
                 plus.setAttribute('aria-expanded', 'false');
                 plus.addEventListener('click', this.openMenu.bind(this, plus));
             }, this);
+            this.setUpPlacement();
             this.renderList();
+        }
+
+        /* --- Where the list sits (listPlacement above) and the pen arrows to it -----------------
+         *   1. the title and the list move into one box, a direct child of the grid's container,
+         *      so CSS can put it in the margin column (css/ink-editor.css [data-ink-list])
+         *   2. place(): measure, ask listPlacement, publish the answer as data attributes and CSS
+         *      variables on the section; on phones, move the box below the grid's rows
+         *   3. arrows: one pen stroke (js/ink-squiggle.js wobble) from each visible + to the
+         *      list's left edge, in one SVG over the container. None on phones, where they'd
+         *      have to cross every tile
+         *   4. redone whenever the section resizes or the list changes length */
+        setUpPlacement() {
+            this.section = this.closest('section');
+            this.container = this.closest('.container');
+            this.listBox = document.createElement('div');                                        // 1.
+            this.listBox.className = 'ink-list-box';
+            this.listBox.append(this.querySelector('.ink-list-title'), this.listElement);
+            this.container.insertBefore(this.listBox, this.container.firstChild);
+            this.arrows = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            this.arrows.setAttribute('class', 'ink-arrows ink-note');
+            this.arrows.setAttribute('aria-hidden', 'true');
+            this.container.appendChild(this.arrows);
+            var self = this, pending = false;
+            this.placeSoon = function () {                                                       // 4. at most once a frame
+                if (pending) return;
+                pending = true;
+                requestAnimationFrame(function () { pending = false; self.place(); });
+            };
+            if (window.ResizeObserver) new ResizeObserver(this.placeSoon).observe(this.section);
+            window.addEventListener('resize', this.placeSoon);
+        }
+
+        place() {                                                                                 // 2.
+            if (this.published) return;
+            var placement = listPlacement({ viewport: document.documentElement.clientWidth, container: this.container.offsetWidth });
+            this.section.dataset.inkList = placement.mode;
+            this.section.dataset.inkCols = placement.columns;
+            this.section.style.setProperty('--ink-list-w', placement.listWidth + 'px');
+            this.section.style.setProperty('--ink-list-left', placement.listLeft + 'px');
+            this.section.style.setProperty('--ink-grid-pad', placement.gridPad + 'px');
+            var rows = this.container.querySelectorAll(':scope > .row');
+            if (placement.mode === 'below') rows[rows.length - 1].after(this.listBox);
+            else if (this.container.firstChild !== this.listBox) this.container.insertBefore(this.listBox, this.container.firstChild);
+            this.drawArrows(placement.mode !== 'below');
+        }
+
+        drawArrows(show) {                                                                        // 3.
+            var Squiggle = window.InkSquiggle, svg = this.arrows, SVG = 'http://www.w3.org/2000/svg';
+            svg.replaceChildren();
+            if (!show) return;
+            var origin = this.container.getBoundingClientRect();
+            var list = this.listBox.getBoundingClientRect();
+            svg.setAttribute('width', origin.width);
+            svg.setAttribute('height', origin.height);
+            Array.prototype.forEach.call(this.querySelectorAll('.ink-plus'), function (plus, index) {
+                if (!plus.offsetParent) return;                                                  // hidden: fewer columns
+                var mark = plus.getBoundingClientRect();
+                var startX = mark.right + 4 - origin.left, startY = mark.top + mark.height / 2 - origin.top;
+                var endX = list.left - 10 - origin.left, endY = list.top + 18 + index * 10 - origin.top;
+                var length = Math.hypot(endX - startX, endY - startY);
+                if (length < 30) return;
+                var angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+                var group = document.createElementNS(SVG, 'g');
+                group.setAttribute('transform', 'translate(' + startX + ' ' + startY + ') rotate(' + angle + ') translate(0 -7)');
+                var shaft = document.createElementNS(SVG, 'path');
+                shaft.setAttribute('d', Squiggle.squigglePath(length, 14, Squiggle.hashSeed('work-arrow:' + index), 'wobble'));
+                shaft.setAttribute('class', 'ink-arrow-shaft');
+                var head = document.createElementNS(SVG, 'path');
+                head.setAttribute('d', 'M' + (length - 12) + ' 1 L' + length + ' 7 L' + (length - 12) + ' 13');
+                group.append(shaft, head);
+                svg.appendChild(group);
+            });
         }
 
         /* Every work tile in the section, in page order: Jared's hand-made ones and the GitHub repo
@@ -116,6 +221,7 @@
                 return item;
             });
             this.listElement.replaceChildren.apply(this.listElement, items);
+            if (this.placeSoon) this.placeSoon();             // the list's height changed: redraw the arrows
         }
 
         /* 2. The picker: one "Add work" window (js/ink-os.js frame, modal) shared by all three +s.
@@ -201,6 +307,10 @@
             if (this.published) return Promise.resolve();
             this.published = true;
             this.closeMenu();
+            // The list is gone once published (body.ink-published hides the ink), so the grid takes
+            // its full width back: Bootstrap's own columns again.
+            delete this.section.dataset.inkList;
+            delete this.section.dataset.inkCols;
             var tiles = this.tiles, markupOrder = this.markupOrder;
             var shown = orderTiles(this.currentList(), tiles.map(function (tile) {
                 return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };

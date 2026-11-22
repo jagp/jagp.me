@@ -39,6 +39,13 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
     translate: -50% 0;
 }
 
+/* Phones (batch 3 adds the viewport tag, so the intro really is ~375px wide there): neighbouring
+   inserts would collide sideways, so each wraps into a narrow column that grows upward instead. */
+@media (max-width: 600px) {
+    .intro ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
+    .intro .text p { margin-bottom: 3.2em; }
+}
+
 /* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
    box grows upward however many lines it wraps to, ending just above the struck phrase. */
 ink-edit[kind="line"] ins.ink-insert {
@@ -260,29 +267,10 @@ ink-grid { display: block; position: relative; margin: 0 15px 1.5rem; }   /* 15p
 .ink-list-remove:hover,
 .ink-list-remove:focus-visible { opacity: 1; }
 
-/* The + marks: one centered above each of the three columns, with a pen arrow running from
-   each mark to the next. The arrows are drawn by the cells, so they carry no meaning for
-   screen readers; the buttons carry "Add work". */
+/* The + marks: one centered above each of the grid's columns. js/ink-grid.js draws a pen arrow
+   from each mark to the list (.ink-arrows below); the buttons carry "Add work". */
 .ink-plus-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; }
 .ink-plus-cell { position: relative; display: flex; justify-content: center; }
-.ink-plus-cell + .ink-plus-cell::before {           /* the arrow's shaft, from the previous mark */
-    content: "";
-    position: absolute;
-    top: 50%;
-    right: calc(50% + 1.8rem);
-    width: calc(100% - 3.6rem);
-    border-top: 2px dashed var(--ink);
-    rotate: -1deg;
-}
-.ink-plus-cell + .ink-plus-cell::after {            /* ...and its head, just short of this mark */
-    content: "";
-    position: absolute;
-    top: calc(50% - .4rem);
-    right: calc(50% + 1.8rem);
-    border: .4rem solid transparent;
-    border-left: .6rem solid var(--ink);
-    border-right: 0;
-}
 .ink-plus {
     width: 3rem;
     height: 3rem;
@@ -298,6 +286,43 @@ ink-grid { display: block; position: relative; margin: 0 15px 1.5rem; }   /* 15p
 .ink-plus:hover { scale: 1.12; }
 .ink-plus:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
 ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the marks are just ink */
+
+/* --- Where the list sits (js/ink-grid.js listPlacement; batch 3 spec, section 5) -------------
+   js/ink-grid.js sets on the section:
+     data-ink-list   margin | squeeze | below      data-ink-cols   1 | 2 | 3
+     --ink-list-w    the list column's width       --ink-list-left its left edge, from the container's
+     --ink-grid-pad  extra right padding that narrows the grid so the list fits beside it */
+.work-grid .container { position: relative; }
+.work-grid[data-ink-list="margin"] .ink-list-box,
+.work-grid[data-ink-list="squeeze"] .ink-list-box {
+    position: absolute;
+    top: 0;
+    left: var(--ink-list-left);
+    width: var(--ink-list-w);
+    z-index: 1;
+}
+.work-grid[data-ink-list="squeeze"] .container { padding-right: calc(15px + var(--ink-grid-pad)); }
+.work-grid[data-ink-list] .ink-list-title,
+.work-grid[data-ink-list] .ink-list { margin-left: 0; max-width: none; }
+.work-grid[data-ink-list] .ink-list-title { font-size: clamp(20px, 1.6vw, 28px); }
+.work-grid[data-ink-list] .ink-list { flex-direction: column; align-items: flex-start; font-size: clamp(16px, 1.25vw, 22px); }
+.work-grid[data-ink-list="below"] .ink-list-box { margin-top: 1.5rem; }
+.work-grid[data-ink-list="below"] .ink-list { flex-direction: row; justify-content: flex-start; width: auto; }   /* wrap to the phone's width, not one long line */
+
+/* The grid's columns follow the room left beside the list (1-3 tiles of at least 280px), and so
+   do the + marks above them. */
+.work-grid[data-ink-cols="1"] .row > figure { width: 100%; }
+.work-grid[data-ink-cols="2"] .row > figure { width: 50%; }
+.work-grid[data-ink-cols="3"] .row > figure { width: 33.3333%; }
+.work-grid[data-ink-cols="1"] .ink-plus-row { grid-template-columns: 1fr; }
+.work-grid[data-ink-cols="2"] .ink-plus-row { grid-template-columns: repeat(2, 1fr); }
+.work-grid[data-ink-cols="1"] .ink-plus-cell:nth-child(n+2),
+.work-grid[data-ink-cols="2"] .ink-plus-cell:nth-child(n+3) { display: none; }
+
+/* The pen arrows from the + marks to the list: one SVG over the whole container. */
+.ink-arrows { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; color: var(--ink); }
+.ink-arrows path { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.ink-arrows .ink-arrow-shaft { stroke-dasharray: 6 5; }
 
 /* The "Add work" window (js/ink-grid.js): the shared OS frame (css/ink-window.css) holding one
    list of every work item; items already on the list are greyed with a check, not hidden. */

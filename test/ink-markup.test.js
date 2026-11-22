@@ -182,3 +182,10 @@ test('the work picker replaced the old dropdown menu', () => {
     assert.doesNotMatch(read('js/ink-grid.js'), /Everything is already on the list/);
     assert.match(read('js/ink-grid.js'), /InkOS\.frame\('Add work'/);
 });
+
+// Phones lay the page out at their own width (batch 3, section 5), so the list can move below the
+// grid there. The 2014 archive stays exactly as it was.
+test('the Revisions page tells phones to use their own width; 2014 does not', () => {
+    assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
+    assert.doesNotMatch(read('2014/index.html'), /name="viewport"/);
+});

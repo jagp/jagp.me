@@ -22,3 +22,28 @@ test('orderTiles drops ids that are not in the grid (stale saved lists)', () => 
 test('orderTiles with an empty list reveals nothing', () => {
     assert.deepEqual(grid.orderTiles([], tiles), []);
 });
+
+/* --- Where the work-to-add list sits (batch 3, section 5) -------------------------------------- */
+
+// The spec's worked table: Bootstrap 3 containers at common widths.
+const placements = [
+    [1920, 1170, 'margin', 3],
+    [1440, 1170, 'squeeze', 3],
+    [1280, 1170, 'squeeze', 3],
+    [1024, 970, 'squeeze', 2],
+    [800, 750, 'squeeze', 1],
+    [375, 375, 'below', 1],
+];
+for (const [viewport, container, mode, columns] of placements) {
+    test(`at ${viewport}px the list goes ${mode === 'below' ? 'below the grid' : 'alongside'} (${mode}), grid in ${columns} column(s)`, () => {
+        const placement = grid.listPlacement({ viewport, container });
+        assert.equal(placement.mode, mode);
+        assert.equal(placement.columns, columns);
+        assert.ok(placement.listWidth >= 200 && placement.listWidth <= 300);
+    });
+}
+
+test('alongside, the grid stops short of the list', () => {
+    const placement = grid.listPlacement({ viewport: 1280, container: 1170 });
+    assert.ok(1170 - 15 - placement.gridPad <= placement.listLeft - 20);
+});
