@@ -16,6 +16,9 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
     <link rel="stylesheet" href="css/red-ink.css">
     <link rel="stylesheet" href="css/revisions.css"> <!-- Revisions-only overrides; the 2014 archive never loads it -->
+    <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
+    <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
+    <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -84,19 +87,23 @@
     </header>
 
     <section class="intro fullscreen">
-        <!-- The 2014 photo is gone for good. -->
+        <!-- The 2014 photo returns under a red X in <ink-photo> (plan Task 4). -->
         <div class="text">
             <h1>Hello, <small class="first-letter-bold">I'm Jared Ashton Gourley Parmenter</small></h1>
             <br />
-            <p>I am an <strong>AI consultant</strong>, <strong>full stack developer</strong>, and <strong>open-source toolmaker</strong>.</p>
-            <p>Over 8 years, I climbed from web specialist to lead developer, building a dev team and the platform behind 500+ client sites.</p>
-            <p>These days my idea of fun is real work: a client's site going live, or a messy process finally running as a system.</p>
+            <!-- The 2014 intro, with Jared's red-pen edits on top. Only the red <ins> text is editable (js/ink-edit.js). -->
+            <p>I am <ink-edit id="role-1" kind="word"><del class="ink-strike">a full stack developer</del><ins class="ink-insert">an AI consultant</ins></ink-edit>,
+                <ink-edit id="role-2" kind="word"><del class="ink-strike">writer</del><ins class="ink-insert">full stack developer</ins></ink-edit>, and
+                <ink-edit id="role-3" kind="word"><del class="ink-strike">digital media specialist</del><ins class="ink-insert">open-source toolmaker</ins></ink-edit>.</p>
+            <p>I have a passion for <ink-edit id="line-2" kind="line"><del class="ink-strike">minimal, responsive designs which put content first</del><ins class="ink-insert">engineering systems which allow people to transform their own lives</ins></ink-edit>.</p>
+            <!-- PLACEHOLDER: the ending of "I enjoy puzzles, problem solving, and (...)" (Jared) -->
+            <p>I <ink-edit id="line-3-verb" kind="word"><del class="ink-strike">love</del><ins class="ink-insert">enjoy</ins></ink-edit> <span class="ink-stet">puzzles</span>, problem solving, and <ink-edit id="line-3-end" kind="line"><del class="ink-strike">bringing technology to life</del><ins class="ink-insert">(...)</ins></ink-edit>.</p>
             <a href="#about"><button class="btn btn-info">Meet Me</button></a>
         </div>
     </section>
 
     <section class="past banner" id="about">
-          <h1>In the Past <small> I've compiled <em>oodles</em> of sources for the web.</small></h1>
+          <h1>In the Past <small> I've <ink-edit id="past-verb" kind="word" readonly><del class="ink-strike">created</del><ins class="ink-insert">compiled</ins></ink-edit> <em>oodles</em> of <ink-edit id="past-noun" kind="word" readonly><del class="ink-strike">content</del><ins class="ink-insert">sources</ins></ink-edit> for the web.</small></h1>
           <p>From 2015 to 2023 I worked at Doctor Genius, starting as a Web Technology Specialist and moving up to Web Developer. I persuaded the C-suite to recognize the importance of development to their pipeline, reallocating resources to the formation of a proper development department within the engineering team, which I was asked to lead. Across my years in that role, I produced a modern framework governing all aspects of the development process, drastically decreasing the time it took client sites to go live, while adopting standards like Lighthouse auditing, an actual CI/CD process, and a post-live QA pipeline blending WordPress core and Node-based tooling.</p>
           <p>Since 2023 I've worked independently. I still design and build websites for small businesses, and I teach their owners to put AI to work. Lately the work I care about most is open source: more than a dozen Claude Code plugins and tools, from a GitFlow enforcer to a curriculum planner that turns a course goal into a full course design, all shipped from my own plugin marketplace. The thread through all of it: take raw sources, break them down into tokens, and rebuild them in new contexts. Film school taught me to do it with footage, 8 years of web work taught me to do it with code, and now I do it with language itself. Lately I've been writing about what happens when that process runs both ways.</p>
     </section>
@@ -240,7 +247,7 @@
 
     <section class="present banner">
         <aside>I am in a constant state of learning.</aside>
-        <h1><del class="ink-strike">Presently</del><ins class="ink-insert">In 2014, I was...</ins><small>I'm polishing my web design and development skills.</small></h1>
+        <h1><ink-edit id="presently" kind="word" readonly><del class="ink-strike">Presently</del><ins class="ink-insert">In 2014, I was...</ins></ink-edit><small>I'm polishing my web design and development skills.</small></h1>
         <p>My most recent projects are developing an upbeat, attention-grabbing website for <a href="#work">Mi Mexico Lindo Grill</a>, and overhauling this personal website.</p>
         <p>After a career in social media, web management, and digital content production from 2010-2014, I'm now taking the time to <b>grow some new synapses</b>.</p>
         <p>It was a big decision, full of enormous challenges, and exciting opportunities.  But, I love learning, and I'm embracing a life of forward momentum!</p>

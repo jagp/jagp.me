@@ -1,0 +1,95 @@
+/* The draft editor (Revisions page only; the 2014 archive never loads it).
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md.
+ * Builds on the red-ink layer (css/red-ink.css): --ink and --ink-font come from body.red-ink,
+ * and <del class="ink-strike"> / <ins class="ink-insert"> keep their pen-slash and caret styles.
+ *
+ * Page states:
+ *   draft (default)      2014 text with Jared's red-pen edits on top
+ *   body.ink-compiled    set by js/ink-compile.js when Compile finishes: no red ink left */
+
+/* --- <ink-edit>: the editable red text (js/ink-edit.js) ------------------------------------ */
+
+ink-edit ins.ink-insert[tabindex] { cursor: text; }
+ink-edit ins.ink-insert[tabindex]:hover { text-decoration: underline dotted; }
+ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* --- The intro: a manuscript double-spaced for editing ---------------------------------
+   red-ink.css writes an insert right AFTER its struck word, sized for headings. In the intro the
+   edits are whole phrases in body text, so instead each one is centered ABOVE its own struck
+   phrase (ink-edit is the positioning box), and the lines get room between them for the
+   handwriting, the way a manuscript is double-spaced for an editor. The 2014 text itself never
+   moves when an edit appears or changes. The role words keep the 2014 bold. */
+.intro .text p { margin: 0 0 2.4em; line-height: 1.5; }
+.intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
+.intro ink-edit { position: relative; }
+/* red-ink.css tilts its pen slash 5deg, which suits one word; across a whole phrase that angle
+   climbs far off the line, so phrase strikes are drawn nearly level. */
+.intro del.ink-strike::before { transform: rotate(-1deg); }
+.intro del.ink-strike::after  { transform: rotate(-.4deg); }
+.intro ink-edit[id^="role-"] { font-weight: bold; }
+.intro ink-edit ins.ink-insert {
+    left: 50%;
+    bottom: 100%;
+    translate: -50% -.1em;
+    font-size: 1em;
+    text-align: center;
+}
+.intro ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
+    left: 50%;
+    top: 70%;
+    translate: -50% 0;
+}
+
+/* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
+   box grows upward however many lines it wraps to, ending just above the struck phrase. */
+ink-edit[kind="line"] ins.ink-insert {
+    white-space: normal;
+    width: max-content;
+    max-width: min(20em, 80vw);
+    font-size: .9em;
+}
+
+/* While a visitor types, the field joins the flow so the cursor and the wrapping behave like a
+   normal text field. The page may shift while editing; it settles back on blur (spec "Long edits"). */
+ink-edit.ink-editing ins.ink-insert {
+    position: static;
+    translate: none;
+    rotate: none;
+    white-space: normal;
+    outline: 1px dashed var(--ink);
+    outline-offset: 3px;
+}
+ink-edit.ink-editing ins.ink-insert::before { content: none; }
+
+/* --- The "keep" mark (stet) on a word that survives the edit ---------------------------- */
+
+.red-ink .ink-stet {
+    position: relative;
+    text-decoration: underline double var(--ink);
+    text-underline-offset: .2em;
+}
+.red-ink .ink-stet::after {                     /* handwritten "keep" under the double underline */
+    content: "keep";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% .35em;
+    rotate: -6deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 700;
+    font-size: .85em;
+    line-height: 1;
+}
+
+/* --- After Compile ----------------------------------------------------------------------- */
+
+/* Text Compile changed: a faint wavy underline, like a word processor marking changed text. */
+.ink-changed {
+    text-decoration: underline wavy rgba(255, 75, 75, .45);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .25em;
+}
+body.ink-compiled .ink-stet { text-decoration: none; }
+body.ink-compiled .ink-stet::after { content: none; }
+body.ink-compiled .ink-note { display: none; }   /* commentary goes when the page compiles */

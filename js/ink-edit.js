@@ -1,0 +1,141 @@
+/* <ink-edit>: one struck 2014 phrase with Jared's red-pen replacement written above it.
+ *
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md ("Role words and intro lines").
+ * Markup (index.html), which is also what visitors without JS see:
+ *     <ink-edit id="role-2" kind="word">
+ *         <del class="ink-strike">writer</del>                    layer 1: the 2014 original, never editable
+ *         <ins class="ink-insert">full stack developer</ins>      layer 2: Jared's edit, the visitor may override it
+ *     </ink-edit>
+ *   kind      "word" or "line": which length cap and clean-up applies (js/ink-store.js LIMITS)
+ *   readonly  the edit still compiles, but nobody can change it (the subtitle and "Presently")
+ *
+ * What it does:
+ *   1. on connect, shows the visitor's saved override (if any) in place of Jared's text
+ *   2. click / Enter on the red text -> editable in place (plain text only), cursor at the end
+ *   3. every keystroke saves; Enter or Escape ends editing; leaving the field shows the cleaned text
+ *   4. compile(animate) -> the strike completes, the 2014 phrase goes, and the red text settles
+ *      into the line as ordinary type, wrapped in <span class="ink-changed"> (layer 3)
+ * Every part element (this one, ink-choice, ink-photo, ink-grid) offers the same compile(animate):
+ * js/ink-compile.js calls it on each part in document order. */
+(function () {
+    'use strict';
+
+    var FADE_MS = 200;                                   // the struck phrase and the red text fade out...
+    var SETTLE_MS = 150;                                 // ...then the new text settles in (about 350 ms per part)
+
+    /* Run an element animation and resolve when it ends (at once when animate is off or the
+       Web Animations API is missing). Shared by the other part scripts as InkEdit.play. */
+    function play(element, keyframes, duration, animate) {
+        if (!animate || !element.animate) return Promise.resolve();
+        return element.animate(keyframes, { duration: duration, easing: 'ease-out', fill: 'forwards' }).finished
+            .catch(function () { /* cancelled: carry on */ });
+    }
+
+    /* Make an element editable as plain text. Browsers without "plaintext-only" throw on it, so
+       fall back to "true" and turn pastes into plain text by hand. */
+    function makeEditable(element) {
+        try {
+            element.contentEditable = 'plaintext-only';
+        } catch (error) {
+            element.contentEditable = 'true';
+            element.addEventListener('paste', function (event) {
+                event.preventDefault();
+                document.execCommand('insertText', false, event.clipboardData.getData('text/plain'));
+            });
+        }
+    }
+
+    /* Put the caret at the end of an element's text. */
+    function caretToEnd(element) {
+        var range = document.createRange();
+        range.selectNodeContents(element);
+        range.collapse(false);
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+    }
+
+    class InkEditElement extends HTMLElement {
+        connectedCallback() {
+            if (this.ready) return;                      // connect once (moving the node re-runs this)
+            this.ready = true;
+            this.original = this.querySelector(':scope > del');
+            this.edit = this.querySelector(':scope > ins');
+            this.kind = this.getAttribute('kind') || 'word';
+            this.jaredText = this.edit.textContent;      // Jared's red-pen text, as authored
+            this.edit.textContent = this.currentText();  // 1. the visitor's override, if they saved one
+            if (this.hasAttribute('readonly')) return;
+
+            // The red text becomes a focusable control with a name a screen reader can say.
+            this.edit.tabIndex = 0;
+            this.edit.setAttribute('role', 'textbox');
+            this.edit.setAttribute('aria-label', 'Edit: replacement for "' + this.original.textContent + '"');
+            this.edit.addEventListener('click', this.startEditing.bind(this));
+            this.edit.addEventListener('keydown', this.onKeydown.bind(this));
+            this.edit.addEventListener('input', this.onInput.bind(this));
+            this.edit.addEventListener('blur', this.stopEditing.bind(this));
+        }
+
+        /* The edit layer for this part: the visitor's saved text, else Jared's. */
+        currentText() {
+            var saved = window.InkStore.session.get().text[this.id];
+            return saved === undefined ? this.jaredText : saved;
+        }
+
+        /* 2. Start editing in place. */
+        startEditing() {
+            if (this.editing || this.compiled) return;
+            this.editing = true;
+            this.classList.add('ink-editing');           // css/ink-editor.css lets the field into the flow while editing
+            makeEditable(this.edit);
+            this.edit.focus();
+            caretToEnd(this.edit);
+        }
+
+        /* 3. Enter starts editing; while editing, Enter or Escape ends it (Enter never makes a new line). */
+        onKeydown(event) {
+            if (event.key !== 'Enter' && event.key !== 'Escape') return;
+            if (!this.editing) {
+                if (event.key === 'Enter') { event.preventDefault(); this.startEditing(); }
+                return;
+            }
+            event.preventDefault();
+            this.edit.blur();                            // -> stopEditing
+        }
+
+        onInput() {
+            var id = this.id, text = this.edit.textContent, kind = this.kind;
+            window.InkStore.session.update(function (state) { return window.InkStore.withText(state, id, text, kind); });
+        }
+
+        stopEditing() {
+            if (!this.editing) return;
+            this.editing = false;
+            this.edit.contentEditable = 'false';
+            this.classList.remove('ink-editing');
+            this.edit.textContent = this.currentText();  // the cleaned text (or Jared's, if the field was emptied)
+        }
+
+        /* 4. Swap the edit in for the 2014 phrase. Resolves when the animation ends. */
+        compile(animate) {
+            if (this.compiled) return Promise.resolve();
+            this.stopEditing();
+            this.compiled = true;
+            var self = this;
+            var changed = document.createElement('span');
+            changed.className = 'ink-changed';
+            changed.textContent = this.currentText();    // textContent only: visitor text is never parsed as HTML
+            var fadeOut = [{ opacity: 1 }, { opacity: 0 }];
+            return Promise.all([
+                play(this.original, fadeOut, FADE_MS, animate),
+                play(this.edit, fadeOut, FADE_MS, animate),
+            ]).then(function () {
+                self.replaceChildren(changed);
+                return play(changed, [{ opacity: 0, transform: 'translateY(-.4em)' }, { opacity: 1, transform: 'none' }], SETTLE_MS, animate);
+            });
+        }
+    }
+
+    window.InkEdit = { play: play, makeEditable: makeEditable, caretToEnd: caretToEnd };   // shared with the other part scripts
+    customElements.define('ink-edit', InkEditElement);
+}());
