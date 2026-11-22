@@ -18,12 +18,17 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
    edits are whole phrases in body text, so instead each one is centered ABOVE its own struck
    phrase (ink-edit is the positioning box), and the lines get room between them for the
    handwriting, the way a manuscript is double-spaced for an editor. The 2014 text itself never
-   moves when an edit appears or changes. The role words keep the 2014 bold. */
+   moves when an edit appears or changes. The role words keep the 2014 bold.
+   The edited paragraphs of "Presently" and "In the future" (batch 3 spec, section 14) get the same
+   treatment: they wrap over several lines, so every line gets the room (a tall line-height), and
+   the paragraph gets room above it for its first line's edit (and the subtitle's "keep" mark). */
 .intro .text p { margin: 0 0 2.4em; line-height: 1.5; }
 .intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
-.intro ink-edit { position: relative; }
+body:not(.ink-published) :is(.present, .future) p:has(ink-edit) { margin-top: 2.4em; line-height: 2.6; }
+body:not(.ink-published) .future p:has(ink-edit) { margin-top: 3.6em; }   /* clears the subtitle's "keep" mark as well as its own edit */
+:is(.intro, .present p, .future p) ink-edit { position: relative; }
 .intro ink-edit[id^="role-"] { font-weight: bold; }
-.intro ink-edit ins.ink-insert {
+:is(.intro, .present p, .future p) ink-edit ins.ink-insert {
     left: 50%;
     bottom: 100%;
     translate: -50% -.1em;
@@ -33,7 +38,7 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
     width: max-content;                          /* visitor's long one wraps at the column width, */
     max-width: min(30em, 90vw);                  /* growing UPWARD from its bottom anchor */
 }
-.intro ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
+:is(.intro, .present p, .future p) ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
     left: 50%;
     top: 70%;
     translate: -50% 0;
@@ -42,7 +47,7 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 /* Phones (batch 3 adds the viewport tag, so the intro really is ~375px wide there): neighbouring
    inserts would collide sideways, so each wraps into a narrow column that grows upward instead. */
 @media (max-width: 600px) {
-    .intro ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
+    :is(.intro, .present p, .future p) ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
     .intro .text p { margin-bottom: 3.2em; }
 }
 
@@ -86,6 +91,17 @@ ink-edit.ink-editing ins.ink-insert {
     line-height: 1;
 }
 
+/* --- The margin tick on a dead link (Presently: Code School) ------------------------------ */
+
+/* A small red tick after the link points the reader to the link-rot note below the paragraph. */
+.red-ink .ink-tick::after {
+    content: "\2713";
+    margin-left: .15em;
+    color: var(--ink);
+    font: 700 .9em var(--ink-font);
+    vertical-align: super;
+}
+
 /* --- After Publish ----------------------------------------------------------------------- */
 
 /* Text Publish changed: a faint wavy underline, like a word processor marking changed text. */
@@ -97,6 +113,7 @@ ink-edit.ink-editing ins.ink-insert {
 body.ink-published .ink-stet { text-decoration: none; }
 body.ink-published .ink-stet::after { content: none; }
 body.ink-published .ink-note { display: none; }   /* commentary goes when the page is published */
+body.ink-published .ink-tick::after { content: none; }   /* ...and so do the link-rot ticks */
 body.ink-published .revision-caret { display: none; }   /* inserted sections open in place; their caret goes */
 
 /* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
@@ -415,12 +432,14 @@ ink-publish:not(:defined) { display: none; }      /* without JS there is nothing
     50% { box-shadow: 0 4px 26px rgba(208, 28, 28, .8), 0 0 0 4px rgba(208, 28, 28, .12); }
 }
 
-/* Once published there is no handwriting left, so the intro's editing room closes up: the lines
-   ease back to the 2014 spacing as the last beat of Publish (instantly for reduced motion). */
+/* Once published there is no handwriting left, so the editing room closes up (the intro here; the
+   Presently / In the future paragraphs' room is draft-only, body:not(.ink-published)): the lines ease back to the 2014 spacing as the
+   last beat of Publish (instantly for reduced motion). */
 body.ink-published .intro .text p { margin: 0 0 10px; }
 body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .intro .text p { transition: margin .6s ease-in-out; }
+    :is(.present, .future) p:has(ink-edit) { transition: margin .6s ease-in-out, line-height .6s ease-in-out; }
 }
 
 /* --- <ink-social>: the social row (js/ink-social.js; batch 3 spec, section 13) -------------
@@ -448,8 +467,10 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 }
 /* ...the struck Twitter icon (js/ink-squiggle.js scribbles over its box)... */
 .red-ink del.ink-strike-box { text-decoration: none; }
-/* ...and the margin note giving Twitter's reason. */
-.red-ink .social-note {
+/* ...and the margin note giving Twitter's reason. The Presently link-rot note (index.html, under
+   the Code School paragraph) is the same handwritten one-liner. */
+.red-ink .social-note,
+.red-ink .link-rot {
     margin: .4rem 0 0;
     color: var(--ink);
     font: 700 1.2rem var(--ink-font);
