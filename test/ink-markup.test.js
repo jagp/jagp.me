@@ -193,6 +193,15 @@ test('the page has one Publish bar: status, a Reset link, a Publish button and a
     assert.match(bar[0], /<p class="sr-only" aria-live="polite"><\/p>/);
 });
 
+// Jared (2026-11-23): Publish should be "way more attention-grabbing. Definitely bigger".
+test('the Publish button is big, and nudges for attention now and then', () => {
+    const css = read('css/ink-editor.css');
+    const big = (css.match(/ink-publish \.ink-publish-run \{([^}]*)\}/) || ['', ''])[1];
+    const size = Number((big.match(/font-size:\s*([\d.]+)rem/) || [0, 0])[1]);
+    assert.ok(size >= 1.3, `font-size ${size}rem`);
+    assert.match(css, /@keyframes ink-publish-nudge/);
+});
+
 test('its call to action points at something that exists on the site', () => {
     const { exists } = require('./helpers');
     const href = (bar[0] || '').match(/data-cta-href="([^"]+)"/)[1];

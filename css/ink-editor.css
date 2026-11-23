@@ -538,12 +538,29 @@ ink-publish:not(:defined) { display: none; }      /* without JS there is nothing
 .ink-cta:focus-visible { outline: 2px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 3px var(--ink); }
 .ink-publish-run[disabled] { cursor: progress; opacity: .85; }
 
-/* A slow breathing glow, so the eye finds it; still for visitors who ask for less motion. */
+/* Publish itself (not the call to action it becomes) is the biggest thing in the bar, so nobody
+   misses where the edits go (Jared, 2026-11-23: "way more attention-grabbing. Definitely bigger"). */
+ink-publish .ink-publish-run { padding: .8rem 2.4rem; font-size: 1.4rem; font-weight: 700; letter-spacing: .02em; }
+@media (max-width: 420px) {                       /* phones: still the biggest, but the bar fits the screen */
+    ink-publish .ink-publish-run { padding: .7rem 1.5rem; font-size: 1.2rem; }
+}
+
+/* Two motions, so the eye finds it; both still for visitors who ask for less motion:
+     breathe: a slow glow, always
+     nudge:   every 7 seconds, a quick wiggle and swell, like a hand tapping the button.
+              It uses the separate rotate/scale properties, so it never fights hover's transform. */
 @media (prefers-reduced-motion: no-preference) {
-    .ink-publish-run:not([disabled]) { animation: ink-publish-breathe 2.4s ease-in-out infinite; }
+    .ink-publish-run:not([disabled]) { animation: ink-publish-breathe 2.4s ease-in-out infinite, ink-publish-nudge 7s ease-in-out 3s infinite; }
 }
 @keyframes ink-publish-breathe {
     50% { box-shadow: 0 4px 26px rgba(208, 28, 28, .8), 0 0 0 4px rgba(208, 28, 28, .12); }
+}
+@keyframes ink-publish-nudge {
+    0%, 86%, 100% { rotate: 0deg; scale: 1; }
+    88% { rotate: -4deg; scale: 1.08; }
+    91% { rotate: 4deg; scale: 1.08; }
+    94% { rotate: -3deg; scale: 1.06; }
+    97% { rotate: 2deg; scale: 1.03; }
 }
 
 /* Once published there is no handwriting left, so the intro's editing room closes up: the lines
