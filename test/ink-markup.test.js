@@ -130,6 +130,17 @@ test('the photo carries a "new picture" pen note (commentary, gone on Publish)',
     assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">new picture<\/span>/);
 });
 
+// A picked photo is taped over the old one like a print: askew, part of the 2014 photo and its X
+// still showing, tape across its corners (js/ink-photo.js renderPrint, css/ink-editor.css).
+test('a picked photo is taped on askew as a print, not swapped in', () => {
+    const css = read('css/ink-editor.css');
+    const print = (css.match(/\.red-ink ink-photo \.ink-photo-print \{([^}]*)\}/) || ['', ''])[1];
+    assert.match(print, /rotate:\s*-?\d/, 'the print sits askew');
+    assert.match(print, /left:\s*\d+%/, 'the print is offset, so the old photo peeks out');
+    assert.match(css, /\.ink-photo-print::before/, 'tape on the print');
+    assert.match(read('js/ink-photo.js'), /renderPrint\(/);
+});
+
 test('every photo it offers exists (data-src is not covered by the page-reference test)', () => {
     const { exists } = require('./helpers');
     for (const [, name, src] of photoOptions) assert.ok(exists(src), `${name}: ${src} missing`);

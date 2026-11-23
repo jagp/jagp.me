@@ -15,8 +15,10 @@
  * What it does:
  *   1. the photo is a button; activating it opens a modal <dialog> styled as a generic
  *      "choose a file" window: title bar, folder path, thumbnails with file names, Open / Cancel
- *   2. Open (or double-clicking a file) saves the pick; nothing on the page changes until Publish
- *   3. publish(animate) -> the X goes and the photo crossfades to the picked one */
+ *   2. Open (or double-clicking a file) saves the pick, and the picked photo is taped over the
+ *      old one like a print on a marked-up draft: askew, the 2014 photo and its X peeking out
+ *      (renderPrint; also on load, for a pick saved earlier)
+ *   3. publish(animate) -> the X and the print go and the photo crossfades to the picked one */
 (function () {
     'use strict';
 
@@ -30,6 +32,7 @@
             this.image = this.querySelector(':scope > img.ink-original');
             this.photos = Array.prototype.slice.call(this.querySelector(':scope > template').content.querySelectorAll('button[data-photo]'));
             this.drawX();
+            this.renderPrint(false);                      // a pick saved on an earlier visit is taped on already
 
             // 1. The photo is the way in.
             this.tabIndex = 0;
@@ -63,6 +66,29 @@
                 svg.appendChild(path);
             });
             this.appendChild(svg);
+        }
+
+        /* 2. The picked photo as a print taped over the 2014 one (css/ink-editor.css places it askew,
+           the tape is its ::before/::after). Nothing until the visitor has picked: before that the
+           X and the "new picture" note say there is something to do. animate: drop it on (a pick
+           just made), not on load. */
+        renderPrint(animate) {
+            if (!InkStore.session.get().choice[this.id]) return;
+            var photo = this.current();
+            if (!this.print) {
+                this.print = document.createElement('span');
+                this.print.className = 'ink-photo-print';
+                this.print.setAttribute('aria-hidden', 'true');   // decoration; the label below says what was picked
+                this.print.appendChild(document.createElement('img'));
+                this.appendChild(this.print);
+            }
+            var image = this.print.firstChild;
+            image.src = photo.dataset.src;
+            image.alt = '';
+            this.classList.add('ink-photo-taped');            // css/ink-editor.css: the note's job is done, it goes
+            this.setAttribute('aria-label', 'Choose a different photo (picked: ' + photo.dataset.filename + ')');
+            play(this.print, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], 260,
+                animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         }
 
         /* Layer 2: the picked photo's entry if it still exists, else Jared's default. */
@@ -127,11 +153,12 @@
             this.select(this.current().dataset.photo);
         }
 
-        /* 2. Save the pick. The photo on the page stays as it is until Publish. */
+        /* 2. Save the pick and tape it on. */
         confirm() {
             var id = this.id, key = this.selected;
             InkStore.session.update(function (state) { return InkStore.withChoice(state, id, key); });
             this.dialog.close();
+            this.renderPrint(true);
         }
 
         /* 3. Swap in the picked photo. */
@@ -142,7 +169,9 @@
             this.removeAttribute('role');
             this.removeAttribute('tabindex');
             this.removeAttribute('aria-label');
-            return play(this.image, [{ opacity: 1 }, { opacity: 0 }], 200, animate).then(function () {
+            var fading = this.print ? [this.image, this.print] : [this.image];      // the print goes with the old photo
+            return Promise.all(fading.map(function (layer) { return play(layer, [{ opacity: 1 }, { opacity: 0 }], 200, animate); })).then(function () {
+                if (self.print) self.print.remove();
                 self.image.src = photo.dataset.src;
                 self.image.alt = 'Jared Parmenter';
                 self.classList.add('ink-photo-published');    // css/ink-editor.css drops the red X
