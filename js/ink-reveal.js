@@ -12,9 +12,12 @@
  *   2. build the reading order: the photo first, then every word of the intro text, with a
  *      "mark" step right after the last struck word of each edit and of the stet
  *   3. walk it. Each word: the cursor glides to just after it, then a beat (WORD_MS). Each mark:
- *        a. a short pause, as if reading the phrase again; the muttered sound slot (mutter)
- *        b. the strike draws on, stroke by stroke, at pen speed (.ink-struck)
- *        c. the handwriting wipes in, left to right, at writing speed (.ink-revealed)
+ *        a. a short pause, as if reading the phrase again
+ *        b. the cursor jumps back to the phrase's first word and selects it word by word, the
+ *           way a person shift-selects text, then holds it selected while muttering (select,
+ *           mutter). Jared, 2026-11-27: "as if I'm working through it"
+ *        c. the selection clears and the strike draws on, stroke by stroke, at pen speed (.ink-struck)
+ *        d. the handwriting wipes in, left to right, at writing speed (.ink-revealed)
  *   4. pacing follows the visitor (option 1 from the design talk, 2026-11-26):
  *        - it never reads below the bottom of the screen: it waits there, blinking, for a scroll
  *        - anything the visitor has already scrolled past goes by much faster (HURRY)
@@ -29,12 +32,16 @@
     var root = document.documentElement;
     if (!root.classList.contains('ink-reveal')) return;           // reduced motion or no JS: marks are just there
 
-    var WORD_MS = 120;               // a beat per word: brisk reading (the whole intro takes ~15s)
-    var REREAD_MS = 340;             // the pause on a struck phrase before the pen comes down
-    var AFTER_MARK_MS = 200;         // the pause once a mark is done
-    var PEN_PX_PER_MS = 0.9;         // how fast a strike is drawn, in screen pixels
-    var WRITE_MS_PER_CHAR = 32;      // how fast the handwriting goes in...
-    var WRITE_MAX_MS = 1600;         // ...but no single note takes longer than this
+    // Pace (Jared, 2026-11-27: the first trial was "too fast even in default scanning mode")
+    var WORD_MS = 260;               // a beat per word: about 230 words a minute, an easy read
+    var REREAD_MS = 450;             // the pause on a struck phrase, as if reading it again
+    var SELECT_START_MS = 300;       // the cursor back at the phrase's start, before selecting
+    var SELECT_WORD_MS = 140;        // each word added to the selection
+    var SELECT_HOLD_MS = 700;        // the phrase held selected (the mutter plays here)
+    var AFTER_MARK_MS = 450;         // the pause once a mark is done
+    var PEN_PX_PER_MS = 0.45;        // how fast a strike is drawn, in screen pixels
+    var WRITE_MS_PER_CHAR = 65;      // how fast the handwriting goes in...
+    var WRITE_MAX_MS = 3200;         // ...but no single note takes longer than this
     var HURRY = 0.15;                // time multiplier for parts the visitor has scrolled past
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
@@ -103,18 +110,19 @@
                 return node.parentElement.closest('ins, a, button, script') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
             },
         });
-        var open = null;                                           // the edit or stet whose words we're in
+        var open = null, openWords = [];                           // the edit or stet whose words we're in, and its words
         for (var node = walker.nextNode(); node; node = walker.nextNode()) {
             var owner = node.parentElement.closest('del.ink-strike') ? node.parentElement.closest('ink-edit')
                 : node.parentElement.closest('.ink-stet');
             var words = node.textContent.matchAll(/\S+/g);
             for (var match of words) {
-                if (open && owner !== open) { steps.push({ kind: 'mark', part: open }); open = null; }   // left a struck phrase: mark it
-                steps.push({ kind: 'word', node: node, start: match.index, end: match.index + match[0].length });
-                if (owner) open = owner;
+                if (open && owner !== open) { steps.push({ kind: 'mark', part: open, words: openWords }); open = null; openWords = []; }   // left a struck phrase: mark it
+                var word = { kind: 'word', node: node, start: match.index, end: match.index + match[0].length };
+                steps.push(word);
+                if (owner) { open = owner; openWords.push(word); }
             }
         }
-        if (open) steps.push({ kind: 'mark', part: open });
+        if (open) steps.push({ kind: 'mark', part: open, words: openWords });
         return steps;
     }
 
@@ -189,11 +197,41 @@
             options).finished.catch(function () {});
     }
 
-    /* One mark, start to finish (3a-c). */
-    function mark(part) {
+    /* 3b. Select the struck phrase the way a person would: back to its first word, then extend
+       the selection word by word to its end, then hold it while muttering. It's drawn with the
+       CSS Custom Highlight API (::highlight(ink-select) in css/ink-reveal.css), so the visitor's
+       own selection is never touched. Browsers without that API skip straight to the mutter. */
+    function select(part, words) {
+        var canHighlight = window.CSS && CSS.highlights && typeof Highlight === 'function';
+        if (!canHighlight || !words || !words.length) { mutter(part.id); return beat(SELECT_HOLD_MS); }
+        var first = words[0], startRect = wordRect(first);
+        moveCursor({ right: startRect.left - 4, top: startRect.top, height: startRect.height }, first.node.parentElement);   // just before the first word
+        return beat(SELECT_START_MS, startRect).then(function () {
+            return words.reduce(function (previous, word) {
+                return previous.then(function () {
+                    if (finished) return null;
+                    var range = document.createRange();
+                    range.setStart(first.node, first.start);
+                    range.setEnd(word.node, word.end);
+                    CSS.highlights.set('ink-select', new Highlight(range));
+                    var wordBox = wordRect(word);
+                    moveCursor(wordBox, word.node.parentElement);
+                    return beat(SELECT_WORD_MS, wordBox);
+                });
+            }, Promise.resolve());
+        }).then(function () {
+            mutter(part.id);
+            return beat(SELECT_HOLD_MS, startRect);
+        }).then(clearSelection);
+    }
+    function clearSelection() { if (window.CSS && CSS.highlights) CSS.highlights.delete('ink-select'); }
+
+    /* One mark, start to finish (3a-d). The photo has no words to select: it just gets its mutter. */
+    function mark(part, words) {
         var rect = part.getBoundingClientRect();
         return beat(REREAD_MS, rect).then(function () {
-            mutter(part.id);
+            return part.matches('ink-photo') ? mutter(part.id) : select(part, words);
+        }).then(function () {
             if (part.matches('ink-photo')) {
                 return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')))
                     .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, note ? note.textContent : ''); });
@@ -208,6 +246,7 @@
     function finish() {
         if (finished) return;
         finished = true;
+        clearSelection();
         Array.prototype.forEach.call(intro.querySelectorAll('ink-edit, ink-photo, .ink-stet'), function (part) {
             part.classList.add('ink-struck', 'ink-revealed');
         });
@@ -229,7 +268,7 @@
         return steps.reduce(function (previous, step) {
             return previous.then(function () {
                 if (finished) return null;
-                if (step.kind === 'mark') return mark(step.part).catch(function (error) { console.error('[ink-reveal]', error); finish(); });
+                if (step.kind === 'mark') return mark(step.part, step.words).catch(function (error) { console.error('[ink-reveal]', error); finish(); });
                 var getRect = step.kind === 'photo' ? function () { return besidePhoto(step.part); } : function () { return wordRect(step); };
                 return untilOnScreen(getRect).then(function () {
                     var rect = getRect();

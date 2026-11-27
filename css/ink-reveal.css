@@ -20,6 +20,11 @@
 .ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed) { text-decoration-color: transparent; }
 .ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed)::after { visibility: hidden; }
 
+/* The cursor's selection (js/ink-reveal.js select): the OS's own selection colours, so it looks
+   like someone really selected the words. A highlight, not the page's selection, which stays
+   the visitor's. */
+::highlight(ink-select) { background-color: Highlight; color: HighlightText; }
+
 /* The cursor: a terminal's block cursor, sitting just after the word it has read. It glides
    from word to word (the transition) and blinks only while it waits: for the visitor to
    scroll, or once it has read everything. */
