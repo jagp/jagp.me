@@ -14,7 +14,7 @@
     <link rel="stylesheet" href="css/fontello.css">
     <link rel="stylesheet" href="css/mode-toggle.css"> <!-- plain CSS, no CodeKit build step -->
     <!-- Red ink (stopgap "2026 mode"): an editor's markup over the 2014 page. See css/red-ink.css -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shadows+Into+Light&display=swap"> <!-- the red pen; js/vendor/shadows-into-light.strokes.json is its pen-path tracing -->
     <link rel="stylesheet" href="css/red-ink.css">
     <link rel="stylesheet" href="css/revisions.css"> <!-- Revisions-only overrides; the 2014 archive never loads it -->
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
@@ -35,6 +35,7 @@
     <script src="js/ink-repos.js" defer></script>   <!-- repos as work items (snapshot + live check); before the grid -->
     <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
     <script src="js/ink-social.js" defer></script>   <!-- <ink-social>: the social row and its add-a-link window -->
+    <script src="js/ink-pen.js" defer></script>     <!-- InkPen: writes red handwriting stroke by stroke (js/vendor tracing) -->
     <script src="js/ink-reveal.js" defer></script>  <!-- TRIAL: the attention cursor reads the intro and makes the marks -->
     <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->

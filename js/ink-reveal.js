@@ -17,7 +17,7 @@
  *           way a person shift-selects text, then holds it selected while muttering (select,
  *           mutter). Jared, 2026-11-27: "as if I'm working through it"
  *        c. the selection clears and the strike draws on, stroke by stroke, at pen speed (.ink-struck)
- *        d. the handwriting wipes in, left to right, at writing speed (.ink-revealed)
+ *        d. the handwriting is written in, stroke by stroke, by js/ink-pen.js (.ink-revealed)
  *   4. pacing follows the visitor (option 1 from the design talk, 2026-11-26):
  *        - it never reads below the bottom of the screen: it waits there, blinking, for a scroll
  *        - anything the visitor has already scrolled past goes by much faster (HURRY)
@@ -40,8 +40,6 @@
     var SELECT_HOLD_MS = 700;        // the phrase held selected (the mutter plays here)
     var AFTER_MARK_MS = 450;         // the pause once a mark is done
     var PEN_PX_PER_MS = 0.45;        // how fast a strike is drawn, in screen pixels
-    var WRITE_MS_PER_CHAR = 65;      // how fast the handwriting goes in...
-    var WRITE_MAX_MS = 3200;         // ...but no single note takes longer than this
     var HURRY = 0.15;                // time multiplier for parts the visitor has scrolled past
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
@@ -186,15 +184,30 @@
         });
     }
 
-    /* 3c. Write handwriting in: a clip that opens left to right (wide margins top and bottom so
-       the caret below the line and the tilt aren't cut off). pseudo: '::after' for the stet. */
-    function writeIn(part, element, text, pseudo) {
+    /* 3d. Write the handwriting in with the pen (js/ink-pen.js). The pen hides the real letters
+       the moment it starts (so showing the part never flashes the finished text), and hurries
+       for parts the visitor has scrolled past. */
+    function writeIn(part, element) {
+        if (!element || finished || !window.InkPen) { part.classList.add('ink-revealed'); return Promise.resolve(); }
+        var write = window.InkPen.write(element, { speed: part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1 });
         part.classList.add('ink-revealed');
-        if (!element || finished) return Promise.resolve();
-        var options = { duration: Math.min(WRITE_MAX_MS, Math.max(300, text.length * WRITE_MS_PER_CHAR)), easing: 'linear' };
-        if (pseudo) options.pseudoElement = pseudo;
-        return element.animate([{ clipPath: 'inset(-100% 100% -200% -30%)' }, { clipPath: 'inset(-100% -30% -200% -30%)' }],
-            options).finished.catch(function () {});
+        return write;
+    }
+
+    /* The stet's "keep" is CSS-made text (.ink-stet::after), which the pen can't measure. While it's
+       written, a real copy (.ink-stet-keep, styled the same in css/ink-reveal.css) stands in for it;
+       then the copy goes and the CSS one shows, in the same place. */
+    function writeKeep(stet) {
+        var keep = document.createElement('span');
+        keep.className = 'ink-stet-keep';
+        keep.setAttribute('aria-hidden', 'true');
+        keep.textContent = 'keep';
+        stet.appendChild(keep);
+        stet.classList.add('ink-stet-writing');                    // hides the CSS "keep" meanwhile
+        return writeIn(stet, keep).then(function () {
+            keep.remove();
+            stet.classList.remove('ink-stet-writing');
+        });
     }
 
     /* 3b. Select the struck phrase the way a person would: back to its first word, then extend
@@ -234,11 +247,11 @@
         }).then(function () {
             if (part.matches('ink-photo')) {
                 return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')))
-                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, note ? note.textContent : ''); });
+                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note); });
             }
-            if (part.matches('.ink-stet')) return writeIn(part, part, 'keep', '::after');
+            if (part.matches('.ink-stet')) return writeKeep(part);
             return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-squiggle path')))
-                .then(function () { var insert = part.querySelector('ins.ink-insert'); return writeIn(part, insert, insert ? insert.textContent : ''); });
+                .then(function () { var insert = part.querySelector('ins.ink-insert'); return writeIn(part, insert); });
         }).then(function () { return beat(AFTER_MARK_MS, rect); });
     }
 
@@ -247,6 +260,9 @@
         if (finished) return;
         finished = true;
         clearSelection();
+        if (window.InkPen) window.InkPen.finish();                // any writing in progress: the real text, now
+        Array.prototype.forEach.call(intro.querySelectorAll('.ink-stet-keep'), function (keep) { keep.remove(); });
+        Array.prototype.forEach.call(intro.querySelectorAll('.ink-stet-writing'), function (stet) { stet.classList.remove('ink-stet-writing'); });
         Array.prototype.forEach.call(intro.querySelectorAll('ink-edit, ink-photo, .ink-stet'), function (part) {
             part.classList.add('ink-struck', 'ink-revealed');
         });
