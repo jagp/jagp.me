@@ -126,8 +126,11 @@ test('it offers at least 3 photos, exactly one default, each with a filename', (
     assert.equal(photoOptions.filter((match) => match[4]).length, 1);
 });
 
-test('the photo carries a "new picture" pen note (commentary, gone on Publish)', () => {
-    assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">new picture<\/span>/);
+// Jared, 2026-11-27: "new photo <--", its arrow written in pen strokes too. The arrow is real
+// text ("<--", which the pen tracing has), not a CSS glyph, so the pen can draw it.
+test('the photo carries a "<-- new photo" pen note (commentary, gone on Publish)', () => {
+    assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">&lt;-- new photo<\/span>/);
+    assert.doesNotMatch(read('css/ink-editor.css'), /\.ink-photo-note::before/, 'no CSS arrow: the pen writes it');
 });
 
 // A picked photo is taped over the old one like a print: askew, part of the 2014 photo and its X

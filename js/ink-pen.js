@@ -41,6 +41,18 @@
 
     function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
+    /* Is the pen's own font actually in use? If the browser fell back to another font (a stale
+       cached page, a blocked font request), the traced strokes wouldn't match the letters they
+       hand over to, so the text just appears instead. (Seen 2026-11-27: Segoe Print, the next
+       font in --ink-font, showing up bigger and higher than the strokes.) */
+    function fontLoaded() {
+        var found = false;
+        if (document.fonts) document.fonts.forEach(function (face) {    // a set, not a list: forEach, not some()
+            if (face.family.replace(/["']/g, '') === 'Shadows Into Light' && face.status === 'loaded') found = true;
+        });
+        return found;
+    }
+
     /* Where the baseline sits in a line of the real font, as a fraction of the font size down
        from the top of a letter's box. Measured once: a zero-height inline box sits on the baseline. */
     var baselineRatio = null;
@@ -114,12 +126,13 @@
     }
 
     /* The whole writing: 1-5. options.speed multiplies the pen speed (the reveal hurries
-       through parts the visitor has scrolled past). */
+       through parts the visitor has scrolled past); options.order(plan) -> plan reorders the
+       letters ({letter: {character, ...}, strokes}), for notes not written left to right. */
     function write(element, options) {
         options = options || {};
         element.classList.add('ink-pen-writing');                      // 2. right away, so the finished text never flashes
         return ready.then(function () {
-            if (!font || !element.textContent.trim()) { element.classList.remove('ink-pen-writing'); return null; }
+            if (!font || !fontLoaded() || !element.textContent.trim()) { element.classList.remove('ink-pen-writing'); return null; }
             if (baselineRatio === null) measureBaseline(element);
             var letters = measureLetters(element);
             var svg = document.createElementNS(SVG, 'svg');
@@ -130,6 +143,7 @@
             running.push(job);
             var speed = PEN_EM_PER_MS * (options.speed || 1);
             var plan = letters.map(function (letter) { return { letter: letter, strokes: placeLetter(svg, letter) }; });
+            if (options.order) plan = options.order(plan);             // e.g. the photo note: its arrow last
             return plan.reduce(function (previous, step) {             // 4. letter after letter, stroke after stroke
                 return previous.then(function () {
                     if (job.done) return null;

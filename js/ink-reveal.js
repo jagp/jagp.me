@@ -40,6 +40,7 @@
     var SELECT_HOLD_MS = 700;        // the phrase held selected (the mutter plays here)
     var AFTER_MARK_MS = 450;         // the pause once a mark is done
     var PEN_PX_PER_MS = 0.45;        // how fast a strike is drawn, in screen pixels
+    var X_TIME = 0.75;               // the photo's X takes 75% of a strike's time (Jared, 2026-11-27)
     var HURRY = 0.15;                // time multiplier for parts the visitor has scrolled past
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
@@ -161,7 +162,7 @@
 
     /* 3b. Draw strokes on one after another, like a pen: hide each path behind its own dash
        (length = the path's length), show the part, then slide each dash in at pen speed. */
-    function drawStrokes(part, paths) {
+    function drawStrokes(part, paths, time) {                     // time: a multiplier on the pen's time (default 1)
         paths.forEach(function (path) {
             var length = screenLength(path);
             path.style.strokeDasharray = length;
@@ -173,7 +174,7 @@
                 if (finished) return null;
                 var length = screenLength(path);
                 return path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
-                    { duration: length / PEN_PX_PER_MS, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
+                    { duration: length / PEN_PX_PER_MS * (time || 1), easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
             });
         }, Promise.resolve()).then(function () {
             paths.forEach(function (path) {                        // back to a plain path (no dash) for later redraws
@@ -187,9 +188,9 @@
     /* 3d. Write the handwriting in with the pen (js/ink-pen.js). The pen hides the real letters
        the moment it starts (so showing the part never flashes the finished text), and hurries
        for parts the visitor has scrolled past. */
-    function writeIn(part, element) {
+    function writeIn(part, element, order) {
         if (!element || finished || !window.InkPen) { part.classList.add('ink-revealed'); return Promise.resolve(); }
-        var write = window.InkPen.write(element, { speed: part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1 });
+        var write = window.InkPen.write(element, { speed: part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1, order: order });
         part.classList.add('ink-revealed');
         return write;
     }
@@ -235,24 +236,33 @@
         }).then(function () {
             mutter(part.id);
             return beat(SELECT_HOLD_MS, startRect);
-        }).then(clearSelection);
+        });                                                        // still selected: mark() clears it once the note is written
     }
     function clearSelection() { if (window.CSS && CSS.highlights) CSS.highlights.delete('ink-select'); }
 
-    /* One mark, start to finish (3a-d). The photo has no words to select: it just gets its mutter. */
+    /* The photo note, "<-- new photo": a person writes the words, then draws the arrow back toward
+       the photo. So: the words first, then the arrow's characters from its tail to its head. */
+    function arrowLast(plan) {
+        var arrow = [], words = [];
+        plan.forEach(function (step) { (/[<-]/.test(step.letter.character) && !words.length ? arrow : words).push(step); });
+        return words.concat(arrow.reverse());
+    }
+
+    /* One mark, start to finish (3a-d). The photo has no words to select: it just gets its mutter.
+       The selection stays up through the strike and the writing, and clears once the note is done. */
     function mark(part, words) {
         var rect = part.getBoundingClientRect();
         return beat(REREAD_MS, rect).then(function () {
             return part.matches('ink-photo') ? mutter(part.id) : select(part, words);
         }).then(function () {
             if (part.matches('ink-photo')) {
-                return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')))
-                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note); });
+                return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')), X_TIME)
+                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, arrowLast); });
             }
             if (part.matches('.ink-stet')) return writeKeep(part);
             return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-squiggle path')))
                 .then(function () { var insert = part.querySelector('ins.ink-insert'); return writeIn(part, insert); });
-        }).then(function () { return beat(AFTER_MARK_MS, rect); });
+        }).then(clearSelection).then(function () { return beat(AFTER_MARK_MS, rect); });
     }
 
     /* 5. Everything at once: every mark showing, every running animation done. */
