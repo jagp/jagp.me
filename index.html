@@ -20,6 +20,10 @@
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
     <link rel="stylesheet" href="css/ink-window.css"> <!-- editor windows in the visitor's OS chrome (js/ink-os.js) -->
     <link rel="stylesheet" href="css/ink-repos.css"> <!-- GitHub repo tiles and pop-up slides (js/ink-repos.js) -->
+    <link rel="stylesheet" href="css/ink-reveal.css"> <!-- TRIAL: the attention cursor's reveal (js/ink-reveal.js) -->
+    <!-- Before first paint: the marks start hidden for the attention cursor to reveal, unless the
+         visitor asked for reduced motion (then they're simply there). See js/ink-reveal.js. -->
+    <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ink-reveal');</script>
     <script src="js/ink-os.js" defer></script>      <!-- detects the OS, builds the window frame; before the parts that open windows -->
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
     <script src="js/ink-gate.js" defer></script>    <!-- the "save changes?" prompt on arrival; needs only js/ink-os.js -->
@@ -31,6 +35,7 @@
     <script src="js/ink-repos.js" defer></script>   <!-- repos as work items (snapshot + live check); before the grid -->
     <script src="js/ink-grid.js" defer></script>    <!-- <ink-grid>: the work-to-add list and its + menu -->
     <script src="js/ink-social.js" defer></script>   <!-- <ink-social>: the social row and its add-a-link window -->
+    <script src="js/ink-reveal.js" defer></script>  <!-- TRIAL: the attention cursor reads the intro and makes the marks -->
     <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">

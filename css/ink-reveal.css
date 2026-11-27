@@ -1,0 +1,37 @@
+/* The attention cursor's reveal (js/ink-reveal.js). TRIAL: the intro only, to see how it feels.
+ *
+ * html.ink-reveal is set by an inline script in <head> before the page paints (so the marks never
+ * flash up and vanish), and only when the visitor hasn't asked for reduced motion. Without it,
+ * or without JS, every mark is simply there, as before.
+ *
+ * Two stages per part, each a class js/ink-reveal.js adds when the cursor gets there:
+ *   .ink-struck    the pen strokes (strike squiggles, the photo's X) are visible; the script
+ *                  draws them on with a stroke-dash animation
+ *   .ink-revealed  the handwriting (inserts, the photo note, the stet's "keep") is visible; the
+ *                  script wipes it in left to right
+ * Nothing ever goes back: the classes are only ever added. */
+
+/* Hidden until the cursor arrives. visibility (not display), so nothing reflows: the 2014 text
+   keeps its exact layout whether a mark is showing or not. */
+.ink-reveal .red-ink .intro ink-edit:not(.ink-struck) .ink-squiggle,
+.ink-reveal .red-ink .intro ink-photo:not(.ink-struck) .ink-photo-x,
+.ink-reveal .red-ink .intro ink-edit:not(.ink-revealed) ins.ink-insert,
+.ink-reveal .red-ink .intro ink-photo:not(.ink-revealed) .ink-photo-note { visibility: hidden; }
+.ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed) { text-decoration-color: transparent; }
+.ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed)::after { visibility: hidden; }
+
+/* The cursor: a terminal's block cursor, sitting just after the word it has read. It glides
+   from word to word (the transition) and blinks only while it waits: for the visitor to
+   scroll, or once it has read everything. */
+.ink-reveal-cursor {
+    position: absolute;
+    z-index: 900;                                 /* over the page, under the Publish bar (1000) */
+    width: .55em;
+    background: #2b2b2b;
+    pointer-events: none;
+    transition: left 90ms linear, top 90ms linear, height 90ms linear;
+}
+.ink-reveal-cursor.is-waiting { animation: ink-reveal-blink 1s steps(1) infinite; }
+.ink-reveal-cursor.is-done { animation: ink-reveal-blink 1s steps(1) 4, ink-reveal-fade .6s ease-out 4s forwards; }
+@keyframes ink-reveal-blink { 50% { opacity: 0; } }
+@keyframes ink-reveal-fade { to { opacity: 0; } }

@@ -1,0 +1,273 @@
+/* The attention cursor: a terminal's block cursor reads the intro like a person would, and the
+ * red-pen marks happen as it goes. TRIAL (feature/attention-cursor): the intro only, to see how
+ * it feels before the rest of the page gets the same treatment.
+ *
+ * Why: visitors found the fully marked-up page bewildering on arrival. Watching the marks happen,
+ * one at a time and in reading order, explains them without a word of instruction.
+ *
+ * How it runs (only when <head> set html.ink-reveal, i.e. JS on and no reduced-motion request;
+ * css/ink-reveal.css hides the marks until their part gets a class):
+ *   1. wait until the page is settled: loaded, fonts in (js/ink-squiggle.js redraws every strike
+ *      when they arrive, which would cut a drawing short), and the arrival prompt closed
+ *   2. build the reading order: the photo first, then every word of the intro text, with a
+ *      "mark" step right after the last struck word of each edit and of the stet
+ *   3. walk it. Each word: the cursor glides to just after it, then a beat (WORD_MS). Each mark:
+ *        a. a short pause, as if reading the phrase again; the muttered sound slot (mutter)
+ *        b. the strike draws on, stroke by stroke, at pen speed (.ink-struck)
+ *        c. the handwriting wipes in, left to right, at writing speed (.ink-revealed)
+ *   4. pacing follows the visitor (option 1 from the design talk, 2026-11-26):
+ *        - it never reads below the bottom of the screen: it waits there, blinking, for a scroll
+ *        - anything the visitor has already scrolled past goes by much faster (HURRY)
+ *        - the mouse resting near the line it's reading slows it down (LINGER)
+ *        - a hidden tab pauses it
+ *   5. one way only: classes are only ever added. A click on the intro, or Publish, finishes
+ *      everything at once, so the cursor never stands between the visitor and the editor
+ *   6. at the end the cursor blinks a few times and fades away */
+(function () {
+    'use strict';
+
+    var root = document.documentElement;
+    if (!root.classList.contains('ink-reveal')) return;           // reduced motion or no JS: marks are just there
+
+    var WORD_MS = 120;               // a beat per word: brisk reading (the whole intro takes ~15s)
+    var REREAD_MS = 340;             // the pause on a struck phrase before the pen comes down
+    var AFTER_MARK_MS = 200;         // the pause once a mark is done
+    var PEN_PX_PER_MS = 0.9;         // how fast a strike is drawn, in screen pixels
+    var WRITE_MS_PER_CHAR = 32;      // how fast the handwriting goes in...
+    var WRITE_MAX_MS = 1600;         // ...but no single note takes longer than this
+    var HURRY = 0.15;                // time multiplier for parts the visitor has scrolled past
+    var LINGER = 1.6;                // time multiplier while the mouse rests near the line
+    var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
+
+    /* The sound slots: which mark mutters what. Jared records these (2026-11-26: things like
+       "no, no no..."); until a clip exists at sounds/<name>.mp3 its slot is silent.
+       PLACEHOLDER: Jared's recordings. */
+    var SOUNDS = { headshot: 'no-no-no', 'role-1': 'hm', 'line-2': 'sigh', 'line-3-end': 'ugh' };
+
+    var intro = document.querySelector('.intro');
+    var finished = false;
+    var pointerY = -1000;                                          // the mouse's last height on screen
+    var cursor;
+
+    function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+    /* A beat of `ms`, stretched or squeezed by where the visitor is (4), paused while the tab is
+       hidden, and skipped entirely once everything has been finished (5). */
+    function beat(ms, rect) {
+        if (finished) return Promise.resolve();
+        var factor = 1;
+        if (rect && rect.bottom < 0) factor = HURRY;                                  // already scrolled past
+        else if (rect && Math.abs(pointerY - (rect.top + rect.bottom) / 2) < 60) factor = LINGER;
+        return untilVisibleTab().then(function () { return wait(ms * factor); });
+    }
+    function untilVisibleTab() {
+        if (!document.hidden) return Promise.resolve();
+        return new Promise(function (resolve) {
+            document.addEventListener('visibilitychange', function check() {
+                if (!document.hidden) { document.removeEventListener('visibilitychange', check); resolve(); }
+            });
+        });
+    }
+
+    /* 4. Hold the cursor (blinking) while its next stop is below the screen. */
+    function untilOnScreen(getRect) {
+        return new Promise(function (resolve) {
+            (function check() {
+                if (finished || getRect().bottom <= window.innerHeight - BOTTOM_MARGIN) {
+                    cursor.classList.remove('is-waiting');
+                    return resolve();
+                }
+                cursor.classList.add('is-waiting');
+                requestAnimationFrame(check);
+            }());
+        });
+    }
+
+    /* Put the cursor just after a rectangle (a word, or the photo), as tall as it, in page
+       coordinates so it scrolls with the text. */
+    function moveCursor(rect, sizeFrom) {
+        cursor.style.fontSize = getComputedStyle(sizeFrom).fontSize;
+        cursor.style.left = (rect.right + window.scrollX + 2) + 'px';
+        cursor.style.top = (rect.top + window.scrollY) + 'px';
+        cursor.style.height = rect.height + 'px';
+    }
+
+    /* 2. The reading order. Words come from the intro's text, skipping the red inserts (they
+       aren't written yet), the button, and anything else that isn't 2014 prose. */
+    function readingOrder() {
+        var steps = [];
+        var photo = intro.querySelector('ink-photo');
+        if (photo) steps.push({ kind: 'photo', part: photo });
+        var walker = document.createTreeWalker(intro.querySelector('.text'), NodeFilter.SHOW_TEXT, {
+            acceptNode: function (node) {
+                return node.parentElement.closest('ins, a, button, script') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT;
+            },
+        });
+        var open = null;                                           // the edit or stet whose words we're in
+        for (var node = walker.nextNode(); node; node = walker.nextNode()) {
+            var owner = node.parentElement.closest('del.ink-strike') ? node.parentElement.closest('ink-edit')
+                : node.parentElement.closest('.ink-stet');
+            var words = node.textContent.matchAll(/\S+/g);
+            for (var match of words) {
+                if (open && owner !== open) { steps.push({ kind: 'mark', part: open }); open = null; }   // left a struck phrase: mark it
+                steps.push({ kind: 'word', node: node, start: match.index, end: match.index + match[0].length });
+                if (owner) open = owner;
+            }
+        }
+        if (open) steps.push({ kind: 'mark', part: open });
+        return steps;
+    }
+
+    /* Where the cursor waits by the photo: one text line tall, at the photo's right edge, halfway down. */
+    function besidePhoto(photo) {
+        var box = photo.getBoundingClientRect(), middle = (box.top + box.bottom) / 2;
+        return { left: box.right, right: box.right + 6, top: middle - 12, bottom: middle + 12, height: 24 };
+    }
+
+    function wordRect(step) {
+        var range = document.createRange();
+        range.setStart(step.node, step.start);
+        range.setEnd(step.node, step.end);
+        var rects = range.getClientRects();
+        return rects[rects.length - 1] || range.getBoundingClientRect();
+    }
+
+    /* 3a. The muttered sound for this mark, if it has one. Browsers only allow sound after the
+       visitor has clicked or pressed a key on the page, so before that it stays silent. */
+    function mutter(id) {
+        var name = SOUNDS[id];
+        if (!name) return;
+        console.debug('[ink-reveal] sound slot:', name);
+        if (!(navigator.userActivation && navigator.userActivation.hasBeenActive)) return;
+        var audio = new Audio('sounds/' + name + '.mp3');
+        audio.volume = 0.5;
+        audio.play().catch(function () {});                       // no clip yet, or blocked: silence
+    }
+
+    /* A path's length in screen pixels. The photo's X is a 100-unit SVG stretched over the photo,
+       drawn with vector-effect: non-scaling-stroke, which also measures its dashes in screen
+       pixels, so its dash has to be the on-screen length too. The strikes are drawn 1:1 already. */
+    function screenLength(path) {
+        var svg = path.ownerSVGElement, box = svg.viewBox.baseVal;
+        var scale = path.getAttribute('vector-effect') === 'non-scaling-stroke' && box && box.width ? svg.getBoundingClientRect().width / box.width : 1;
+        return path.getTotalLength() * scale;
+    }
+
+    /* 3b. Draw strokes on one after another, like a pen: hide each path behind its own dash
+       (length = the path's length), show the part, then slide each dash in at pen speed. */
+    function drawStrokes(part, paths) {
+        paths.forEach(function (path) {
+            var length = screenLength(path);
+            path.style.strokeDasharray = length;
+            path.style.strokeDashoffset = length;
+        });
+        part.classList.add('ink-struck');
+        return paths.reduce(function (previous, path) {
+            return previous.then(function () {
+                if (finished) return null;
+                var length = screenLength(path);
+                return path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+                    { duration: length / PEN_PX_PER_MS, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
+            });
+        }, Promise.resolve()).then(function () {
+            paths.forEach(function (path) {                        // back to a plain path (no dash) for later redraws
+                path.getAnimations().forEach(function (animation) { animation.cancel(); });
+                path.style.strokeDasharray = '';
+                path.style.strokeDashoffset = '';
+            });
+        });
+    }
+
+    /* 3c. Write handwriting in: a clip that opens left to right (wide margins top and bottom so
+       the caret below the line and the tilt aren't cut off). pseudo: '::after' for the stet. */
+    function writeIn(part, element, text, pseudo) {
+        part.classList.add('ink-revealed');
+        if (!element || finished) return Promise.resolve();
+        var options = { duration: Math.min(WRITE_MAX_MS, Math.max(300, text.length * WRITE_MS_PER_CHAR)), easing: 'linear' };
+        if (pseudo) options.pseudoElement = pseudo;
+        return element.animate([{ clipPath: 'inset(-100% 100% -200% -30%)' }, { clipPath: 'inset(-100% -30% -200% -30%)' }],
+            options).finished.catch(function () {});
+    }
+
+    /* One mark, start to finish (3a-c). */
+    function mark(part) {
+        var rect = part.getBoundingClientRect();
+        return beat(REREAD_MS, rect).then(function () {
+            mutter(part.id);
+            if (part.matches('ink-photo')) {
+                return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')))
+                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, note ? note.textContent : ''); });
+            }
+            if (part.matches('.ink-stet')) return writeIn(part, part, 'keep', '::after');
+            return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-squiggle path')))
+                .then(function () { var insert = part.querySelector('ins.ink-insert'); return writeIn(part, insert, insert ? insert.textContent : ''); });
+        }).then(function () { return beat(AFTER_MARK_MS, rect); });
+    }
+
+    /* 5. Everything at once: every mark showing, every running animation done. */
+    function finish() {
+        if (finished) return;
+        finished = true;
+        Array.prototype.forEach.call(intro.querySelectorAll('ink-edit, ink-photo, .ink-stet'), function (part) {
+            part.classList.add('ink-struck', 'ink-revealed');
+        });
+        Array.prototype.forEach.call(intro.querySelectorAll('.ink-squiggle path, .ink-photo-x path'), function (path) {
+            path.getAnimations().forEach(function (animation) { animation.cancel(); });
+            path.style.strokeDasharray = '';
+            path.style.strokeDashoffset = '';
+        });
+        if (cursor) cursor.remove();
+    }
+
+    /* 3. Walk the reading order. */
+    function run() {
+        cursor = document.createElement('span');
+        cursor.className = 'ink-reveal-cursor';
+        cursor.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cursor);
+        var steps = readingOrder();
+        return steps.reduce(function (previous, step) {
+            return previous.then(function () {
+                if (finished) return null;
+                if (step.kind === 'mark') return mark(step.part).catch(function (error) { console.error('[ink-reveal]', error); finish(); });
+                var getRect = step.kind === 'photo' ? function () { return besidePhoto(step.part); } : function () { return wordRect(step); };
+                return untilOnScreen(getRect).then(function () {
+                    var rect = getRect();
+                    moveCursor(rect, step.kind === 'photo' ? intro.querySelector('.text p') : step.node.parentElement);
+                    if (step.kind === 'photo') return mark(step.part);
+                    return beat(WORD_MS, rect);
+                });
+            });
+        }, Promise.resolve()).then(function () {
+            if (finished) return;
+            finished = true;                                       // 6. read everything: blink, fade, go
+            cursor.classList.add('is-done');
+            setTimeout(function () { cursor.remove(); }, 5000);
+        });
+    }
+
+    // 4-5. What the visitor does that the cursor listens to.
+    document.addEventListener('pointermove', function (event) { pointerY = event.clientY; }, { passive: true });
+    intro.addEventListener('pointerdown', finish);                // reaching for an edit: don't make them wait
+    intro.addEventListener('focusin', finish);
+    document.addEventListener('click', function (event) {
+        if (event.target.closest('.ink-publish-run')) finish();
+    }, true);
+
+    /* 1. Settled: loaded, fonts in, and no prompt open (the arrival prompt is a modal <dialog>). */
+    function untilNoDialog() {
+        return new Promise(function (resolve) {
+            (function check() {
+                if (!document.querySelector('dialog[open]')) return resolve();
+                setTimeout(check, 150);
+            }());
+        });
+    }
+    var loaded = document.readyState === 'complete' ? Promise.resolve()
+        : new Promise(function (resolve) { window.addEventListener('load', resolve, { once: true }); });
+    loaded.then(function () { return document.fonts ? document.fonts.ready : null; })
+        .then(function () { return wait(300); })                 // let the font-driven strike redraw land
+        .then(untilNoDialog)
+        .then(function () { return wait(400); })                 // a breath after the prompt closes
+        .then(run);
+}());
