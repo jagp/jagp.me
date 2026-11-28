@@ -61,9 +61,10 @@
             '</span></span>';
     }
 
-    /* A section the 2014 page never had: shown as an ordinary section, no caret, no fold. */
+    /* A section the 2014 page never had: an ordinary section with its title (on the revisions page
+       the title is the fold's label), no caret, no fold. */
     function finalInsert(entry) {
-        return '<section class="banner revision-inserted">' + entry.body + '</section>';
+        return '<section class="banner revision-inserted"><h1>' + escapeText(entry.summary) + '</h1>' + entry.body + '</section>';
     }
 
     var api = {

@@ -51,6 +51,7 @@ test('a hostile reason stays inside its attribute', () => {
     assert.doesNotMatch(out, /<b>/);
 });
 
-test('finalInsert is the inserted section, open, with no caret', () => {
-    assert.equal(InkFinal.finalInsert({ body: '<p>Hi</p>' }), '<section class="banner revision-inserted"><p>Hi</p></section>');
+test('finalInsert is the inserted section, titled, with no caret or fold', () => {
+    assert.equal(InkFinal.finalInsert({ summary: 'Since 2014', body: '<p>Hi</p>' }),
+        '<section class="banner revision-inserted"><h1>Since 2014</h1><p>Hi</p></section>');
 });
