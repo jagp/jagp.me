@@ -41,11 +41,14 @@
 
     function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
-    /* Is the pen's own font actually in use? If the browser fell back to another font (a stale
-       cached page, a blocked font request), the traced strokes wouldn't match the letters they
+    /* Is the pen's own font actually in use, for this element? Its font stack must name it first,
+       and the font must have loaded. If the browser fell back to another font (a stale cached
+       page or stylesheet, a blocked font request), the traced strokes wouldn't match the letters they
        hand over to, so the text just appears instead. (Seen 2026-11-27: Segoe Print, the next
        font in --ink-font, showing up bigger and higher than the strokes.) */
-    function fontLoaded() {
+    function fontLoaded(element) {
+        var stack = getComputedStyle(element).fontFamily;          // a stale stylesheet can still name an older font first
+        if (stack.replace(/["']/g, '').split(',')[0].trim() !== 'Shadows Into Light') return false;
         var found = false;
         if (document.fonts) document.fonts.forEach(function (face) {    // a set, not a list: forEach, not some()
             if (face.family.replace(/["']/g, '') === 'Shadows Into Light' && face.status === 'loaded') found = true;
@@ -132,7 +135,7 @@
         options = options || {};
         element.classList.add('ink-pen-writing');                      // 2. right away, so the finished text never flashes
         return ready.then(function () {
-            if (!font || !fontLoaded() || !element.textContent.trim()) { element.classList.remove('ink-pen-writing'); return null; }
+            if (!font || !fontLoaded(element) || !element.textContent.trim()) { element.classList.remove('ink-pen-writing'); return null; }
             if (baselineRatio === null) measureBaseline(element);
             var letters = measureLetters(element);
             var svg = document.createElementNS(SVG, 'svg');
