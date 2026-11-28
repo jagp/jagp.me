@@ -1,4 +1,4 @@
-// The draft editor's markup in index.html: the parts the custom elements (js/ink-*.js) bring to life.
+// The draft editor's markup in 2014to2026.html (the revisions page, built by tools/build-pages.js): the parts the custom elements (js/ink-*.js) bring to life.
 // Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md ("The editable parts").
 // The components wrap real markup, so these checks also pin what visitors without JS see.
 'use strict';
@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const { read, pageReferences, NEW_PROJECTS } = require('./helpers');
 
 // The page without its HTML comments (commented-out markup never renders).
-const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 
 /* --- <ink-edit>: one struck 2014 phrase + Jared's red-pen replacement ------------------------ */
 
@@ -68,7 +68,7 @@ test('"I\'d love to work with you." carries the keep mark', () => {
 });
 
 test('the Presently and In the future placeholders name the drafted wording', () => {
-    const page = read('index.html');
+    const page = read('2014to2026.html');
     assert.match(page, /PLACEHOLDER: Presently drafts/);
     assert.match(page, /PLACEHOLDER: "Right now" heading and the social line wording/);
 });
@@ -85,7 +85,7 @@ test('"puzzles" carries the keep mark', () => {
 
 test('the editor loads on Revisions and never on 2014', () => {
     for (const file of ['css/ink-editor.css', 'js/ink-store.js', 'js/ink-edit.js']) {
-        assert.ok(pageReferences('index.html').includes(file), `index.html does not load ${file}`);
+        assert.ok(pageReferences('2014to2026.html').includes(file), `2014to2026.html does not load ${file}`);
     }
     assert.deepEqual(pageReferences('2014/index.html').filter((url) => url.includes('ink-')), []);
 });
@@ -207,7 +207,7 @@ test('the grid is an ink-grid with three add marks', () => {
 });
 
 test('the editor loads the grid script', () => {
-    assert.ok(pageReferences('index.html').includes('js/ink-grid.js'));
+    assert.ok(pageReferences('2014to2026.html').includes('js/ink-grid.js'));
 });
 
 /* --- <ink-publish>: the Publish bar, its call to action, and Reset (batch 3, section 1) -------- */
@@ -240,7 +240,7 @@ test('its call to action points at something that exists on the site', () => {
 });
 
 test('the editor loads the publish script last', () => {
-    const scripts = pageReferences('index.html').filter((url) => /^js\/ink-/.test(url));
+    const scripts = pageReferences('2014to2026.html').filter((url) => /^js\/ink-/.test(url));
     assert.equal(scripts[scripts.length - 1], 'js/ink-publish.js');
     assert.equal(scripts[0], 'js/ink-os.js');          // the OS class is on <html> before any window opens
     assert.equal(scripts[1], 'js/ink-store.js');       // then the store, before every part

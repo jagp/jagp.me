@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
     <link rel="stylesheet" href="css/ink-window.css"> <!-- editor windows in the visitor's OS chrome (js/ink-os.js) -->
     <!-- @end -->
+    <link rel="stylesheet" href="css/finished.css"> <!-- the finished look of every revised part: both pages (single-source design) -->
     <link rel="stylesheet" href="css/ink-repos.css"> <!-- GitHub repo tiles and pop-up slides (js/ink-repos.js) -->
     <!-- @draft -->
     <link rel="stylesheet" href="css/ink-reveal.css"> <!-- TRIAL: the attention cursor's reveal (js/ink-reveal.js) -->
@@ -106,7 +107,7 @@
                     <a class="mode-toggle-stop mode-toggle-pencil" data-stop="revisions" href="2014to2026" aria-label="Revisions"{{current:revisions}}>&#x270E;</a>
                     <span class="mode-toggle-peg" aria-hidden="true"></span>
                 </span>
-                <button type="button" class="mode-toggle-stop" data-stop="2026" aria-controls="mode-toggle-panel">2026</button>
+                <button type="button" class="mode-toggle-stop" data-stop="2026" aria-controls="mode-toggle-panel"{{current:2026}}>2026</button>
             </div>
         </nav><!-- Navbar -->
 

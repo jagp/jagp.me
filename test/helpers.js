@@ -12,10 +12,11 @@ const listFiles = (folder, extension) =>                       // e.g. listFiles
         .filter((name) => name.endsWith(extension))
         .map((name) => `${folder}/${name}`);
 
-/* The site's two pages (see docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Pages and URLs"):
- *   index.html       Revisions, the default page at /
+/* The site's three pages (docs/superpowers/specs/2026-11-28-single-source-design.md, "Addresses"):
+ *   index.html       Refreshed for 2026, the home page at /           (built by tools/build-pages.js)
+ *   2014to2026.html  Collaborative Revision, the draft, at /2014to2026 (built by tools/build-pages.js)
  *   2014/index.html  the 2014 original, frozen at /2014/ */
-const PAGES = ['index.html', '2014/index.html'];
+const PAGES = ['index.html', '2014to2026.html', '2014/index.html'];
 
 /* Every src="..." / href="..." value a page loads or links to.
  *   1. strip HTML comments (commented-out markup is never loaded)

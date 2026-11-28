@@ -1,4 +1,4 @@
-// The Revisions work grid (index.html #work): batch 2a of
+// The Revisions work grid (2014to2026.html #work): batch 2a of
 // docs/superpowers/specs/2026-11-21-revisions-mode-design.md ("Work content (2a)").
 //   - New projects sit at the top, newest first, ahead of the 2014 nine (which stay, in order).
 //   - Each tile opens a Bootstrap modal built exactly like the 2014 ones.
@@ -9,7 +9,7 @@ const assert = require('node:assert/strict');
 const { read, NEW_PROJECTS } = require('./helpers');
 
 // The page without its HTML comments (commented-out markup never renders).
-const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 
 /* Modal ids, top of the grid to the bottom.
  *   NEW_PROJECTS: chosen by Jared 2026-11-21, ordered newest first (DGFW by its 2023 end date)

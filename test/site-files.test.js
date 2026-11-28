@@ -13,9 +13,11 @@ for (const page of PAGES) {
 
     // Bug shipped in 2014: the REM polyfill was linked at a path that didn't exist (404 on every visit).
     test(`${page}: every local file it references exists`, () => {
+        // An extensionless page link ("2014to2026") is served from its .html file, as Cloudflare's
+        // auto-trailing-slash HTML handling and tools/serve.py both do (single-source design, "Addresses").
         const missing = references.filter((url) => !isExternal(url))
             .map((url) => resolveFrom(page, decodeURI(url.split(/[?#]/)[0])))   // relative to the page's own folder
-            .filter((file) => !exists(file));
+            .filter((file) => !exists(file) && !exists(file + '.html'));
         assert.deepEqual(missing, [], `missing files: ${missing.join(', ')}`);
     });
 

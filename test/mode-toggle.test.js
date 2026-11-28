@@ -147,14 +147,14 @@ test('css holds the header shown while header.edition-arrived is set', () => {
 
 // The arrival check in js/mode-toggle.js has to run before the first paint, or the View
 // Transition's "after" picture shows the header hidden and it slides away.
-for (const page of ['index.html', '2014/index.html']) {
+for (const page of ['index.html', '2014to2026.html', '2014/index.html']) {
     test(`${page} loads the toggle script render-blocking`, () => {
         assert.match(read(page), /<script src="(?:\.\.\/)?js\/mode-toggle\.js" defer blocking="render"><\/script>/);
     });
 }
 
 // Each page's markup names its own stop; the CSS rests the peg there and the JS reads it.
-for (const [page, stop] of [['index.html', 'revisions'], ['2014/index.html', '2014']]) {
+for (const [page, stop] of [['index.html', '2026'], ['2014to2026.html', 'revisions'], ['2014/index.html', '2014']]) {
     test(`${page} rests the toggle on its own stop (${stop})`, () => {
         const html = read(page);
         assert.match(html, new RegExp(`class="mode-toggle" data-stop="${stop}"`));

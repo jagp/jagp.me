@@ -1,11 +1,11 @@
-// The Revisions page (index.html): the default page at /.
+// The Revisions page (2014to2026.html, built by tools/build-pages.js), at /2014to2026.
 // Rules from docs/superpowers/specs/2026-11-21-revisions-mode-design.md, "Batch 1".
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { read, pageReferences } = require('./helpers');
 
-const html = read('index.html');
+const html = read('2014to2026.html');
 
 // Batch 1 removed the headshot; the draft editor brings it back under a red X (js/ink-photo.js).
 test('revisions page shows the 2014 headshot under a red X', () => {
@@ -13,7 +13,7 @@ test('revisions page shows the 2014 headshot under a red X', () => {
 });
 
 test('revisions page loads css/revisions.css', () => {
-    assert.ok(pageReferences('index.html').includes('css/revisions.css'));
+    assert.ok(pageReferences('2014to2026.html').includes('css/revisions.css'));
 });
 
 // New sections open from a red proofreader's caret; the styles live in css/revisions.css.

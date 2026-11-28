@@ -6,7 +6,7 @@
 //
 // What it does:
 //   1. asks the GitHub API for the user's public repos (unauthenticated: 60 requests an hour is plenty)
-//   2. drops forks, archived repos, and every repo the hand-made grid in index.html already shows
+//   2. drops forks, archived repos, and every repo the hand-made grid already shows (read from 2014to2026.html, which carries all 15 tiles; index.html shows only the listed ones)
 //      (js/ink-repos.js cleanRepos + gridRepoNames, the same rules the browser uses)
 //   3. fetches each remaining repo's README from raw.githubusercontent.com and keeps its opening
 //      lines (readmeExcerpt) for the pop-up's terminal slide
@@ -25,7 +25,7 @@ const headers = { 'User-Agent': 'site-snapshot', Accept: 'application/vnd.github
 // 1-2.
 const response = await fetch(`https://api.github.com/users/${OWNER}/repos?per_page=100&type=owner&sort=created`, { headers });
 if (!response.ok) throw new Error(`GitHub said ${response.status}: ${await response.text()}`);
-const exclude = gridRepoNames(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'));
+const exclude = gridRepoNames(fs.readFileSync(path.join(ROOT, '2014to2026.html'), 'utf8'));
 const repos = cleanRepos(await response.json(), exclude);
 
 // 3.

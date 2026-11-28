@@ -9,11 +9,13 @@ const { read } = require('./helpers');
 const MEASUREMENT_ID = 'G-L3YDQWWWTS';
 const LOADER_URL = `https://www.googletagmanager.com/gtag/js?id=${MEASUREMENT_ID}`;
 
-const html = read('index.html');
+// Every page carries the tag (single-source plan, Task 4: all three pages, not one).
+for (const page of require('./helpers').PAGES) {
+const html = read(page);
 const head = html.slice(html.indexOf('<head>'), html.indexOf('</head>'));
 const headWithoutComments = head.replace(/<!--[\s\S]*?-->/g, '');
 
-test('gtag.js loader is in <head>, async, with the measurement ID', () => {
+test(`${page}: gtag.js loader is in <head>, async, with the measurement ID`, () => {
     const loader = headWithoutComments.match(/<script\b[^>]*\bsrc="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=([^"]+)"[^>]*>/);
     assert.ok(loader, 'no gtag.js <script src> found in <head>');
     assert.equal(loader[1], MEASUREMENT_ID);
@@ -25,13 +27,13 @@ test('gtag.js loader is in <head>, async, with the measurement ID', () => {
 
 // Bug shipped until 2026: the page still ran the old Universal Analytics tag (analytics.js,
 // UA-23040358-1). Google shut UA down in July 2023, so the site recorded nothing for years.
-test('no legacy Universal Analytics tag (analytics.js / UA- IDs)', () => {
+test(`${page}: no legacy Universal Analytics tag (analytics.js / UA- IDs)`, () => {
     assert.doesNotMatch(headWithoutComments, /analytics\.js|['"]UA-\d+-\d+['"]/);
 });
 
 // Run the inline snippet in a sandbox and check what it queues for gtag.js to send.
 // A typo in the ID or a missing config call would silently record nothing in GA.
-test('inline gtag snippet queues js + config for the measurement ID', () => {
+test(`${page}: inline gtag snippet queues js + config for the measurement ID`, () => {
     const inline = [...headWithoutComments.matchAll(/<script>([\s\S]*?)<\/script>/g)]
         .map((match) => match[1])
         .find((code) => code.includes('gtag('));
@@ -53,6 +55,7 @@ test('inline gtag snippet queues js + config for the measurement ID', () => {
     assert.ok(calls[0][1] instanceof Date);
     assert.deepEqual(calls[1], ['config', MEASUREMENT_ID]);
 });
+}
 
 // Live check: the ID belongs to a real GA4 property. Google answers 200 for ANY well-formed
 // ID (a made-up one included) and echoes it back in the script, so the status code and a bare

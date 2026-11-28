@@ -50,7 +50,7 @@ test('mergeRepos keeps the snapshot and appends only new live repos', () => {
 });
 
 test('gridRepoNames finds every repo the grid already shows, plus the aliased ones', () => {
-    const names = repos.gridRepoNames(read('index.html'));
+    const names = repos.gridRepoNames(read('2014to2026.html'));
     for (const name of ['omnilog', 'cc-gitflow-regulator', 'claude-tui-dashboard', 'pfa-img.com', 'jagp.me', 'physicaltherapist-vite-site']) {
         assert.ok(names.includes(name), `${name} missing`);
     }
@@ -72,7 +72,7 @@ test('the snapshot holds the repos the grid does not already show', () => {
     require('../js/github-snapshot.js');
     const names = global.window.GitHubSnapshot.repos.map((repo) => repo.name);
     delete global.window;
-    const grid = repos.gridRepoNames(read('index.html'));
+    const grid = repos.gridRepoNames(read('2014to2026.html'));
     assert.ok(names.length > 0);
     for (const name of names) assert.ok(!grid.includes(name), `${name} is already a hand-made tile`);
 });

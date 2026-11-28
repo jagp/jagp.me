@@ -62,29 +62,3 @@ test('the 2026 grid shows the listed tiles, newest first, and no others', () => 
 test('drafted copy is reported by name', () => {
     assert.deepEqual(build.drafted(data).sort(), ['line-3-end', 'since-2014']);
 });
-
-/* --- One-off (deleted in Task 4): the draft markup equals today's page, part by part ---------
-   Compared with HTML comments removed and whitespace collapsed (comments inside parts are not
-   data). The two deliberate changes are applied to "today" first: the Claude-drafted line 3
-   ending and the Since 2014 body. */
-const today = read('index.html');
-const normal = (html) => html.replace(/<!--[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
-const todayPart = {
-    edit: (id) => today.match(new RegExp(`<ink-edit id="${id}"[\\s\\S]*?</ink-edit>`))[0],
-    choice: (id) => today.match(new RegExp(`<ink-choice id="${id}">[\\s\\S]*?</ink-choice>`))[0],
-    photo: () => today.match(/<ink-photo id="headshot">[\s\S]*?<\/ink-photo>/)[0],
-    grid: () => today.match(/<ink-grid id="work-list">[\s\S]*?<\/ink-grid>/)[0],
-    tiles: () => (today.match(/<figure class="col-xs-12 col-sm-6 col-lg-4" data-ink-tile=[\s\S]*?<\/figure>/g) || []).join(''),
-    social: () => today.match(/<ink-social id="social">[\s\S]*?<\/ink-social>/)[0],
-};
-for (const [id, entry] of Object.entries(data.revisions)) {
-    if (!todayPart[entry.kind] || entry.drafted) continue;          // stet and insert are checked below; drafted copy changed on purpose
-    test(`one-off: ${id} renders as today's markup`, () => {
-        assert.equal(normal(build.renderDraft(id, entry, data)), normal(todayPart[entry.kind](id)));
-    });
-}
-test('one-off: the stets and the drafted line 3 ending render in today\'s shape', () => {
-    assert.equal(build.renderDraft('stet-puzzles', data.revisions['stet-puzzles'], data), '<span class="ink-stet">puzzles</span>');
-    assert.equal(normal(build.renderDraft('line-3-end', data.revisions['line-3-end'], data)),
-        normal(todayPart.edit('line-3-end').replace('(...)', 'turning messy processes into systems people can run')));
-});

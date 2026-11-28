@@ -12,7 +12,7 @@ const REASONS = {
     tumblr: "RIP Tumblr 8'(",
     instagram: 'yawn zzzz',
 };
-const html = read('index.html').replace(/<!--[\s\S]*?-->/g, '');
+const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 const row = (html.match(/<ink-social id="social">[\s\S]*?<\/ink-social>/) || [''])[0];
 const archive = read('2014/index.html').replace(/<!--[\s\S]*?-->/g, '');
 const archiveRow = (archive.match(/<section class="socialmedia banner" id="contact">[\s\S]*?<\/section>/) || [''])[0];
@@ -47,7 +47,7 @@ test('GitHub, LinkedIn and email still link out', () => {
 });
 
 test('the old "correction pending (Twitter bird, old LinkedIn URL)" note is resolved', () => {
-    assert.doesNotMatch(read('index.html'), /correction pending \(Twitter bird/);
+    assert.doesNotMatch(read('2014to2026.html'), /correction pending \(Twitter bird/);
 });
 
 test('the 2014 archive gains the four closed accounts, disabled, and keeps Twitter live', () => {
