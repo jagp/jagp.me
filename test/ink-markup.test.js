@@ -20,6 +20,13 @@ test('the intro, subtitle, Presently and In the future edits are ink-edit parts 
             'presently-sub', 'future-head', 'future-social']);
 });
 
+// Jared, 2026-11-28: the first role is struck as "a front-end developer", and the first two
+// revisions swap (full-stack developer first, AI consultant second).
+test('the intro roles read front-end -> full-stack developer, then writer -> AI consultant', () => {
+    assert.match(html, /<ink-edit id="role-1" kind="word"><del class="ink-strike">a front-end developer<\/del><ins class="ink-insert">a full-stack developer<\/ins><\/ink-edit>/);
+    assert.match(html, /<ink-edit id="role-2" kind="word"><del class="ink-strike">writer<\/del><ins class="ink-insert">an AI consultant<\/ins><\/ink-edit>/);
+});
+
 /* --- Red-pen marks on "Presently" and "In the future" (batch 3 section 14, batch 4) ---------- */
 
 test('the Presently subtitle and In the future edits have the right kinds', () => {

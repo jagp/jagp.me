@@ -4,7 +4,7 @@
  * Markup (index.html), which is also what visitors without JS see:
  *     <ink-edit id="role-2" kind="word">
  *         <del class="ink-strike">writer</del>                    layer 1: the 2014 original, never editable
- *         <ins class="ink-insert">full stack developer</ins>      layer 2: Jared's edit, the visitor may override it
+ *         <ins class="ink-insert">a full-stack developer</ins>    layer 2: Jared's edit, the visitor may override it
  *     </ink-edit>
  *   kind      "word" or "line": which length cap and clean-up applies (js/ink-store.js LIMITS)
  *   readonly  the edit still publishes, but nobody can change it (the subtitle and "Presently")
