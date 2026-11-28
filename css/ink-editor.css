@@ -449,33 +449,65 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 .ink-arrows path { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 .ink-arrows .ink-arrow-shaft { stroke-dasharray: 6 5; }
 
-/* The "Add work" window (js/ink-grid.js): the shared OS frame (css/ink-window.css) holding one
-   list of every work item; items already on the list are greyed with a check, not hidden. */
-.ink-work-picker { width: min(44rem, 94vw); }
-.ink-work-picker .ink-window-body { padding: .35rem; max-height: min(60vh, 32rem); overflow: auto; }
-.ink-work-items { display: flex; flex-direction: column; }
+/* The project picker (js/ink-grid.js buildMenu): the shared OS frame (css/ink-window.css), titled
+   with what it's for, a line of instructions, then a table-like list with headings:
+       Project | What it is (up to 4 lines) | Links | Add / On the grid
+   The head row and every item share one column template (--ink-work-cols), so they line up.
+   Names are regular weight (Jared, 2026-11-28: the bold looked "very weird"); projects already
+   on the grid are greyed, with a checked, inert "On the grid" in place of "Add". */
+/* .ink-window.: outranks the frame's own width (css/ink-window.css loads after this file). */
+.ink-window.ink-work-picker { --ink-work-cols: 8.5rem 1fr 5rem 7rem; width: min(52rem, 94vw); }
+.ink-work-picker .ink-window-body { padding: 0; max-height: min(66vh, 36rem); overflow: auto; }
+.ink-work-intro { margin: 0; padding: .7rem .9rem; color: #444; font-size: .9rem; }
+.ink-work-head,
 .ink-work-item {
     display: grid;
-    grid-template-columns: minmax(7rem, 10rem) 1fr auto;
-    gap: .75rem;
-    align-items: baseline;
-    padding: .45rem .6rem;
-    border: 0;
+    grid-template-columns: var(--ink-work-cols);
+    gap: .9rem;
+    padding: .55rem .9rem;
+}
+.ink-work-head {
+    position: sticky;                              /* the headings stay put while the list scrolls */
+    top: 0;
+    z-index: 1;
+    padding-block: .35rem;
+    border-block: 1px solid #e0e0e0;
+    background: #f6f6f6;
+    color: #555;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .03em;
+    text-transform: uppercase;
+}
+.ink-work-items { display: flex; flex-direction: column; }
+.ink-work-item { align-items: start; border-bottom: 1px solid #efefef; color: #1f1f1f; }
+.ink-work-name { overflow-wrap: anywhere; }
+/* The description: up to 4 lines, then an ellipsis. */
+.ink-work-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; color: #5f5f5f; font-size: .85em; line-height: 1.4; }
+.ink-work-links { display: flex; flex-direction: column; gap: .15rem; font-size: .85em; }
+.ink-work-links a { color: #2f6fd1; }
+.ink-work-add {
+    justify-self: end;
+    padding: .3rem .8rem;
+    border: 1px solid #2f6fd1;
     border-radius: 4px;
-    background: none;
-    color: #1f1f1f;
-    text-align: left;
+    background: #fff;
+    color: #2f6fd1;
+    font-size: .85em;
+    white-space: nowrap;
 }
-.ink-work-item strong { font-weight: 600; overflow-wrap: anywhere; }
-/* The description: up to two lines (about twice the words of one), then an ellipsis. */
-.ink-work-item span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: #6b6b6b; font-size: .85em; }
-@media (max-width: 600px) {                        /* phones: the description goes under the name, full width */
+.ink-work-add:hover,
+.ink-work-add:focus-visible { background: #2f6fd1; color: #fff; }
+.ink-work-item.is-listed { color: #777; background: #fafafa; }
+.ink-work-item.is-listed .ink-work-add { border-color: transparent; background: none; color: #1a7f37; cursor: default; }
+@media (max-width: 600px) {                        /* phones: name and action on top, then the description and links under them */
+    .ink-work-head { display: none; }
     .ink-work-item { grid-template-columns: 1fr auto; }
-    .ink-work-item span { grid-column: 1 / -1; grid-row: 2; }
+    .ink-work-about,
+    .ink-work-links { grid-column: 1 / -1; }
+    .ink-work-links { flex-direction: row; gap: 1rem; }
+    .ink-work-add { grid-column: 2; grid-row: 1; }
 }
-.ink-work-item em { color: #1a7f37; font-style: normal; font-size: .8em; white-space: nowrap; }
-.ink-work-item:hover:not(.is-listed) { background: #eef4fb; }
-.ink-work-item.is-listed { cursor: default; opacity: .5; }
 
 /* --- <ink-publish>: the Publish bar (js/ink-publish.js) -------------------------------------
 
@@ -582,26 +614,20 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 .socialmedia .social-link > span[class^="icon-"] { margin: 0; }
 .social-svg { width: 2rem; height: 2rem; }
 
-/* Jared's edits in the draft: closed accounts to add, in red ink with a caret under each... */
-.red-ink ins.ink-insert-icon { color: var(--ink); text-decoration: none; }
-.red-ink ins.ink-insert-icon::before {
-    content: "^";
-    position: absolute;
-    left: 50%;
-    top: 100%;
-    translate: -50% -.2em;
-    color: var(--ink);
-    font: 400 1.1rem var(--ink-font);
-}
-/* ...the struck Twitter icon (js/ink-squiggle.js scribbles over its box)... */
+/* Jared's edits in the draft: the accounts to add are written in red as plain words (no icon
+   yet, no caret), on their own line under the 2014 icons, so the 2014 row keeps its own spacing
+   (Jared, 2026-11-28: "stay centered until fully published and icons appear"). The ::after is the
+   line break between the two lines (order 1: after the 2014 icons, before the words). Publish
+   turns each word into its icon, back in the one row (js/ink-social.js publish). */
+.red-ink ins.ink-insert-icon { order: 2; color: var(--ink); text-decoration: none; }
+.red-ink ins.ink-insert-icon > svg { display: none; }
+.red-ink .ink-social-plus { order: 2; }
+.red-ink .social-row::after { content: ""; order: 1; flex-basis: 100%; }
+body.ink-published .social-row::after { content: none; }
+.socialmedia .ink-icon-label { color: var(--ink); font: 400 1.5rem/1 var(--ink-font); }   /* .socialmedia: outranks the 2014 white for every .socialmedia span */
+/* ...and the struck Twitter icon (js/ink-squiggle.js scribbles over its box); its reason is in
+   its tooltip only. */
 .red-ink del.ink-strike-box { text-decoration: none; }
-/* ...and the margin note giving Twitter's reason. */
-.red-ink .social-note {
-    margin: .4rem 0 0;
-    color: var(--ink);
-    font: 400 1.2rem var(--ink-font);
-    rotate: -1.5deg;
-}
 /* A visitor's added icon: its remove "x" sits at the top right. */
 .ink-insert-icon .ink-list-remove { position: absolute; top: -.6rem; right: -.9rem; font-size: 1.1rem; }
 .ink-social-plus { width: 2.5rem; height: 2.5rem; font-size: 2.6rem; }

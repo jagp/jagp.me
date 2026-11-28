@@ -11,7 +11,6 @@
  *                  data-disabled-reason="...">...</ins>               Jared's edit: closed accounts to add
  *             <button class="ink-plus ink-social-plus ink-note">+</button>    the visitor's way in
  *         </div>
- *         <p class="ink-note social-note">...</p>                     Jared's margin note
  *     </ink-social>
  * The visitor's links (store `social`, js/ink-store.js) are drawn in red ink before the +.
  *
@@ -119,6 +118,9 @@
                 var item = el('ins', 'social-link ink-insert-icon is-visitor');
                 if (link.disabled) item.dataset.disabledReason = link.reason || 'Disabled';
                 item.innerHTML = iconSvg(icon.id);
+                var written = el('span', 'ink-icon-label', icon.label.toLowerCase());   // in the draft, the word shows, not the icon (css/ink-editor.css)
+                written.setAttribute('aria-hidden', 'true');
+                item.appendChild(written);
                 item.appendChild(label(icon.label + (link.disabled ? ' (disabled)' : ': ' + link.url)));
                 var remove = el('button', 'ink-list-remove ink-note', '\u00D7');
                 remove.type = 'button';

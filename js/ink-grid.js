@@ -14,7 +14,7 @@
  *
  * What it does:
  *   1. renders the list, each item with a strike button that takes it off
- *   2. any + opens one menu of the projects not on the list; picking one adds it to the end
+ *   2. any + opens one picker of every project (Add, or already On the grid); adding one puts it at the end
  *   3. publish(animate) -> the listed projects' tiles appear, always in the grid's own
  *      (newest first) order, whatever order the list was built in; the list and marks go
  * Every tile and its modal already exist in the page: Publish only un-hides them. */
@@ -64,8 +64,29 @@
         };
     }
 
+    /* The picker's Links column: from the links in a project's pop-up, at most one of each kind,
+       labelled, in this order:
+         GitHub Pages   a *.github.io address (the project's own published page)
+         Live site      any other web address
+         GitHub         a github.com address (the code)
+       Anything that isn't a web address (#anchors, mailto:) is left out. */
+    var LINK_KINDS = ['GitHub Pages', 'Live site', 'GitHub'];
+    function projectLinks(hrefs) {
+        var byKind = {};
+        hrefs.forEach(function (href) {
+            var match = /^https?:\/\/([^\/:?#]+)/i.exec(href);
+            if (!match) return;
+            var host = match[1].toLowerCase();
+            var kind = /\.github\.io$/.test(host) ? 'GitHub Pages' : host === 'github.com' ? 'GitHub' : 'Live site';
+            if (!byKind[kind]) byKind[kind] = href;                // the first of each kind
+        });
+        return LINK_KINDS.filter(function (kind) { return byKind[kind]; }).map(function (kind) {
+            return { label: kind, href: byKind[kind] };
+        });
+    }
+
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { orderTiles: orderTiles, listPlacement: listPlacement };   // Node (test/ink-grid.test.js): the pure pieces only
+        module.exports = { orderTiles: orderTiles, listPlacement: listPlacement, projectLinks: projectLinks };   // Node (test/ink-grid.test.js): the pure pieces only
         return;
     }
 
@@ -239,25 +260,38 @@
             if (this.placeSoon) this.placeSoon();             // the list's height changed: redraw the arrows
         }
 
-        /* 2. The picker: one "Add work" window (js/ink-os.js frame, modal) shared by all three +s.
+        /* 2. The picker: one window (js/ink-os.js frame, modal) shared by all three +s, saying what
+         *    it's for (Jared, 2026-11-28: "Add work" wasn't intuitive). A table-like list:
+         *        Project | What it is | Links | (Add / On the grid)
          *   - lists EVERY work item, newest first: Jared's hand-made projects and the GitHub repos
-         *     (js/ink-repos.js), each with its name and a one-line description (the first line of
-         *     its pop-up)
-         *   - items already on the list stay in it, greyed with a check and "on the list", so the
-         *     visitor sees the whole catalogue; they're aria-disabled (still focusable, so a screen
-         *     reader hears why) and do nothing when picked
-         *   - picking an available item adds it to the end of the list and closes the window;
-         *     closing in any way returns focus to the + that opened it */
+         *     (js/ink-repos.js), each with its name, up to 4 lines of its pop-up's first paragraph,
+         *     and its web links (projectLinks above)
+         *   - each row's last column is its one action: "Add" for a project not on the grid yet;
+         *     "On the grid" (with a check, aria-disabled, does nothing) for one that is. The links
+         *     are separate (a link can't sit inside a button), and open in a new tab
+         *   - adding a project puts it at the end of the list and closes the window; closing in
+         *     any way returns focus to the + that opened it */
         buildMenu() {
             var self = this;
-            var frame = window.InkOS.frame('Add work', { closeLabel: 'Cancel' });
+            var frame = window.InkOS.frame('Choose projects for the homepage grid', { closeLabel: 'Cancel' });
             this.menu = frame.root;
             this.menu.classList.add('ink-work-picker');
+            var intro = document.createElement('p');
+            intro.className = 'ink-work-intro';
+            intro.textContent = 'Pick the projects you want featured in the work grid on the homepage. Projects already on the grid are checked.';
+            var head = document.createElement('div');
+            head.className = 'ink-work-head';
+            head.setAttribute('aria-hidden', 'true');                  // the headings are visual; each row's controls are labelled
+            ['Project', 'What it is', 'Links', ''].forEach(function (heading) {
+                var cell = document.createElement('span');
+                cell.textContent = heading;
+                head.appendChild(cell);
+            });
             this.menuList = document.createElement('div');
             this.menuList.className = 'ink-work-items';
-            this.menuList.setAttribute('role', 'group');
-            this.menuList.setAttribute('aria-label', 'Work');
-            frame.body.appendChild(this.menuList);
+            this.menuList.setAttribute('role', 'list');
+            this.menuList.setAttribute('aria-label', 'Projects');
+            frame.body.append(intro, head, this.menuList);
             var cancel = document.createElement('button');
             cancel.type = 'button';
             cancel.textContent = 'Cancel';
@@ -270,11 +304,23 @@
             });
         }
 
-        /* The first line of a tile's pop-up: its one-line description in the picker. */
-        description(id) {
+        /* A tile's pop-up (the Bootstrap modal its thumbnail opens), or null. */
+        popup(id) {
             var link = this.tiles[this.markupOrder.indexOf(id)].querySelector('a[href^="#"]');
-            var first = link && document.querySelector(link.getAttribute('href') + ' .modal-body p');
+            return link ? document.querySelector(link.getAttribute('href')) : null;
+        }
+
+        /* The first paragraph of a tile's pop-up: its description in the picker (CSS shows up to 4 lines). */
+        description(id) {
+            var popup = this.popup(id), first = popup && popup.querySelector('.modal-body p');
             return first ? first.textContent.replace(/\s+/g, ' ').trim() : '';
+        }
+
+        /* The web links in a tile's pop-up, one of each kind (projectLinks). */
+        links(id) {
+            var popup = this.popup(id);
+            if (!popup) return [];
+            return projectLinks(Array.prototype.map.call(popup.querySelectorAll('a[href]'), function (anchor) { return anchor.getAttribute('href'); }));
         }
 
         openMenu(plus) {
@@ -285,31 +331,48 @@
             }));
             this.menuList.replaceChildren.apply(this.menuList, newestFirst.map(function (id) {
                 var listed = list.indexOf(id) !== -1;
-                var entry = document.createElement('button');
-                entry.type = 'button';
+                var entry = document.createElement('div');
                 entry.className = listed ? 'ink-work-item is-listed' : 'ink-work-item';
-                var name = document.createElement('strong');
+                entry.setAttribute('role', 'listitem');
+                var name = document.createElement('span');
+                name.className = 'ink-work-name';
                 name.textContent = self.shorthand(id);
                 var about = document.createElement('span');
+                about.className = 'ink-work-about';
                 about.textContent = self.description(id);
-                entry.append(name, about);
+                var links = document.createElement('span');
+                links.className = 'ink-work-links';
+                self.links(id).forEach(function (link) {
+                    var anchor = document.createElement('a');
+                    anchor.href = link.href;
+                    anchor.target = '_blank';
+                    anchor.rel = 'noopener';
+                    anchor.textContent = link.label;
+                    anchor.setAttribute('aria-label', link.label + ': ' + self.shorthand(id) + ' (opens in a new tab)');
+                    links.appendChild(anchor);
+                });
+                var action = document.createElement('button');
+                action.type = 'button';
+                action.className = 'ink-work-add';
                 if (listed) {
-                    entry.setAttribute('aria-disabled', 'true');
-                    var tag = document.createElement('em');
-                    tag.textContent = '\u2713 on the list';
-                    entry.appendChild(tag);
+                    action.textContent = '\u2713 On the grid';
+                    action.setAttribute('aria-disabled', 'true');      // still focusable, so a screen reader hears why
+                    action.setAttribute('aria-label', self.shorthand(id) + ' is already on the grid');
                 } else {
-                    entry.addEventListener('click', function () {
+                    action.textContent = 'Add';
+                    action.setAttribute('aria-label', 'Add ' + self.shorthand(id) + ' to the grid');
+                    action.addEventListener('click', function () {
                         self.save(self.currentList().concat(id));   // added to the end of the list
                         self.menu.close();
                     });
                 }
+                entry.append(name, about, links, action);
                 return entry;
             }));
             this.opener = plus;
             plus.setAttribute('aria-expanded', 'true');
             this.menu.showModal();
-            var first = this.menuList.querySelector('.ink-work-item:not(.is-listed)') || this.menuList.querySelector('button');
+            var first = this.menuList.querySelector('.ink-work-item:not(.is-listed) .ink-work-add') || this.menuList.querySelector('.ink-work-add');
             if (first) first.focus();
         }
 

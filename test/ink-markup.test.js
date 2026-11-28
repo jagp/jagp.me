@@ -157,6 +157,25 @@ const tiles = [...html.matchAll(/<figure class="[^"]*" data-ink-tile="([^"]+)" d
 const listItems = [...((html.match(/<ol class="ink-list ink-note">([\s\S]*?)<\/ol>/) || [])[1] || '')
     .matchAll(/<li data-project="([^"]+)">[^<]+<\/li>/g)].map((match) => match[1]);
 
+/* --- <ink-social>: the social row (batch 3; Jared's 2026-11-28 notes) ------------------------ */
+
+const social = (html.match(/<ink-social id="social">[\s\S]*?<\/ink-social>/) || [''])[0];
+
+test('the social row has no note under it: Twitter\'s reason lives only in its tooltip', () => {
+    assert.doesNotMatch(social, /social-note/);
+    assert.match(social, /<del class="social-link ink-strike ink-strike-box" data-network="twitter" data-disabled-reason="[^"]+">/);
+});
+
+// Jared: "the ones in red should just be written labels, words only". The label is real text
+// (not CSS), so the pen can write it one day.
+test('each account Jared adds in red carries a written label', () => {
+    const added = [...social.matchAll(/<ins class="social-link ink-insert-icon" data-network="([a-z]+)"[\s\S]*?<\/ins>/g)];
+    assert.equal(added.length, 4);
+    for (const [markup, network] of added) {
+        assert.match(markup, new RegExp(`<span class="ink-icon-label" aria-hidden="true">${network}</span>`), network);
+    }
+});
+
 test('the 15 new tiles are hidden in the draft, each with a shorthand', () => {
     assert.deepEqual(tiles.map((match) => match[1]), newIds);
 });
@@ -254,12 +273,19 @@ test('every bio version carries a distinct saved time', () => {
 
 /* --- The work picker (batch 3, section 4) ------------------------------------------------------ */
 
-// The per-"+" dropdown and its dead end are gone: every "+" opens one "Add work" window listing
-// every work item, with those already on the list greyed out instead of hidden.
+// The per-"+" dropdown and its dead end are gone: every "+" opens one window listing every work
+// item, with those already on the list greyed out instead of hidden. Its title says what it's
+// for (Jared, 2026-11-28: "Add work" wasn't intuitive).
 test('the work picker replaced the old dropdown menu', () => {
     assert.doesNotMatch(read('css/ink-editor.css'), /\.ink-grid-menu/);
     assert.doesNotMatch(read('js/ink-grid.js'), /Everything is already on the list/);
-    assert.match(read('js/ink-grid.js'), /InkOS\.frame\('Add work'/);
+    assert.match(read('js/ink-grid.js'), /InkOS\.frame\('Choose projects for the homepage grid'/);
+});
+
+test('the work picker shows up to 4 lines about each project, names not bold', () => {
+    const css = read('css/ink-editor.css');
+    assert.match(css, /\.ink-work-about \{[^}]*-webkit-line-clamp: 4;/);
+    assert.doesNotMatch(css, /\.ink-work-name \{[^}]*font-weight: (6|7)00/);
 });
 
 // Phones lay the page out at their own width (batch 3, section 5), so the list can move below the

@@ -47,3 +47,20 @@ test('alongside, the grid stops short of the list', () => {
     const placement = grid.listPlacement({ viewport: 1280, container: 1170 });
     assert.ok(1170 - 15 - placement.gridPad <= placement.listLeft - 20);
 });
+
+// The work picker's Links column (Jared, 2026-11-28: "maybe even including a link to the github
+// pages"): the web links in a project's pop-up, one per kind, Pages and live sites before code.
+test('projectLinks keeps one web link of each kind, labelled, Pages and live sites first', () => {
+    assert.deepEqual(grid.projectLinks([
+        'https://github.com/jagp/omnilog', '#top', 'mailto:me@example.com',
+        'https://github.com/jagp/omnilog/issues', 'https://jagp.github.io/omnilog/', 'http://example.com/menu',
+    ]), [
+        { label: 'GitHub Pages', href: 'https://jagp.github.io/omnilog/' },
+        { label: 'Live site', href: 'http://example.com/menu' },
+        { label: 'GitHub', href: 'https://github.com/jagp/omnilog' },
+    ]);
+});
+
+test('projectLinks gives nothing for a project with no web links', () => {
+    assert.deepEqual(grid.projectLinks(['#modal', 'mailto:x@example.com']), []);
+});
