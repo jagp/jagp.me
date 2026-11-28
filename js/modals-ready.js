@@ -12,7 +12,16 @@
     'use strict';
     // A pop-up already opened by :target (a tile clicked while jQuery was still loading) would vanish
     // the moment the flag turns the fallback off, so the flag waits for a page with no pop-up open.
+    if (!(window.jQuery && window.jQuery.fn && window.jQuery.fn.modal)) return;     // no Bootstrap: the fallback stays on
+    // Loaded onto a pop-up's address (a shared link, or a tile clicked while jQuery was still
+    // loading): Bootstrap opens that pop-up itself, so it doesn't vanish when the fallback turns off
+    // and it gets Bootstrap's own Close button. (The fallback's Close link can't be used here: the
+    // 2014 smooth-scroll script cancels clicks on links to #work once jQuery is running.)
     var hash = window.location.hash;
-    var openByAddress = /^#[\w-]+$/.test(hash) && document.querySelector(hash + '.modal');
-    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.modal && !openByAddress) document.documentElement.classList.add('modals-ready');
+    var popup = /^#[\w-]+$/.test(hash) ? document.querySelector(hash + '.modal') : null;
+    document.documentElement.classList.add('modals-ready');
+    if (popup) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);   // :target is no longer needed
+        window.jQuery(popup).modal('show');
+    }
 }());

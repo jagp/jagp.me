@@ -89,8 +89,8 @@ test('every project pop-up can be closed without JavaScript', () => {
 /* --- The final review's minors (2026-11-28) ------------------------------------------------- */
 
 // Minor 3: a pop-up already opened by :target (a click while jQuery was still loading) must not
-// vanish when Bootstrap arrives, so the flag isn't set while the address targets a pop-up.
-test('js/modals-ready.js leaves the fallback on while a pop-up is open by its address', () => {
+// vanish when Bootstrap arrives (see the follow-up below for how).
+test('js/modals-ready.js looks for a pop-up open by its address', () => {
     assert.match(read('js/modals-ready.js'), /location\.hash/);
     assert.match(read('js/modals-ready.js'), /\.modal/);
 });
@@ -111,4 +111,10 @@ test('the call to action is written once, in the build, not twice in the templat
 // Minor 7: a deploy from this machine must not upload the untracked design-tool folder.
 test('.assetsignore keeps the design-tool folder off the site', () => {
     assert.ok(read('.assetsignore').split(/\r?\n/).map((line) => line.trim()).includes('.impeccable'));
+});
+
+// Follow-up to minor 3 (verifier, c6229be): loaded onto a pop-up's address with Bootstrap working,
+// Bootstrap opens that pop-up itself, so it has Bootstrap's Close and the fallback turns off at once.
+test('js/modals-ready.js hands a pop-up opened by its address to Bootstrap', () => {
+    assert.match(read('js/modals-ready.js'), /\.modal\('show'\)/);
 });
