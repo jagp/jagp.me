@@ -85,3 +85,30 @@ test('every project pop-up can be closed without JavaScript', () => {
     assert.match(css, /html:not\(\.modals-ready\) \.modal-fallback-close \{ display: inline-block; \}/);
     assert.match(css, /html:not\(\.modals-ready\) \.modal \[data-dismiss="modal"\] \{ display: none; \}/);
 });
+
+/* --- The final review's minors (2026-11-28) ------------------------------------------------- */
+
+// Minor 3: a pop-up already opened by :target (a click while jQuery was still loading) must not
+// vanish when Bootstrap arrives, so the flag isn't set while the address targets a pop-up.
+test('js/modals-ready.js leaves the fallback on while a pop-up is open by its address', () => {
+    assert.match(read('js/modals-ready.js'), /location\.hash/);
+    assert.match(read('js/modals-ready.js'), /\.modal/);
+});
+
+// Minor 4: the repo-tile styles are for tiles only the revisions page can have.
+test('the 2026 page does not load the repo-tile stylesheet', () => {
+    assert.ok(!home.includes('css/ink-repos.css'));
+    assert.ok(draft.includes('css/ink-repos.css'));
+});
+
+// Minor 5: the call to action's words live in one place (tools/build-pages.js CTA).
+test('the call to action is written once, in the build, not twice in the template', () => {
+    assert.doesNotMatch(read('src/page.html'), /Meet me!/);
+    assert.match(read('index.html'), /<a class="site-cta" href="#contact">Meet me!<\/a>/);
+    assert.match(read('2014to2026.html'), /<ink-publish data-cta-label="Meet me!" data-cta-href="#contact">/);
+});
+
+// Minor 7: a deploy from this machine must not upload the untracked design-tool folder.
+test('.assetsignore keeps the design-tool folder off the site', () => {
+    assert.ok(read('.assetsignore').split(/\r?\n/).map((line) => line.trim()).includes('.impeccable'));
+});

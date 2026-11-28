@@ -31,8 +31,7 @@ test('the data\'s 15 tiles are the new projects, in Jared\'s order', () => {
 
 // The pages declare no charset, so everything that ends up in them stays pure ASCII (plan minor).
 for (const file of ['index.html', '2014to2026.html', 'content/revisions.js', 'tools/build-pages.js', 'js/ink-final.js', 'src/page.html']) {
-    test(`${file} is pure ASCII outside the 2014 project pop-ups`, () => {
-        const outsidePopups = read(file).replace(/<h4>Lighthouse 30s → 90s<\/h4>|alt="Lighthouse[^"]*"/g, '');
-        assert.doesNotMatch(outsidePopups, /[^\x00-\x7e]/);
+    test(`${file} is pure ASCII`, () => {
+        assert.doesNotMatch(read(file), /[^\x00-\x7e]/);   // write any other character as an entity, e.g. &rarr;
     });
 }

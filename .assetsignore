@@ -24,6 +24,7 @@ docs
 tools
 src
 content
+.impeccable
 .superpowers
 VERSION
 .playwright-mcp

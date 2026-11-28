@@ -36,7 +36,9 @@
     <!-- @end -->
     <link rel="stylesheet" href="css/mode-chooser.css"> <!-- the arrival chooser of the three modes (js/mode-chooser.js), both pages -->
     <link rel="stylesheet" href="css/finished.css"> <!-- the finished look of every revised part: both pages (single-source design) -->
+    <!-- @draft -->
     <link rel="stylesheet" href="css/ink-repos.css"> <!-- GitHub repo tiles and pop-up slides (js/ink-repos.js) -->
+    <!-- @end -->
     <!-- @draft -->
     <link rel="stylesheet" href="css/ink-reveal.css"> <!-- TRIAL: the attention cursor's reveal (js/ink-reveal.js) -->
     <!-- Before first paint: the marks start hidden for the attention cursor to reveal, unless the
@@ -1344,10 +1346,10 @@
                                             <div class="item">
                                                  <div class="row">
                                                       <div class="col-md-6 element-image-holder">
-                                                           <img loading="lazy" src="img/elements/dgfw-2.png" alt="Lighthouse 30s → 90s"/>
+                                                           <img loading="lazy" src="img/elements/dgfw-2.png" alt="Lighthouse 30s &rarr; 90s"/>
                                                       </div>
                                                       <div class="col-md-6">
-                                                           <h4>Lighthouse 30s → 90s</h4>
+                                                           <h4>Lighthouse 30s &rarr; 90s</h4>
                                                            <p>Out of the box, before any per-site tuning.</p>
                                                       </div>
                                                  </div>
@@ -2385,9 +2387,9 @@
     <!-- Publish (js/ink-publish.js): plays every edit on the page into place, section by section,
          then becomes a call to action. Hidden until the script defines it (css/ink-editor.css), so
          visitors without JS simply see the draft. -->
-    <!-- PLACEHOLDER: call to action. Jared picks newsletter signup or "Meet me!" to a contact page;
+    <!-- PLACEHOLDER: call to action (tools/build-pages.js CTA). Jared picks newsletter signup or a "meet me" contact page;
          neither page exists yet, so it points at the contact section for now. -->
-    <ink-publish data-cta-label="Meet me!" data-cta-href="#contact">
+    <ink-publish data-cta-label="{{cta-label}}" data-cta-href="{{cta-href}}">
         <span class="ink-publish-status">Unsaved draft</span>
         <a href="#" class="ink-publish-reset" role="button">Reset</a>
         <button type="button" class="ink-publish-run">Publish</button>
@@ -2395,6 +2397,6 @@
     </ink-publish>
     <!-- @end -->
     <!-- @final -->
-    <a class="site-cta" href="#contact">Meet me!</a> <!-- the finished Publish bar's call to action, standing alone (css/finished.css) -->
+    <a class="site-cta" href="{{cta-href}}">{{cta-label}}</a> <!-- the finished Publish bar's call to action, standing alone (css/finished.css) -->
     <!-- @end -->
 </body>

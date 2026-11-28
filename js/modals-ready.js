@@ -10,5 +10,9 @@
  * never fight. */
 (function () {
     'use strict';
-    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.modal) document.documentElement.classList.add('modals-ready');
+    // A pop-up already opened by :target (a tile clicked while jQuery was still loading) would vanish
+    // the moment the flag turns the fallback off, so the flag waits for a page with no pop-up open.
+    var hash = window.location.hash;
+    var openByAddress = /^#[\w-]+$/.test(hash) && document.querySelector(hash + '.modal');
+    if (window.jQuery && window.jQuery.fn && window.jQuery.fn.modal && !openByAddress) document.documentElement.classList.add('modals-ready');
 }());
