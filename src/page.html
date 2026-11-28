@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="css/ink-editor.css"> <!-- the draft editor: docs/superpowers/specs/2026-11-22-revisions-editor-design.md -->
     <link rel="stylesheet" href="css/ink-window.css"> <!-- editor windows in the visitor's OS chrome (js/ink-os.js) -->
     <!-- @end -->
+    <link rel="stylesheet" href="css/mode-chooser.css"> <!-- the arrival chooser of the three modes (js/mode-chooser.js), both pages -->
     <link rel="stylesheet" href="css/finished.css"> <!-- the finished look of every revised part: both pages (single-source design) -->
     <link rel="stylesheet" href="css/ink-repos.css"> <!-- GitHub repo tiles and pop-up slides (js/ink-repos.js) -->
     <!-- @draft -->
@@ -43,7 +44,6 @@
     <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('ink-reveal');</script>
     <script src="js/ink-os.js" defer></script>      <!-- detects the OS, builds the window frame; before the parts that open windows -->
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
-    <script src="js/ink-gate.js" defer></script>    <!-- the "save changes?" prompt on arrival; needs only js/ink-os.js -->
     <script src="js/ink-squiggle.js" defer></script> <!-- seeded squiggle strikes; before the parts that draw with it -->
     <script src="js/ink-final.js" defer></script>   <!-- InkFinal: the finished state of every part, shared with the 2026 page's build -->
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
@@ -57,6 +57,7 @@
     <script src="js/ink-reveal.js" defer></script>  <!-- TRIAL: the attention cursor reads the intro and makes the marks -->
     <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <!-- @end -->
+    <script src="js/mode-chooser.js" defer></script> <!-- "How would you like to see jagp.me?": once per visit, both pages -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 

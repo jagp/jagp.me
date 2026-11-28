@@ -1,0 +1,54 @@
+// js/mode-chooser.js: the arrival chooser of the three modes, which replaces the "save changes?"
+// prompt. Specs: docs/superpowers/specs/2026-11-28-three-modes-design.md ("The chooser") and
+// 2026-11-28-single-source-design.md ("Addresses").
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { read, pageReferences, exists } = require('./helpers');
+const { CHOOSER_COPY, chooserSeen, markChooserSeen, modeHref } = require('../js/mode-chooser.js');
+
+test('the chooser asks how to see the site, with the three modes in order (Jared\'s copy)', () => {
+    assert.equal(CHOOSER_COPY.heading, 'How would you like to see jagp.me?');
+    assert.deepEqual(CHOOSER_COPY.options.map((option) => [option.mode, option.name, option.line]), [
+        ['2014', 'Wayback Machine', 'My site exactly as I left it in 2014.'],
+        ['revisions', 'Collaborative Revision', 'Watch me revise my 2014 site, and try your own edits.'],
+        ['2026', 'Refreshed for 2026', 'Portfolio site refreshed for 2026. No history (or fun.)'],
+    ]);
+});
+
+// Jared, 2026-11-28: keep the name "Collaborative", but never suggest edits are sent anywhere.
+test('no wording suggests a visitor\'s edits are sent anywhere', () => {
+    const words = [CHOOSER_COPY.heading, ...CHOOSER_COPY.options.flatMap((option) => [option.name, option.line])].join(' ');
+    assert.doesNotMatch(words, /send|share|submit|saved for|Jared will|reach me/i);
+});
+
+test('each mode goes to its page (from the site root, where the chooser runs)', () => {
+    assert.deepEqual(['2014', 'revisions', '2026'].map(modeHref), ['2014/', '2014to2026', './']);
+});
+
+// The same key the slider sets (js/mode-toggle.js MODES_CHOSEN_KEY).
+test('the chooser shows until a mode is chosen this visit', () => {
+    const store = {};
+    const storage = { getItem: (key) => (key in store ? store[key] : null), setItem: (key, value) => { store[key] = value; } };
+    assert.equal(chooserSeen(storage), false);
+    markChooserSeen(storage);
+    assert.deepEqual(store, { 'jagp-modes-chosen': '1' });
+    assert.equal(chooserSeen(storage), true);
+});
+
+test('blocked storage: the chooser shows every time and nothing throws', () => {
+    const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } };
+    assert.equal(chooserSeen(blocked), false);
+    assert.doesNotThrow(() => markChooserSeen(blocked));
+    assert.equal(chooserSeen(null), false);
+});
+
+test('both built pages load the chooser; the archive and the old prompt do not', () => {
+    for (const page of ['index.html', '2014to2026.html']) {
+        assert.ok(pageReferences(page).includes('js/mode-chooser.js'), `${page}: js/mode-chooser.js`);
+        assert.ok(pageReferences(page).includes('css/mode-chooser.css'), `${page}: css/mode-chooser.css`);
+        assert.doesNotMatch(read(page), /ink-gate/, page);
+    }
+    assert.doesNotMatch(read('2014/index.html'), /mode-chooser/);
+    assert.equal(exists('js/ink-gate.js'), false);
+});

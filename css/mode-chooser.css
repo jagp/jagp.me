@@ -1,0 +1,90 @@
+/* The arrival chooser (js/mode-chooser.js): the site's own panel, not a system window.
+ * Specs: docs/superpowers/specs/2026-11-28-three-modes-design.md ("The chooser").
+ * It borrows the slider's look (css/mode-toggle.css): a white card framed in $offblack with the
+ * accent-blue hard shadow, Brandon Grotesque, uppercase labels. Colors from _colors.scss
+ * ($accent #1295ff, $darkblue #0a5c86, $offblack #2f2f2f, $offwhite #EDEDED, $darkgrey #555555).
+ * Three options side by side; stacked on phones. */
+.mode-chooser {
+    width: min(46rem, calc(100vw - 2rem));
+    max-width: none;
+    padding: 0;                                   /* the card fills the dialog, so a click outside it is a backdrop click */
+    border: 0;
+    background: none;
+    overflow: visible;
+}
+.mode-chooser::backdrop { background: rgba(47, 47, 47, .55); }
+
+.mode-chooser-card {
+    position: relative;
+    padding: 1.6rem 1.6rem 1.4rem;
+    border: 2px solid #2f2f2f;
+    background: #fff;
+    box-shadow: 6px 6px 0 0 #1295ff;
+    color: #2f2f2f;
+    font-family: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif;
+}
+.mode-chooser h2 {
+    margin: 0 2rem 1.2rem 0;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.mode-chooser-close {
+    position: absolute;
+    top: .5rem;
+    right: .6rem;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    background: none;
+    color: #555555;
+    font-size: 1.6rem;
+    line-height: 1;
+    cursor: pointer;
+}
+.mode-chooser-close:hover,
+.mode-chooser-close:focus-visible { color: #0a5c86; }
+
+.mode-chooser-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9rem; }
+.mode-chooser-option {
+    display: flex;
+    flex-direction: column;
+    gap: .35rem;
+    padding: 1rem;
+    border: 2px solid #2f2f2f;
+    background: #EDEDED;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .12s ease-out, box-shadow .12s ease-out;
+}
+.mode-chooser-option:hover,
+.mode-chooser-option:focus-visible {
+    background: #fff;
+    box-shadow: 4px 4px 0 0 #1295ff;
+    transform: translate(-2px, -2px);
+    outline: none;
+}
+.mode-chooser-option:focus-visible { border-color: #0a5c86; }
+.mode-chooser-stop {                              /* the slider stop this mode matches */
+    color: #1295ff;
+    font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", sans-serif; /* fonts that carry the pencil, U+270E */
+    font-size: .85rem;
+    font-weight: bold;
+    letter-spacing: .05em;
+}
+.mode-chooser-option strong { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .03em; }
+.mode-chooser-line { color: #555555; font-size: .95rem; line-height: 1.35; text-transform: none; }   /* a sentence, not a label (the 2014 stylesheet uppercases buttons) */
+.mode-chooser-option[aria-current="page"] .mode-chooser-stop::after { content: "  \00B7  you are here"; color: #555555; }
+
+@media (max-width: 600px) {
+    .mode-chooser-card { padding: 1.2rem 1rem 1rem; }
+    .mode-chooser h2 { font-size: 1.3rem; }
+    .mode-chooser-options { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .mode-chooser-option { transition: none; }
+    .mode-chooser-option:hover,
+    .mode-chooser-option:focus-visible { transform: none; }
+}
