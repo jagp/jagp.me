@@ -1,31 +1,14 @@
 /* Edition toggle: 2014 / revisions (pencil) / 2026
- * (markup: .mode-toggle + #mode-toggle-panel in BOTH index.html and 2014/index.html;
- *  behaviour: js/mode-toggle.js)
+ * (markup: .mode-toggle in all three pages, index.html and 2014to2026.html via src/page.html,
+ *  and 2014/index.html; behaviour: js/mode-toggle.js)
  * Colors match _colors.scss ($accent #1295ff, $darkblue #0a5c86, $darkgrey #555555,
  * $offblack #2f2f2f, $offwhite #EDEDED, $lightgrey #b1b1b1).
  *
- * Three stops on one track:  2014 (left end) . pencil (middle) . 2026 (right end).
- * Each page names its own stop in the markup (data-stop="2014" | "revisions") and the peg
- * rests there (--peg-rest). 2014 and the pencil are links to the other page; 2026 is a button
- * that runs the "not built yet" routine.
- *
- * Peg states (classes set by js/mode-toggle.js), in order. The story: "I'm trying to
- * toggle... struggling..." then, after a beat, "aha! it's not implemented yet".
- *   (none)                         round peg rests at the page's stop (--peg-rest)
- *   .is-loading.is-struggling      peg pushes from its stop toward 2026 against resistance,
- *                                  getting knocked back, slowing as it nears --peg-giveup
- *                                  (--struggle-time): the "API call"
- *   .is-loading                    holds at --peg-giveup for a beat (BEAT_MS in the JS)
- *   .is-loading.is-alert           "aha": the round peg swells slightly and squares up
- *                                  (realization, attention!), then shrinks into the dot of a
- *                                  "!" while the bar of the "!" extends down above it (and the
- *                                  toast peeks out, see Toast)
- *   .is-loading (again)            "!" folds back into the round peg, still at --peg-giveup
- *   (none again)                   then the peg springs home to its stop
- * Following a link, the JS changes data-stop to the target first, so the peg springs over to
- * the target stop (the resting rule's transition) before the page changes.
- * A transition is taken from the state being ENTERED, so each rule below carries the
- * timing for arriving in that state; the resting rule carries the springy return. */
+ * Three stops on one track:  2014 (left end) . pencil (middle) . 2026 (right end), each a link to
+ * its page (single-source design, "Addresses"). Each page names its own stop in the markup
+ * (data-stop="2014" | "revisions" | "2026") and the peg rests there (--peg-rest). Following a
+ * link, the JS changes data-stop to the target first, so the peg springs over to the target stop
+ * (the resting rule's transition) before the page changes. */
 .mode-toggle {
     --peg-size: .6rem;                           /* the round peg's diameter */
     --track-width: 4.5rem;                       /* room for three stops */
@@ -33,13 +16,8 @@
                                                     sits centered in the pill's rounded end, evenly spaced */
     --peg-travel: calc(var(--track-width) - 4px - 2 * var(--track-pad-x) - var(--peg-size)); /* track width - borders - side padding - peg */
     --peg-rest: 0px;                             /* where the peg rests: 2014, the left end (revisions overrides below) */
-    --peg-giveup: calc(var(--peg-travel) * .75); /* where the 2026 push gives up: between the pencil and 2026 */
+    --leave-time: 450ms;                         /* the peg's spring to another stop; = LEAVE_MS in the JS */
     --peg-drop: calc((1.6rem - 8px - var(--peg-size)) / 2); /* gap above and below the centered peg; the dot drops by this */
-    --struggle-time: 1200ms;                     /* = STRUGGLE_MS in the JS */
-    --swell-time: 200ms;                         /* the realization: peg swells and squares up before becoming the dot */
-    --bang-time: 250ms;                          /* shrinking into the dot, after the swell */
-    --unbang-time: 200ms;                        /* "!" folding back to the peg; UNBANG_MS in the JS waits this long */
-    --mark-width: 5px;                           /* thickness of the "!" bar and dot */
     position: absolute;
     top: .25rem;                                 /* level with the .identity logo box: both span 4.8px-46.4px, */
     left: 50%;                                   /* so the toggle and its shadow stay inside the white bar */
@@ -60,8 +38,9 @@
     z-index: 2;
 }
 .mode-toggle[data-stop="revisions"] { --peg-rest: calc(var(--peg-travel) * .5); } /* the pencil, mid-track */
+.mode-toggle[data-stop="2026"] { --peg-rest: var(--peg-travel); }                 /* 2026, the right end */
 
-/* The stops: two links and a button, all reset to plain text.
+/* The stops: three links, reset to plain text.
    Two classes on purpose: _header.scss has ".navbar button { margin-right: 10vw !important }",
    and an !important override only wins with equal or higher specificity (here 0,2,0 vs 0,1,1). */
 .mode-toggle .mode-toggle-stop { margin-right: 0 !important; }
@@ -82,14 +61,10 @@
     outline-offset: 2px;
 }
 .mode-toggle-stop[aria-current="page"] { color: #1295ff; cursor: default; }   /* the page you're on */
-.mode-toggle.is-loading .mode-toggle-stop { cursor: progress; }               /* busy pointer for the whole run: part of the act */
 
-/* Track: a pill (rectangle with fully rounded ends). Peg: a small circle, vertically centered.
-   Two separate shape controls, each animating smoothly:
-     border-radius  round (50%) <-> square (0): the "aha" squares it up
-     clip-path      whole peg (inset 0) <-> small square at its bottom center: the "!" dot */
+/* Track: a pill (rectangle with fully rounded ends). Peg: a small circle, vertically centered. */
 .mode-toggle-track {
-    position: relative;                          /* anchors the pencil and the "!" bar (::before) */
+    position: relative;                          /* anchors the pencil */
     display: block;
     width: var(--track-width);
     height: 1.6rem;
@@ -115,7 +90,7 @@
     text-transform: none;
     transition: color 200ms ease-out;
 }
-.mode-toggle[data-stop="revisions"]:not(.is-loading) .mode-toggle-pencil { color: #1295ff; }
+.mode-toggle[data-stop="revisions"] .mode-toggle-pencil { color: #1295ff; }
 
 .mode-toggle-peg {
     position: relative;                          /* paints above the pencil while it passes over it */
@@ -126,88 +101,19 @@
     background: #1295ff;
     translate: var(--peg-rest);
     border-radius: 50%;                          /* round */
-    clip-path: inset(0);                         /* the whole peg showing */
     transition:
-        translate 450ms cubic-bezier(.34, 1.56, .64, 1),           /* return: overshoots a little, springs home */
-        opacity 100ms ease-out,                                     /* leaving the pencil: visible at once */
-        clip-path var(--unbang-time) ease-out,                      /* (already whole and round by now; */
-        border-radius var(--unbang-time) ease-out;                  /*  kept for safety) */
+        translate var(--leave-time) cubic-bezier(.34, 1.56, .64, 1),   /* overshoots a little, springs into place */
+        opacity 100ms ease-out;                                         /* leaving the pencil: visible at once */
 }
-.mode-toggle[data-stop="revisions"]:not(.is-loading) .mode-toggle-peg { /* resting on the pencil: the pencil shows */
+.mode-toggle[data-stop="revisions"] .mode-toggle-peg {                 /* resting on the pencil: the pencil shows */
     opacity: 0;
-    transition:                                                     /* same as above, but the fade waits... */
-        translate 450ms cubic-bezier(.34, 1.56, .64, 1),
-        opacity 150ms ease-out 300ms,                               /* ...until the peg has nearly arrived */
-        clip-path var(--unbang-time) ease-out,
-        border-radius var(--unbang-time) ease-out;
-}
-.mode-toggle.is-loading .mode-toggle-peg {
-    translate: var(--peg-giveup);                                   /* toward 2026, never all the way */
-    transition:                                                     /* release, part 1: "!" -> peg, still at the give-up point */
-        clip-path var(--unbang-time) ease-out,                      /* dot grows back into the full peg, */
-        translate var(--unbang-time) ease-out,                      /* rises back to center, */
-        border-radius var(--unbang-time) ease-out;                  /* and rounds off into a circle again */
-}                                                                   /* (on arrival the struggle animation overrides this) */
-
-/* The struggle: pushing against resistance, from the resting stop toward --peg-giveup.
-   Each push starts slow and builds speed (ease-in) until it hits the resistance; each
-   knock-back is a quick snap (short, ease-out). The pushes get shorter and slower as the
-   peg nears the give-up point, and the last one eases in to a stop.
-   Each frame is "rest + a fraction of the distance to the give-up point".
-   Timing functions set inside a keyframe apply to the stretch that FOLLOWS that keyframe.
-   The last frame equals the .is-loading position, so the peg stays put when it ends. */
-.mode-toggle.is-struggling .mode-toggle-peg {
-    --push-distance: calc(var(--peg-giveup) - var(--peg-rest));
-    animation: mode-toggle-struggle var(--struggle-time) linear;
-}
-@keyframes mode-toggle-struggle {
-    0%   { translate: var(--peg-rest);                                       animation-timing-function: ease-in; }   /* push 1 */
-    30%  { translate: calc(var(--peg-rest) + var(--push-distance) * .75);   animation-timing-function: ease-out; }  /* knocked back */
-    38%  { translate: calc(var(--peg-rest) + var(--push-distance) * .5);    animation-timing-function: ease-in; }   /* push 2, shorter */
-    66%  { translate: calc(var(--peg-rest) + var(--push-distance) * .88);   animation-timing-function: ease-out; }  /* knocked back, less */
-    73%  { translate: calc(var(--peg-rest) + var(--push-distance) * .72);   animation-timing-function: cubic-bezier(.45, 0, .25, 1); } /* push 3: slow in, slow out */
-    100% { translate: var(--peg-giveup); }                                                                            /* made it as far as it goes */
+    transition:                                                         /* same, but the fade waits... */
+        translate var(--leave-time) cubic-bezier(.34, 1.56, .64, 1),
+        opacity 150ms ease-out 300ms;                                   /* ...until the peg has nearly arrived */
 }
 
-/* The "aha":
-   1. the realization (--swell-time): the round peg swells a little (`scale`) and settles
-      back, squaring up (border-radius -> 0) as it does: attention!
-   2. then it becomes the dot of a "!": clipped down to a --mark-width square at its bottom
-      center, while the peg drops by --peg-drop so the dot lands on the track's floor
-      (--bang-time, delayed by the swell)
-   The bar of the "!" is drawn on the track above where the peg stopped and is revealed
-   top-to-bottom, so it reads as extending down (.mode-toggle-track::before below).
-   `translate` and `scale` are separate properties, so the swell grows from the peg's own
-   center wherever the slide left it. */
-.mode-toggle.is-loading.is-alert .mode-toggle-peg {
-    translate: var(--peg-giveup) var(--peg-drop);
-    border-radius: 0;
-    clip-path: inset(calc(100% - var(--mark-width)) calc(50% - var(--mark-width) / 2) 0 calc(50% - var(--mark-width) / 2));
-    transition:
-        border-radius var(--swell-time) ease-out,                   /* 1: squares up during the swell */
-        clip-path var(--bang-time) ease-in var(--swell-time),       /* 2: then shrinks to the dot... */
-        translate var(--bang-time) ease-in var(--swell-time);       /*    ...and drops onto the floor */
-    animation: mode-toggle-swell var(--swell-time) ease-out;
-}
-@keyframes mode-toggle-swell { 50% { scale: 1.2; } }
-.mode-toggle-track::before {
-    content: "";
-    position: absolute;
-    top: 2px;                                                       /* the track's padding */
-    left: calc(var(--track-pad-x) + var(--peg-giveup) + var(--peg-size) / 2 - var(--mark-width) / 2); /* side padding + give-up point + half the peg - half the bar */
-    width: var(--mark-width);
-    height: calc(100% - 4px - var(--mark-width) - 2px);           /* track inner height - dot - 2px gap */
-    background: #1295ff;
-    clip-path: inset(0 0 100% 0);                                   /* hidden: nothing revealed yet */
-    transition: clip-path 150ms ease-in;                            /* on release: retracts upward, quickly */
-}
-.mode-toggle.is-alert .mode-toggle-track::before {
-    clip-path: inset(0);
-    transition: clip-path 250ms ease-out 250ms;                     /* starts as the dot is forming, after the swell */
-}
-
-/* Changing pages: both pages load this file, so both opt in to a cross-page View Transition.
-   The header carries the same name on both pages, so the browser keeps it in place while the
+/* Changing pages: every page loads this file, so all three opt in to a cross-page View Transition.
+   The header carries the same name on every page, so the browser keeps it in place while the
    page underneath crossfades: the toggle reads as one control sliding, not a page reload.
    Browsers without cross-page View Transitions (Firefox, for now) just load the page. */
 @view-transition { navigation: auto; }
@@ -216,65 +122,18 @@ header.fixer { view-transition-name: site-header; }
    this class). 0,1,1 out-ranks portfolio.css's `header { transform: translateY(-60px) }`. */
 header.edition-arrived { transform: translateY(0); }
 
-/* Toast: the response.
- * It is a direct child of <header> (both pages), and <header> is its own stacking layer
- * (.fixer z-index in _header.scss). Inside that layer, z-index -1 paints the toast BEHIND
- * the white navbar, so it drops out from under the bar's bottom edge (top: 100%, no gap)
- * and slides back up under it.
- * It peeks out in the same moment the peg turns into a "!", then slides back in during
- * the same 450ms as the peg's return (.mode-toggle-peg above): the two move as one.
- * The slide uses `translate`, leaving `transform` free for the horizontal centering. */
-.mode-toggle-panel {
-    --leave-time: 450ms;                         /* = the peg's return; keep equal to LEAVE_MS in the JS */
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: -1;
-    width: max-content;
-    max-width: calc(100vw - 32px);
-    padding: .6rem 1rem;
-    background: #2f2f2f;
-    color: white;
-    font-family: brandon-grotesque, "Brandon Grotesque", "Helvetica Neue", sans-serif;
-    font-size: .95rem;
-    font-weight: bold;
-    box-shadow: 5px 5px 0 0 #555555;
-    animation: mode-toggle-enter 450ms cubic-bezier(.34, 1.56, .64, 1);   /* springy drop, overshoots a touch */
-}
-.mode-toggle-panel[hidden] { display: none; }
-.mode-toggle-panel.is-leaving { animation: mode-toggle-leave var(--leave-time) ease-in forwards; }
-@keyframes mode-toggle-enter { from { translate: 0 -100%; } }
-@keyframes mode-toggle-leave { to { translate: 0 -100%; } }
-
-/* When the header slides up (portfolio.js removes .shower), the toast hangs below it
-   and would be left stranded at the top of the page. Hide it with the header. */
-header:not(.shower):not(.edition-arrived) .mode-toggle-panel { visibility: hidden; }
-
 @media (prefers-reduced-motion: reduce) {
-    .mode-toggle-peg,
-    .mode-toggle.is-struggling .mode-toggle-peg,
-    .mode-toggle.is-loading.is-alert .mode-toggle-peg { animation: none; }   /* no struggle, no swell */
-    .mode-toggle-panel { animation: none; }
-    .mode-toggle-panel.is-leaving { animation: mode-toggle-fade var(--leave-time) ease-in forwards; }
-    @keyframes mode-toggle-fade { to { opacity: 0; } }
+    .mode-toggle-peg { transition: none; }                            /* no spring */
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) { animation: none; }                     /* page change: no crossfade */
 }
 
-/* Phones: the brand fills the left side, so tuck the toggle under the bar on the right,
-   and drop the toast below the toggle instead of straight off the bar. */
+/* Phones: the brand fills the left side, so tuck the toggle under the bar on the right. */
 @media (max-width: 767px) {
     .mode-toggle {
         top: auto;
         bottom: -2.1rem;
-        left: auto;
-        right: 10vw;
-        transform: none;
-    }
-    .mode-toggle-panel {
-        top: calc(100% + 2.6rem);
         left: auto;
         right: 10vw;
         transform: none;

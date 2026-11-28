@@ -100,7 +100,8 @@
 
             <!-- Mode toggle: lives outside .navbar-collapse so it stays visible on phones
                  (collapse.js is never loaded, so the collapsed menu can't open). See js/mode-toggle.js -->
-            <!-- Three stops: 2014 (link to the archive), the pencil (this page: revisions), 2026 (not built yet).
+            <!-- Three stops, each a link to its page: 2014 (the archive), the pencil (Collaborative Revision),
+                 2026 (the refreshed home page). The build marks this page's own stop (data-stop, aria-current).
                  data-stop names this page's stop; the 2014 archive has the mirror image of this block. -->
             <div class="mode-toggle" data-stop="revisions" role="group" aria-label="Site edition">
                 <a class="mode-toggle-stop" data-stop="2014" href="2014/">2014</a>
@@ -108,13 +109,9 @@
                     <a class="mode-toggle-stop mode-toggle-pencil" data-stop="revisions" href="2014to2026" aria-label="Revisions" aria-current="page">&#x270E;</a>
                     <span class="mode-toggle-peg" aria-hidden="true"></span>
                 </span>
-                <button type="button" class="mode-toggle-stop" data-stop="2026" aria-controls="mode-toggle-panel">2026</button>
+                <a class="mode-toggle-stop" data-stop="2026" href="./">2026</a>
             </div>
         </nav><!-- Navbar -->
-
-        <!-- Mode toggle's response toast. A direct child of <header>, not of .mode-toggle, so it can
-             sit BEHIND the navbar and slide out from under it. See css/mode-toggle.css "Toast". -->
-        <div class="mode-toggle-panel" id="mode-toggle-panel" role="status" aria-live="polite" hidden></div>
 
     </header>
 

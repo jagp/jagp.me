@@ -1,56 +1,10 @@
 // The 2014/2026 mode switch (js/mode-toggle.js, css/mode-toggle.css) and the red-ink layer (css/red-ink.css).
 'use strict';
-process.env.TZ = 'America/New_York';      // fixed zone, so the daylight-saving test means the same everywhere
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { read } = require('./helpers');
 const toggle = require('../js/mode-toggle.js');   // under Node it exports its pure pieces instead of touching the page
-
-const day = (year, monthIndex, date, hour = 12) => new Date(year, monthIndex, date, hour);
-
-/* --- The "pending N days" counter -------------------------------------------------------- */
-
-test('daysSince counts whole days from the filing date', () => {
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 3)), 0);          // the day it was filed
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 3, 23)), 0);      // late the same evening
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2026, 10, 4, 0)), 1);       // just after midnight
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2027, 10, 3)), 365);        // a year on
-});
-
-test('daysSince is not thrown off by daylight saving time', () => {
-    // Nov 3 2026 -> Mar 15 2027 crosses the March "spring forward" (a 23-hour day): 27+31+31+28+15 = 132.
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2027, 2, 15)), 132);
-});
-
-test('daysSince never goes negative (visitor clock set before the filing date)', () => {
-    assert.equal(toggle.daysSince(toggle.FILED_ON, day(2020, 0, 1)), 0);
-});
-
-test('pendingPhrase reads naturally for 0, 1 and many days', () => {
-    assert.equal(toggle.pendingPhrase(0), 'filed today');
-    assert.equal(toggle.pendingPhrase(1), 'pending 1 day');
-    assert.equal(toggle.pendingPhrase(2), 'pending 2 days');
-});
-
-/* --- What the 2026 routine says, per page --------------------------------------------------
-   The routine runs on both pages, so the toast and the console story name the page you're on. */
-
-test('toastHtml names the page the visitor is on', () => {
-    assert.equal(toggle.toastHtml('revisions'), '&#x1F6A7; 2026 refresh coming soon! Revisions are the current edition &#x270E;');
-    assert.equal(toggle.toastHtml('2014'), '&#x1F6A7; 2026 refresh coming soon! Meanwhile, see the revisions &#x270E;');
-});
-
-test('stayLine tells the console which edition the site stays in', () => {
-    assert.equal(toggle.stayLine('revisions'), 'Site stays in revisions mode (the 2014 build, marked up), see below');
-    assert.equal(toggle.stayLine('2014'), 'Site stays in 2014 mode (the archive); revisions are one stop over');
-});
-
-test('the per-page wording is pure ASCII (the pages have no charset)', () => {
-    for (const stop of ['revisions', '2014']) {
-        assert.doesNotMatch(toggle.toastHtml(stop) + toggle.stayLine(stop), /[^\x00-\x7F]/);
-    }
-});
 
 /* --- Following a stop link ----------------------------------------------------------------- */
 
@@ -117,17 +71,53 @@ const cssMs = (name) => {
     return Number(match[1]);
 };
 
-test('JS step timings match their CSS animation lengths', () => {
-    assert.equal(toggle.timing.STRUGGLE_MS, cssMs('struggle-time'), 'STRUGGLE_MS vs --struggle-time');
-    assert.equal(toggle.timing.UNBANG_MS, cssMs('unbang-time'), 'UNBANG_MS vs --unbang-time');
+test('the JS waits exactly as long as the CSS peg takes to spring over', () => {
     assert.equal(toggle.timing.LEAVE_MS, cssMs('leave-time'), 'LEAVE_MS vs --leave-time');
+});
+
+/* --- Three real stops (single-source design, "Addresses"; three-modes design, "The slider") -
+   Every stop is a link to its page, from every page; the page you're on is aria-current. */
+const STOPS = {
+    'index.html': { '2014': '2014/', revisions: '2014to2026', '2026': './' },
+    '2014to2026.html': { '2014': '2014/', revisions: '2014to2026', '2026': './' },
+    '2014/index.html': { '2014': './', revisions: '../2014to2026', '2026': '../' },
+};
+for (const [page, hrefs] of Object.entries(STOPS)) {
+    test(`${page}: each stop is a link to its page`, () => {
+        const html = read(page);
+        for (const [stop, href] of Object.entries(hrefs)) {
+            assert.ok(html.includes(`data-stop="${stop}" href="${href}"`) &&
+                new RegExp(`<a class="mode-toggle-stop[^"]*" data-stop="${stop}" href=`).test(html), `${stop} -> ${href}`);
+        }
+        assert.doesNotMatch(html, /mode-toggle-panel|<button[^>]*mode-toggle-stop/);
+    });
+}
+
+test('the "not built yet" routine is gone', () => {
+    const js = read('js/mode-toggle.js');
+    assert.doesNotMatch(js, /\/api\/site|daysSince|toastHtml|is-struggling/);
+    assert.doesNotMatch(css, /is-struggling|is-alert|mode-toggle-panel/);
+});
+
+test('the peg rests at the far end of the track on the 2026 page', () => {
+    assert.match(css, /\.mode-toggle\[data-stop="2026"\] \{ --peg-rest: var\(--peg-travel\); \}/);
+});
+
+// A visitor who moved with the slider has chosen a mode: the arrival chooser stays away.
+test('moving with the slider marks the mode as chosen for this visit', () => {
+    assert.equal(toggle.MODES_CHOSEN_KEY, 'jagp-modes-chosen');
+    const store = {}, win = { sessionStorage: { setItem: (key, value) => { store[key] = value; } } };
+    toggle.markChosen(win);
+    assert.deepEqual(store, { 'jagp-modes-chosen': '1' });
+    assert.doesNotThrow(() => toggle.markChosen({ get sessionStorage() { throw new Error('blocked'); } }));
 });
 
 /* --- CSS rules that already broke once --------------------------------------------------- */
 
 // _header.scss has `.navbar button { margin-right: 10vw !important }`. The override only wins with
 // equal or higher specificity; renaming the switch's class once dropped it and pushed the switch
-// 64px off-center. The 2026 stop is still a <button>, so it still needs the override.
+// 64px off-center. Every stop is a link now, but the override stays: it costs nothing and guards
+// a future button stop.
 test('the stops cancel the 2014 navbar button margin with a 2-class selector', () => {
     assert.match(css, /\.mode-toggle \.mode-toggle-stop\s*\{\s*margin-right:\s*0 !important;/);
 });
