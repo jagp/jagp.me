@@ -9,6 +9,10 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- phones lay the page out at their own width (batch 3) -->
     <title>{{title}}</title>
+    <!-- @final -->
+    <!-- /?2014to2026, Jared's first address for the revisions page, forwards to /2014to2026 (keeping any #section). -->
+    <script>if (/[?&]2014to2026(=|&|$)/.test(location.search)) location.replace('2014to2026' + location.hash);</script>
+    <!-- @end -->
     <meta name="description" content="{{description}}">
     <link rel="canonical" href="https://jagp.me/"> <!-- both pages: the 2026 page is the main one (single-source design, SEO) -->
 

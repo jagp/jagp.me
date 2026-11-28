@@ -9,11 +9,19 @@ import functools
 import http.server
 import os
 
-PORT = 8765
+PORT = int(os.environ.get("PORT", 8765))
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # the repo: this file lives in tools/
 
 
 class NoStoreHandler(http.server.SimpleHTTPRequestHandler):
+    def translate_path(self, path):
+        # An extensionless page address (/2014to2026) is served from its .html file, the way
+        # Cloudflare's auto-trailing-slash HTML handling serves it (wrangler.jsonc).
+        local = super().translate_path(path)
+        if not os.path.exists(local) and os.path.exists(local + '.html'):
+            return local + '.html'
+        return local
+
     def end_headers(self):
         self.send_header('Cache-Control', 'no-store')                   # never reuse: always fetch fresh
         super().end_headers()
