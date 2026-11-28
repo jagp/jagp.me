@@ -3,6 +3,8 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1"> <!-- phones lay the page out at their own width (batch 3) -->
     <title>Jared Parmenter | 2014 to 2026, revised</title>
+    <meta name="description" content="Watch Jared Parmenter revise his 2014 portfolio in red pen, and try edits of your own.">
+    <link rel="canonical" href="https://jagp.me/"> <!-- both pages: the 2026 page is the main one (single-source design, SEO) -->
 
     <!-- Temp Area! -->
     <script src="https://use.typekit.net/lcj2szs.js"></script>
@@ -33,6 +35,7 @@
     <script src="js/ink-store.js" defer></script>   <!-- the visitor's overrides (localStorage); load before the parts -->
     <script src="js/ink-gate.js" defer></script>    <!-- the "save changes?" prompt on arrival; needs only js/ink-os.js -->
     <script src="js/ink-squiggle.js" defer></script> <!-- seeded squiggle strikes; before the parts that draw with it -->
+    <script src="js/ink-final.js" defer></script>   <!-- InkFinal: the finished state of every part, shared with the 2026 page's build -->
     <script src="js/ink-edit.js" defer></script>    <!-- <ink-edit>: struck 2014 phrase + editable red-pen replacement -->
     <script src="js/ink-choice.js" defer></script>  <!-- <ink-choice>: the bio and its prewritten versions -->
     <script src="js/ink-photo.js" defer></script>   <!-- <ink-photo>: the headshot and its "choose a file" window -->
@@ -47,11 +50,14 @@
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
-    <script src="https://code.jquery.com/jquery.js"></script>
-    <script src="bower_components/bootstrap/js/modal.js"></script>
-    <script src="bower_components/bootstrap/js/carousel.js"></script>
-    <script src="bower_components/animatescroll/animatescroll.js"></script>
-    <script src="min/portfolio-min.js"></script>
+    <!-- The 2014 jQuery chain, deferred so a slow CDN can't hold up the first paint (defer keeps
+         the order); then the flag that tells css/finished.css whether pop-ups work (js/modals-ready.js). -->
+    <script src="https://code.jquery.com/jquery.js" defer></script>
+    <script src="bower_components/bootstrap/js/modal.js" defer></script>
+    <script src="bower_components/bootstrap/js/carousel.js" defer></script>
+    <script src="bower_components/animatescroll/animatescroll.js" defer></script>
+    <script src="min/portfolio-min.js" defer></script>
+    <script src="js/modals-ready.js" defer></script>
 
     <!-- Fallbacks/Polyfills -->
     <script src="bower_components/REM-unit-polyfill/js/rem.min.js"></script>
@@ -469,7 +475,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="2014/"><span class="glyphicon glyphicon-new-window"></span> See the 2014 Edition</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -550,7 +556,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/curriculum-suite" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -631,7 +637,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/interface-layer" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -712,7 +718,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/xray-mod" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -793,7 +799,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/omnilog" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -873,7 +879,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/truename" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -954,7 +960,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/claude-auto-split-fix" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1035,7 +1041,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/itunes-ratings-exporter" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1116,7 +1122,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/claude-tui-dashboard" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1198,7 +1204,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/cc-gitflow-regulator" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1278,7 +1284,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/fear-of-abandonment" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1357,7 +1363,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         </div><!-- row -->
                    </div>
                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1437,7 +1443,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/jagp/unscroll" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1519,7 +1525,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         </div><!-- row -->
                    </div>
                    <div class="modal-footer">
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1600,7 +1606,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <a class="btn btn-primary" href="https://github.com/pete-for-america-community/pfa-volunteer-theme" target="_blank" rel="noopener"><span class="glyphicon glyphicon-new-window"></span> View on GitHub</a>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1748,7 +1754,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" class="btn btn-primary" onclick="window.location.href='http://restaurantmimexicolindogrill.com'"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1869,7 +1875,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" class="btn btn-primary" onclick="window.location.href='http://hollywoodfilmdirecting.com'" target="new"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -1990,7 +1996,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                              <button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
                    -->
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2108,7 +2114,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" class="btn btn-primary" onclick="window.location.href='http://jagp.me/busanwest-2013/'" target="new"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2200,7 +2206,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                    </div>
                    <div class="modal-footer">
                         <!--<div class="btn-group pull-left"><button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button></div> -->
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2283,7 +2289,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" onclick="window.location.href='http://ftvstudents.chapman.edu/data_export/announcements/rg3hj4jwj3'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> See the XML Feed</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2357,7 +2363,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" onclick="window.location.href='http://blogs.chapman.edu/dodge'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2440,7 +2446,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" onclick="window.location.href='http://illwatchanything.com'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2524,7 +2530,7 @@ and exploring typography and design principles at <a href="http://skillshare.com
                         <div class="btn-group pull-left">
                              <button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> View Manual</button>
                         </div>
-                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button><a class="btn btn-default modal-fallback-close" href="#work">Close</a>
                    </div>
               </div><!-- /.modal-content -->
          </div><!-- /.modal-dialog -->
@@ -2541,5 +2547,6 @@ and exploring typography and design principles at <a href="http://skillshare.com
         <button type="button" class="ink-publish-run">Publish</button>
         <p class="sr-only" aria-live="polite"></p>
     </ink-publish>
+    
     
 </body>

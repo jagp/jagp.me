@@ -55,6 +55,42 @@
 }
 
 
+/* --- Project pop-ups when Bootstrap isn't there (js/modals-ready.js) -----------------------
+   Each tile links to its pop-up's id, so with JavaScript off, or jQuery or Bootstrap failing to
+   load, the browser jumps to it and :target opens it. Bootstrap's own look is kept; only what its
+   script would do is done here: show the modal (display), undo its fade (opacity) and its slide
+   (the .modal-dialog transform), and dim the page behind. A direct visit to a pop-up's address
+   opens it only in this fallback state (with Bootstrap working, nothing reads the hash, as in 2014). */
+html:not(.modals-ready) .modal:target { display: block; overflow-y: auto; background: rgba(0, 0, 0, .5); }
+html:not(.modals-ready) .modal.fade:target { opacity: 1; }
+html:not(.modals-ready) .modal.fade:target .modal-dialog { transform: none; }
+/* Closing: Bootstrap's Close button needs its script, so in the fallback a plain link back to the
+   grid (each pop-up's twin of it, src/page.html) takes its place; following it clears :target. */
+.modal-fallback-close { display: none; }
+html:not(.modals-ready) .modal-fallback-close { display: inline-block; }
+html:not(.modals-ready) .modal [data-dismiss="modal"] { display: none; }
+
+/* --- The 2026 page's call to action ---------------------------------------------------------
+   The finished Publish bar's "Meet me!", standing alone: a solid red pill, fixed at the bottom
+   right where the bar sits on the revisions page, above Bootstrap's modals' backdrop (1040). */
+.site-cta {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1000;
+    padding: .7rem 1.6rem;
+    border-radius: 999px;
+    background: #d01c1c;
+    color: #fff;
+    font: 600 1.05rem system-ui, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(208, 28, 28, .45);
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.site-cta:hover,
+.site-cta:focus-visible { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(208, 28, 28, .55); color: #fff; text-decoration: none; }
+.site-cta:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
 /* --- A section the 2014 page never had (js/ink-final.js finalInsert) -----------------------
    On the 2026 page it is an ordinary section, titled, in the 2014 light section colour. On the
    revisions page the same section sits inside its fold (<details class="revision-insert">),
