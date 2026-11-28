@@ -31,8 +31,9 @@ it shows, and the navbar slider offers the same three at any time.
 
 ## Approaches
 
-1. **One page, three modes (chosen by Jared).** 2026 is `index.html` opened as `/?mode=2026`,
-   applying every revision at load through Publish's no-animation path. Always in step with the
+1. **One page, three modes (chosen by Jared).** 2026 is `index.html` as it opens at `/`,
+   applying every revision at load through Publish's no-animation path; revisions mode is the same
+   page at `/?2014to2026`. Always in step with the
    revisions, no build step. Costs: 2026 visitors load the editor scripts; same address as the
    revisions page for search engines.
 2. A generated `2026/index.html` (a script renders the published page to static HTML). Clean
@@ -45,13 +46,17 @@ it shows, and the navbar slider offers the same three at any time.
 | Mode | Address | Slider stop |
 |---|---|---|
 | Wayback (2014) | `/2014/` | left pole, "2014" |
-| Collaborative Revision | `/` | center, the pen |
-| Refreshed for 2026 | `/?mode=2026` | right pole, "2026" |
+| Collaborative Revision | `/?2014to2026` | center, the pen |
+| Refreshed for 2026 | `/` (the home page) | right pole, "2026" |
+
+Jared, 2026-11-28: "Make revisions /?2014to2026 and 2026 be /". The home page is the refreshed
+site; the revisions experience is the one with its own address. `?2014to2026` is a bare flag
+(no value); the page treats any address carrying it as revisions mode.
 
 ### The chooser (replaces `js/ink-gate.js`)
 
-- Shown on arrival at `/` once per browser session (sessionStorage, as the gate did), and not
-  when the visitor arrived through the slider, or at `/?mode=2026`.
+- Shown on arrival at `/` or `/?2014to2026` once per browser session (sessionStorage, as the gate
+  did), and not when the visitor arrived through the slider.
 - **Claude's call:** styled as the site's own panel, not the visitor's-OS window costume the gate
   used (the OS costume on arrival is what read as malware). A modal `<dialog>`, centered, with a
   short heading and three large options, each with its name, one line of what you'll see, and the
@@ -60,18 +65,21 @@ it shows, and the navbar slider offers the same three at any time.
   - **Collaborative Revision** (the pen): "Watch me revise my 2014 site, and try your own edits."
     Jared, 2026-11-28: keep the name "Collaborative", but visitors' edits are never sent anywhere,
     and no copy may suggest they will be (they stay in the visitor's own browser, as today).
-  - **Refreshed for 2026** (2026): "The finished site, with every revision in place."
+  - **Refreshed for 2026** (2026): "Portfolio site refreshed for 2026. No history (or fun.)"
+    (Jared's wording, 2026-11-28)
   Heading (Claude's call): "How would you like to see jagp.me?"
-- Collaborative Revision is focused by default; Escape or closing it = stay in Collaborative
-  Revision. Picking 2014 or 2026 navigates there (with the slider's existing spring animation and
-  view transition); picking revisions closes the panel and the attention cursor starts (it already
-  waits for an open dialog to close).
+- Collaborative Revision is focused by default (Claude's call: it's the one worth showing off).
+  Escape or closing the panel = stay on the mode of the address the visitor arrived at (at `/`,
+  that's 2026). Picking the mode already open just closes the panel (in revisions mode the
+  attention cursor then starts; it already waits for an open dialog to close); picking another
+  navigates there, with the slider's existing spring animation and view transition.
 - PLACEHOLDER copy for Jared to adjust.
 
-### Refreshed for 2026 (`/?mode=2026`)
+### Refreshed for 2026 (`/`)
 
-- An inline script in `<head>` (where `html.ink-reveal` is set today) reads `?mode=2026` before
-  first paint and sets `html.mode-2026` instead of `ink-reveal`.
+- An inline script in `<head>` (where `html.ink-reveal` is set today) checks the address before
+  first paint: with `?2014to2026` it sets `html.ink-reveal` as today (revisions mode); without
+  it, `html.mode-2026`.
 - On load, every editor part publishes at once, without animation (the reduced-motion branch of
   `js/ink-publish.js` run, factored so it can run without the button), `body.ink-published` is
   set, and the cursor and chooser never appear.
@@ -85,8 +93,10 @@ it shows, and the navbar slider offers the same three at any time.
 
 ### The slider
 
-- The 2026 stop becomes a real link to `/?mode=2026` (the "not built yet" routine goes).
-- The pen links to `/`; 2014 to `/2014/`. `aria-current="page"` marks the current mode.
+- The 2026 stop becomes a real link to `/` (the "not built yet" routine goes).
+- The pen links to `/?2014to2026`; 2014 to `/2014/`. `aria-current="page"` marks the current mode.
+- Links inside the page that point at the revisions page itself (a Reset reload, for one) keep
+  the `?2014to2026` flag, so they never drop the visitor into 2026 by accident.
 - The 2014 archive's own slider gets the same 2026 link. That is a deliberate edit to the frozen
   archive: its pinned hash (`test/archive.test.js`) is updated, and the commit says why.
 
@@ -94,8 +104,8 @@ it shows, and the navbar slider offers the same three at any time.
 
 - Plain JS, no build step; tests run under Node with no DOM (pure helpers exported, as today).
 - No layout change to the 2014 text in any mode.
-- Works with JS off: `/` shows the draft as today; `/?mode=2026` without JS shows the draft too
-  (accepted: a no-JS 2026 would need approach 2).
+- Works with JS off: both addresses show the marked-up draft, as `/` does today (accepted: a no-JS
+  2026, which now means the home page without JS, would need approach 2).
 - Reduced motion: no spring, no cursor; the chooser still appears.
 
 ## Left to the builder
