@@ -130,9 +130,9 @@
             this.stopEditing();
             this.published = true;
             var self = this;
-            var changed = document.createElement('span');
-            changed.className = 'ink-changed';
-            changed.textContent = this.currentText();    // textContent only: visitor text is never parsed as HTML
+            // The finished text, drawn by the renderer the 2026 page is built with (js/ink-final.js);
+            // it escapes the visitor's text, so typed markup stays text.
+            var changed = window.InkFinal.toNodes(window.InkFinal.finalEdit(this.currentText(), { changed: true }))[0];
             var fadeOut = [{ opacity: 1 }, { opacity: 0 }];
             return Promise.all([
                 play(this.original, fadeOut, FADE_MS, animate),

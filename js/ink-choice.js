@@ -271,12 +271,9 @@
             this.published = true;
             this.panel.remove();
             var self = this;
-            var paragraphs = splitParagraphs(this.currentText()).map(function (text) {
-                var paragraph = document.createElement('p');
-                paragraph.className = 'ink-changed';
-                paragraph.textContent = text;            // textContent only
-                return paragraph;
-            });
+            // The finished draft, drawn by the renderer the 2026 page is built with (js/ink-final.js),
+            // which escapes the text: one <p class="ink-changed"> per paragraph.
+            var paragraphs = window.InkFinal.toNodes(window.InkFinal.finalParagraphs(splitParagraphs(this.currentText()), { changed: true }));
             return Promise.all([
                 play(this.original, [{ opacity: 1 }, { opacity: 0 }], 250, animate),
                 play(this.note, [{ opacity: 1 }, { opacity: 0 }], 250, animate),

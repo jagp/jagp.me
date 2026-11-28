@@ -172,8 +172,10 @@
             var fading = this.print ? [this.image, this.print] : [this.image];      // the print goes with the old photo
             return Promise.all(fading.map(function (layer) { return play(layer, [{ opacity: 1 }, { opacity: 0 }], 200, animate); })).then(function () {
                 if (self.print) self.print.remove();
-                self.image.src = photo.dataset.src;
-                self.image.alt = 'Jared Parmenter';
+                // The finished photo, drawn by the renderer the 2026 page is built with (js/ink-final.js).
+                var finished = window.InkFinal.toNodes(window.InkFinal.finalPhoto({ src: photo.dataset.src }))[0];
+                self.image.replaceWith(finished);
+                self.image = finished;
                 self.classList.add('ink-photo-published');    // css/ink-editor.css drops the red X
                 return play(self.image, [{ opacity: 0 }, { opacity: 1 }], 250, animate);
             });

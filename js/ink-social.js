@@ -84,17 +84,6 @@
     /* A screen-reader label inside an icon (the icon itself is aria-hidden). */
     function label(text) { return el('span', 'sr-only', text); }
 
-    /* A finished, disabled icon: greyed, focusable so keyboards can reach its reason, which shows
-       on hover / focus (css/ink-editor.css [data-disabled-reason]). */
-    function disabledIcon(iconMarkup, name, reason) {
-        var icon = el('span', 'social-link is-disabled');
-        icon.tabIndex = 0;
-        icon.dataset.disabledReason = reason;
-        icon.setAttribute('aria-disabled', 'true');           // announced as unavailable, though it can take focus
-        icon.innerHTML = iconMarkup;                      // library SVG or the 2014 font glyph: never visitor text
-        icon.appendChild(label(name + ' (' + reason + ')'));
-        return icon;
-    }
 
     class InkSocialElement extends HTMLElement {
         connectedCallback() {
@@ -263,7 +252,12 @@
                         replacement.appendChild(label(libraryIcon(link.icon).label));
                     } else {
                         var reason = link ? (link.reason || 'Disabled') : item.dataset.disabledReason;
-                        replacement = disabledIcon(glyph ? glyph.outerHTML : iconSvg('link'), name.replace(/ \(.*$/, ''), reason);
+                        // A finished, disabled icon, drawn by the renderer the 2026 page is built with
+                        // (js/ink-final.js): the glyph is the 2014 font glyph or a library SVG, never
+                        // visitor text; the name and reason are escaped there.
+                        replacement = window.InkFinal.toNodes(window.InkFinal.finalSocialItem({
+                            state: 'struck', glyph: glyph ? glyph.outerHTML : iconSvg('link'), name: name.replace(/ \(.*$/, ''), reason: reason,
+                        }))[0];
                     }
                     item.replaceWith(replacement);
                     return replacement;

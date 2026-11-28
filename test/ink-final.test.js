@@ -55,3 +55,22 @@ test('finalInsert is the inserted section, titled, with no caret or fold', () =>
     assert.equal(InkFinal.finalInsert({ summary: 'Since 2014', body: '<p>Hi</p>' }),
         '<section class="banner revision-inserted"><h1>Since 2014</h1><p>Hi</p></section>');
 });
+
+// Each part's publish() draws its finished state with this renderer (spec Goals 4), so Publish and
+// the 2026 page can't drift. Source-level: the real parity check is in the browser (plan Task 6).
+const { read } = require('./helpers');
+const publishOf = (file) => {
+    const source = read(file);
+    const start = source.indexOf('publish(animate) {');
+    return source.slice(start, source.indexOf('\n        }\n', start));
+};
+for (const [file, call] of [['js/ink-edit.js', 'finalEdit'], ['js/ink-choice.js', 'finalParagraphs'],
+    ['js/ink-photo.js', 'finalPhoto'], ['js/ink-social.js', 'finalSocialItem']]) {
+    test(`${file} publishes through InkFinal.${call}`, () => {
+        assert.ok(publishOf(file).includes(`InkFinal.${call}(`), `${file} publish() doesn't call InkFinal.${call}`);
+    });
+}
+
+test('js/ink-social.js no longer builds its own disabled icon', () => {
+    assert.doesNotMatch(read('js/ink-social.js'), /function disabledIcon/);
+});

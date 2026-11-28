@@ -71,6 +71,16 @@
         escapeText: escapeText, finalEdit: finalEdit, finalParagraphs: finalParagraphs,
         finalPhoto: finalPhoto, finalSocialItem: finalSocialItem, finalInsert: finalInsert,
     };
-    if (typeof module !== 'undefined' && module.exports) module.exports = api;   // Node: the tests and the page build
-    else window.InkFinal = api;
+    if (typeof module !== 'undefined' && module.exports) {
+        module.exports = api;                                      // Node: the tests and the page build
+    } else {
+        /* Browser only: this renderer's HTML as nodes, for a part's publish() to put on the page.
+           Safe to parse: every piece of text in it went through escapeText. */
+        api.toNodes = function (html) {
+            var holder = document.createElement('template');
+            holder.innerHTML = html;
+            return Array.prototype.slice.call(holder.content.childNodes);
+        };
+        window.InkFinal = api;
+    }
 }());
