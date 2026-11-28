@@ -17,8 +17,9 @@
     // loading): Bootstrap opens that pop-up itself, so it doesn't vanish when the fallback turns off
     // and it gets Bootstrap's own Close button. (The fallback's Close link can't be used here: the
     // 2014 smooth-scroll script cancels clicks on links to #work once jQuery is running.)
-    var hash = window.location.hash;
-    var popup = /^#[\w-]+$/.test(hash) ? document.querySelector(hash + '.modal') : null;
+    // By id, not by a selector built from the hash: "#2014" isn't a valid selector and would throw.
+    var target = window.location.hash ? document.getElementById(window.location.hash.slice(1)) : null;
+    var popup = target && target.classList.contains('modal') ? target : null;
     document.documentElement.classList.add('modals-ready');
     if (popup) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);   // :target is no longer needed

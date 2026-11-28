@@ -118,3 +118,10 @@ test('.assetsignore keeps the design-tool folder off the site', () => {
 test('js/modals-ready.js hands a pop-up opened by its address to Bootstrap', () => {
     assert.match(read('js/modals-ready.js'), /\.modal\('show'\)/);
 });
+
+// A hash that isn't a valid CSS selector (/#2014) must not throw before the flag is set (verifier, 63d98bc).
+test('js/modals-ready.js finds the pop-up by id, never by building a selector from the hash', () => {
+    const script = read('js/modals-ready.js');
+    assert.match(script, /getElementById\(/);
+    assert.doesNotMatch(script, /querySelector\(hash/);
+});
