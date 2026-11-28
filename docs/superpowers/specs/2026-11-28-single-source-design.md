@@ -159,9 +159,9 @@ needs jQuery while the page parses (the builder checks); Typekit stays as the 20
 
 ## The 2026 page's behaviour (restored, v2 important 3)
 
-- Loads: the 2014 stylesheets, `css/mode-toggle.css`, `css/chooser.css`, `css/finished.css`; the
+- Loads: the 2014 stylesheets, `css/mode-toggle.css`, `css/mode-chooser.css`, `css/finished.css`; the
   2014 scripts (Typekit, the jQuery chain, the REM polyfill), Google Analytics, `js/mode-toggle.js`,
-  `js/ink-chooser.js`. Not loaded: the pen font, every `js/ink-*.js` editor part, `css/red-ink.css`,
+  `js/mode-chooser.js`. Not loaded: the pen font, every `js/ink-*.js` editor part, `css/red-ink.css`,
   `css/ink-editor.css`, `css/revisions.css`, `css/ink-window.css`, `css/ink-reveal.css`.
 - Shows Jared's revisions only: it is compiled from his data and never reads a visitor's edits.
 - A floating "Meet me!" link to `#contact`, fixed at the bottom right where the Publish bar sits on
