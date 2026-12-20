@@ -67,6 +67,13 @@ svg.ink-pen {                                     /* svg.: outranks Bootstrap's 
 .red-ink .intro .ink-checks path { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 .red-ink .intro .ink-checks:not(.ink-struck) { visibility: hidden; }
 body.ink-published .ink-checks { display: none; }
+/* On a narrow screen the name can fill the line, leaving the checks a few pixels past the edge:
+   clip them there rather than let them add a sideways scroll to the whole page. clip, not hidden,
+   so the intro doesn't become a scroll box of its own. The name is made the checks' containing
+   block (position: relative, which moves nothing): an absolutely placed box is only clipped by
+   ancestors inside its containing block, and otherwise that would be the page itself. */
+.red-ink .intro { overflow-x: clip; }
+.red-ink .intro h1 small { position: relative; }
 
 /* The cursor's selection (js/ink-reveal.js select): the OS's own selection colours, so it looks
    like someone really selected the words. A highlight, not the page's selection, which stays
