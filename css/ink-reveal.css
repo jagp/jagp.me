@@ -54,6 +54,20 @@ svg.ink-pen {                                     /* svg.: outranks Bootstrap's 
 }
 .red-ink .ink-stet-writing::after { visibility: hidden; }
 
+/* The double check after Jared's name (js/ink-reveal.js addChecks): two small red ticks, like
+   "read" receipts. position: absolute with no offsets keeps it where the name ends without
+   taking room, so the centred heading never moves. Hidden until drawn; gone on Publish. */
+.red-ink .intro .ink-checks {
+    position: absolute;
+    margin-left: .3em;
+    translate: 0 .3em;
+    line-height: 0;
+}
+.red-ink .intro .ink-checks svg { width: 1.1em; height: .6em; overflow: visible; }
+.red-ink .intro .ink-checks path { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.red-ink .intro .ink-checks:not(.ink-struck) { visibility: hidden; }
+body.ink-published .ink-checks { display: none; }
+
 /* The cursor's selection (js/ink-reveal.js select): the OS's own selection colours, so it looks
    like someone really selected the words. A highlight, not the page's selection, which stays
    the visitor's. */

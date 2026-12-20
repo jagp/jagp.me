@@ -10,7 +10,8 @@
  *   1. wait until the page is settled: loaded, fonts in (js/ink-squiggle.js redraws every strike
  *      when they arrive, which would cut a drawing short), and the arrival prompt closed
  *   2. build the reading order: the photo first, then every word of the intro text, with a
- *      "mark" step right after the last struck word of each edit and of the stet
+ *      "mark" step right after the last struck word of each edit and of the stet, and a
+ *      "check" step (a small double tick) right after the last word of Jared's name
  *   3. walk it. Each word: the cursor glides to just after it, then a beat (WORD_MS). Each mark:
  *        a. a short pause, as if reading the phrase again
  *        b. the cursor jumps back to the phrase's first word and selects it word by word, the
@@ -50,6 +51,7 @@
        editing effect by 50%"). Every pace above is divided by it: the beats (beat), the strikes
        (drawStrokes) and the handwriting (writeIn's InkPen speed). 1 = the 2026-11-27 pacing. */
     var TEMPO = 1.5;
+    var HAND_TEMPO = 4 / 3;          // the handwriting alone, on top of TEMPO (Jared, 2026-12-21: "33% faster"); writeIn
 
     /* The sound slots: which mark mutters what. Jared records these (2026-11-26: things like
        "no, no no..."); until a clip exists at sounds/<name>.mp3 its slot is silent.
@@ -60,6 +62,8 @@
     var finished = false;
     var pointerY = -1000;                                          // the mouse's last height on screen
     var cursor;
+    var checks = null;                                             // the double check after Jared's name, once drawn (drawChecks)
+    var CHECK_TIME = 0.6;            // the checks are quick ticks: 60% of a strike's pen time
 
     function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
 
@@ -128,6 +132,13 @@
             }
         }
         if (open) steps.push({ kind: 'mark', part: open, words: openWords });
+
+        // The name read through: a double check right after its last word (Jared, 2026-12-21:
+        // "small double checkmarks when the cursor finishes processing my name").
+        var name = intro.querySelector('h1 small');
+        var lastNameWord = -1;
+        steps.forEach(function (step, index) { if (step.kind === 'word' && name && name.contains(step.node)) lastNameWord = index; });
+        if (lastNameWord >= 0) steps.splice(lastNameWord + 1, 0, { kind: 'check', name: name });
         return steps;
     }
 
@@ -196,7 +207,7 @@
        for parts the visitor has scrolled past. */
     function writeIn(part, element, order) {
         if (!element || finished || !window.InkPen) { part.classList.add('ink-revealed'); return Promise.resolve(); }
-        var write = window.InkPen.write(element, { speed: (part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1) * TEMPO, order: order });
+        var write = window.InkPen.write(element, { speed: (part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1) * TEMPO * HAND_TEMPO, order: order });
         part.classList.add('ink-revealed');
         return write;
     }
@@ -254,6 +265,36 @@
         return words.concat(arrow.reverse());
     }
 
+    /* The double check after the name: two small ticks, drawn on like the strikes, then the
+       cursor steps past them. An absolutely placed span with no offsets sits exactly where the
+       text ends but takes no room, so the centred heading doesn't shift (css/ink-reveal.css). */
+    function addChecks(name) {
+        if (checks) return checks;
+        var SVG = 'http://www.w3.org/2000/svg';
+        checks = document.createElement('span');
+        checks.className = 'ink-checks';
+        checks.setAttribute('aria-hidden', 'true');
+        var svg = document.createElementNS(SVG, 'svg');
+        svg.setAttribute('viewBox', '0 0 26 14');
+        svg.setAttribute('focusable', 'false');
+        ['M1 8 L5 12 L13 2', 'M9 9 L12 12 L22 2'].forEach(function (d) {   // the first tick, then the second overlapping it
+            var path = document.createElementNS(SVG, 'path');
+            path.setAttribute('d', d);
+            path.setAttribute('vector-effect', 'non-scaling-stroke');   // screenLength measures it in screen pixels
+            svg.appendChild(path);
+        });
+        checks.appendChild(svg);
+        name.appendChild(checks);
+        return checks;
+    }
+    function drawChecks(name) {
+        var part = addChecks(name);
+        return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('path')), CHECK_TIME).then(function () {
+            if (!finished) moveCursor(part.getBoundingClientRect(), name);
+            return beat(AFTER_MARK_MS, part.getBoundingClientRect());
+        });
+    }
+
     /* One mark, start to finish (3a-d). The photo has no words to select: it just gets its mutter.
        The selection stays up through the strike and the writing, and clears once the note is done. */
     function mark(part, words) {
@@ -282,7 +323,9 @@
         Array.prototype.forEach.call(intro.querySelectorAll('ink-edit, ink-photo, .ink-stet'), function (part) {
             part.classList.add('ink-struck', 'ink-revealed');
         });
-        Array.prototype.forEach.call(intro.querySelectorAll('.ink-squiggle path, .ink-photo-x path'), function (path) {
+        var name = intro.querySelector('h1 small');
+        if (name) addChecks(name).classList.add('ink-struck');      // the name counts as read
+        Array.prototype.forEach.call(intro.querySelectorAll('.ink-squiggle path, .ink-photo-x path, .ink-checks path'), function (path) {
             path.getAnimations().forEach(function (animation) { animation.cancel(); });
             path.style.strokeDasharray = '';
             path.style.strokeDashoffset = '';
@@ -301,6 +344,7 @@
             return previous.then(function () {
                 if (finished) return null;
                 if (step.kind === 'mark') return mark(step.part, step.words).catch(function (error) { console.error('[ink-reveal]', error); finish(); });
+                if (step.kind === 'check') return drawChecks(step.name);
                 var getRect = step.kind === 'photo' ? function () { return besidePhoto(step.part); } : function () { return wordRect(step); };
                 return untilOnScreen(getRect).then(function () {
                     var rect = getRect();
