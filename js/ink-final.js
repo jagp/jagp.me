@@ -6,7 +6,8 @@
  *   - each editor part's publish() on the revisions page (js/ink-edit.js, ink-choice, ink-photo,
  *     ink-social), with the visitor's current values
  * The one deliberate difference: Publish passes { changed: true }, which adds the wavy "this
- * changed" underline (.ink-changed, css/ink-editor.css); the 2026 page never has it.
+ * changed" underline (.ink-changed, css/ink-editor.css; shown only while the bar's "What's changed?"
+ * toggle is on); the 2026 page never has it.
  *
  * The contract every function keeps:
  *   - revised values are plain TEXT, never markup: escapeText() turns & < > " into entities, so

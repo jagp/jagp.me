@@ -134,8 +134,10 @@ ink-edit.ink-editing ins.ink-insert {
 
 /* --- After Publish ----------------------------------------------------------------------- */
 
-/* Text Publish changed: a faint wavy underline, like a word processor marking changed text. */
-.ink-changed {
+/* Text Publish changed: a faint wavy underline, like a word processor marking changed text.
+   Off by default, so the published page reads clean; the bar's "What's changed?" toggle
+   (js/ink-publish.js finish, body.ink-show-changes) turns it on (Jared, 2026-12-21). */
+body.ink-show-changes .ink-changed {
     text-decoration: underline wavy rgba(255, 75, 75, .45);
     text-decoration-thickness: 1px;
     text-underline-offset: .25em;
@@ -514,7 +516,7 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
    Modelled on the publish controls of writing tools (Notion, Medium, WordPress): a quiet status,
    a plain text link for the secondary action, and ONE solid button that carries all the weight.
      draft:      ( * Unsaved draft    Reset    [ Publish ] )   the glow breathes on Publish only
-     published:  ( v Published               [ Meet me! ] )
+     published:  ( v Published  What's changed?  [ Meet me! ] )
    Fixed to the bottom right, clear of the navbar toggle; under Bootstrap's modals (1040+). */
 ink-publish {
     position: fixed;
@@ -540,10 +542,17 @@ ink-publish:not(:defined) { display: none; }      /* without JS there is nothing
 .ink-publish-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #e0a100; }
 .ink-publish-done .ink-publish-status::before { content: "\2713"; width: auto; height: auto; background: none; color: #1a7f37; font-weight: 700; }
 
-/* Reset: an unadorned text link, underlined only on hover. */
-.ink-publish-reset { color: #555; text-decoration: none; }
+/* Reset, and the "What's changed?" toggle that takes its place once published: unadorned text,
+   underlined only on hover. The toggle, while on, is ink red with the same wavy underline as the
+   text it marks, so it reads as the key to those marks. */
+.ink-publish-reset,
+.ink-publish-changes { color: #555; text-decoration: none; }
 .ink-publish-reset:hover,
-.ink-publish-reset:focus-visible { color: #1f1f1f; text-decoration: underline; }
+.ink-publish-reset:focus-visible,
+.ink-publish-changes:hover,
+.ink-publish-changes:focus-visible { color: #1f1f1f; text-decoration: underline; }
+.ink-publish-changes { padding: 0; border: 0; background: none; font: inherit; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer; }   /* text-transform: the 2014 stylesheet capitalises every button */
+.ink-publish-changes[aria-pressed="true"] { color: var(--ink); text-decoration: underline wavy rgba(255, 75, 75, .7); text-underline-offset: .25em; }
 
 /* Publish, and the call to action it becomes: one solid ink-red button. */
 .ink-publish-run,

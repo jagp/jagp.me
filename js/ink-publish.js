@@ -23,7 +23,8 @@
  *   3. sections inserted behind a red caret (details.revision-insert) open in place
  *   4. body.ink-published: css/ink-editor.css removes what's left of the ink (notes, the stet mark)
  *   5. the status says "Published", the live region says "Published." for screen readers,
- *      Reset goes, and the Publish button becomes the call to action, in place
+ *      Reset becomes a "What's changed?" toggle for the changed-text underlines (off at first),
+ *      and the Publish button becomes the call to action, in place
  *   Reduced motion: no scrolling, no cascade, everything at once.
  * Publish is one-way (no "back to draft"); a reload shows the draft again, edits kept.
  * Reset forgets the visitor's edits and reloads: Jared's draft, every edit pending. */
@@ -123,11 +124,12 @@
             }).then(function () { return wait(BEAT_MS); });
         }
 
-        /* 5. Status, live region, Reset gone, the button swapped for a link, focus carried along. */
+        /* 5. Status, live region, Reset swapped for the "What's changed?" toggle, the button swapped
+           for a link, focus carried along. */
         finish() {
             this.status.textContent = 'Published';
             this.announcer.textContent = 'Published.';
-            this.resetLink.remove();
+            this.resetLink.replaceWith(this.changesToggle());
             var link = document.createElement('a');
             link.className = 'ink-cta';
             link.href = this.dataset.ctaHref;
@@ -135,6 +137,22 @@
             this.runButton.replaceWith(link);
             this.classList.add('ink-publish-done');
             if (this.hadFocus) link.focus();                      // keyboard users carry on from the call to action
+        }
+
+        /* "What's changed?": a toggle for the wavy underlines under every changed part (.ink-changed,
+           css/ink-editor.css), off by default so the published page reads clean (Jared, 2026-12-21).
+           Each press flips body.ink-show-changes, and aria-pressed tells screen readers its state. */
+        changesToggle() {
+            var toggle = document.createElement('button');
+            toggle.type = 'button';
+            toggle.className = 'ink-publish-changes';
+            toggle.textContent = 'What\u2019s changed?';
+            toggle.setAttribute('aria-pressed', 'false');
+            toggle.addEventListener('click', function () {
+                var showing = document.body.classList.toggle('ink-show-changes');
+                toggle.setAttribute('aria-pressed', String(showing));
+            });
+            return toggle;
         }
     }
 
