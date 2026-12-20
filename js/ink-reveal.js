@@ -246,7 +246,7 @@
     }
     function clearSelection() { if (window.CSS && CSS.highlights) CSS.highlights.delete('ink-select'); }
 
-    /* The photo note, "<-- new photo": a person writes the words, then draws the arrow back toward
+    /* The photo note, "<-- Needs current headshot": a person writes the words, then draws the arrow back toward
        the photo. So: the words first, then the arrow's characters from its tail to its head. */
     function arrowLast(plan) {
         var arrow = [], words = [];
@@ -261,12 +261,9 @@
         return beat(REREAD_MS, rect).then(function () {
             return part.matches('ink-photo') ? mutter(part.id) : select(part, words);
         }).then(function () {
-            if (part.matches('ink-photo')) {                      // the X, then: a photo picked earlier is taped on, else the note is written
+            if (part.matches('ink-photo')) {
                 return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')), X_TIME)
-                    .then(function () {
-                        if (part.print && !finished) { part.classList.add('ink-revealed'); return part.dropPrint(); }   // js/ink-photo.js dropPrint
-                        return writeIn(part, part.querySelector('.ink-photo-note'), arrowLast);
-                    });
+                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, arrowLast); });
             }
             if (part.matches('.ink-stet')) return writeKeep(part);
             return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-squiggle path')))

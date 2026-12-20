@@ -200,7 +200,7 @@ module.exports = {
                     filename: "jared-2014.png"
                 }
             ],
-            note: "<-- new photo"
+            note: "<-- Needs current headshot"
         },
         "work-list": {
             kind: "grid",

@@ -15,10 +15,11 @@
  * What it does:
  *   1. the photo is a button; activating it opens a modal <dialog> styled as a generic
  *      "choose a file" window: title bar, folder path, thumbnails with file names, Open / Cancel
- *   2. Open (or double-clicking a file) saves the pick, and the picked photo is taped over the
- *      old one like a print on a marked-up draft: askew, the 2014 photo and its X peeking out
- *      (renderPrint; also on load, for a pick saved earlier)
- *   3. publish(animate) -> the X and the print go and the photo crossfades to the picked one */
+ *   2. Open (or double-clicking a file) saves the pick. Nothing on the page changes yet: the
+ *      draft keeps the X'd-out 2014 photo and its note until Publish (Jared, 2026-12-21: "we
+ *      don't want the new photo to appear until after Publish is hit"); only the photo's label
+ *      says what was picked (labelPick)
+ *   3. publish(animate) -> the X goes and the photo crossfades to the picked one */
 (function () {
     'use strict';
 
@@ -32,13 +33,12 @@
             this.image = this.querySelector(':scope > img.ink-original');
             this.photos = Array.prototype.slice.call(this.querySelector(':scope > template').content.querySelectorAll('button[data-photo]'));
             this.drawX();
-            this.renderPrint(false);                      // a pick saved on an earlier visit is taped on already
 
             // 1. The photo is the way in.
             this.tabIndex = 0;
             this.setAttribute('role', 'button');
             this.setAttribute('aria-haspopup', 'dialog');
-            this.setAttribute('aria-label', 'Choose a different photo');
+            this.labelPick();                             // a pick saved on an earlier visit, named in the label
             this.addEventListener('click', this.open.bind(this));
             this.addEventListener('keydown', function (event) {
                 if (event.target === this && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); this.open(); }
@@ -68,33 +68,11 @@
             this.appendChild(svg);
         }
 
-        /* 2. The picked photo as a print taped over the 2014 one (css/ink-editor.css places it askew,
-           the tape is its ::before/::after). Nothing until the visitor has picked: before that the
-           X and the "new picture" note say there is something to do. animate: drop it on (a pick
-           just made), not on load. */
-        renderPrint(animate) {
-            if (!InkStore.session.get().choice[this.id]) return;
-            var photo = this.current();
-            if (!this.print) {
-                this.print = document.createElement('span');
-                this.print.className = 'ink-photo-print';
-                this.print.setAttribute('aria-hidden', 'true');   // decoration; the label below says what was picked
-                this.print.appendChild(document.createElement('img'));
-                this.appendChild(this.print);
-            }
-            var image = this.print.firstChild;
-            image.src = photo.dataset.src;
-            image.alt = '';
-            this.classList.add('ink-photo-taped');            // css/ink-editor.css: the note's job is done, it goes
-            this.setAttribute('aria-label', 'Choose a different photo (picked: ' + photo.dataset.filename + ')');
-            if (animate) this.dropPrint();
-        }
-
-        /* The print landing on the page: it fades in from a little above, as if set down. Also
-           js/ink-reveal.js mark(), when a pick saved earlier is revealed. Resolves when it lands. */
-        dropPrint() {
-            return play(this.print, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], 260,
-                !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        /* 2. The photo button's label: what it does, and, once the visitor has picked, which photo
+           Publish will put in (the page itself shows nothing of the pick until then). */
+        labelPick() {
+            var picked = InkStore.session.get().choice[this.id];
+            this.setAttribute('aria-label', picked ? 'Choose a different photo (picked: ' + this.current().dataset.filename + ')' : 'Choose a different photo');
         }
 
         /* Layer 2: the picked photo's entry if it still exists, else Jared's default. */
@@ -164,7 +142,7 @@
             var id = this.id, key = this.selected;
             InkStore.session.update(function (state) { return InkStore.withChoice(state, id, key); });
             this.dialog.close();
-            this.renderPrint(true);
+            this.labelPick();
         }
 
         /* 3. Swap in the picked photo. */
@@ -175,9 +153,7 @@
             this.removeAttribute('role');
             this.removeAttribute('tabindex');
             this.removeAttribute('aria-label');
-            var fading = this.print ? [this.image, this.print] : [this.image];      // the print goes with the old photo
-            return Promise.all(fading.map(function (layer) { return play(layer, [{ opacity: 1 }, { opacity: 0 }], 200, animate); })).then(function () {
-                if (self.print) self.print.remove();
+            return play(this.image, [{ opacity: 1 }, { opacity: 0 }], 200, animate).then(function () {
                 // The finished photo, drawn by the renderer the 2026 page is built with (js/ink-final.js).
                 var finished = window.InkFinal.toNodes(window.InkFinal.finalPhoto({ src: photo.dataset.src }))[0];
                 self.image.replaceWith(finished);

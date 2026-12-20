@@ -136,7 +136,7 @@
         element.classList.add('ink-pen-writing');                      // 2. right away, so the finished text never flashes
         return ready.then(function () {
             // Nothing to write: no tracing, the wrong font, no text, or the element isn't drawn at all
-            // (display: none, e.g. the photo note once a new photo is taped on). An undrawn element
+            // (display: none, e.g. a note hidden by the stylesheet). An undrawn element
             // measures as all zeros, and measureBaseline caches its one measurement for every later
             // writing, so measuring one would put all the handwriting a line too high (2026-12-21).
             if (!font || !fontLoaded(element) || !element.textContent.trim() || !element.getClientRects().length) { element.classList.remove('ink-pen-writing'); return null; }

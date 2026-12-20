@@ -133,22 +133,19 @@ test('it offers at least 3 photos, exactly one default, each with a filename', (
     assert.equal(photoOptions.filter((match) => match[4]).length, 1);
 });
 
-// Jared, 2026-11-27: "new photo <--", its arrow written in pen strokes too. The arrow is real
-// text ("<--", which the pen tracing has), not a CSS glyph, so the pen can draw it.
-test('the photo carries a "<-- new photo" pen note (commentary, gone on Publish)', () => {
-    assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">&lt;-- new photo<\/span>/);
+// Jared, 2026-11-27: "new photo <--", its arrow written in pen strokes too; 2026-12-21: the words
+// became "Needs current headshot". The arrow is real text ("<--", which the pen tracing has), not
+// a CSS glyph, so the pen can draw it.
+test('the photo carries a "<-- Needs current headshot" pen note (commentary, gone on Publish)', () => {
+    assert.match(photo, /<span class="ink-note ink-photo-note" aria-hidden="true">&lt;-- Needs current headshot<\/span>/);
     assert.doesNotMatch(read('css/ink-editor.css'), /\.ink-photo-note::before/, 'no CSS arrow: the pen writes it');
 });
 
-// A picked photo is taped over the old one like a print: askew, part of the 2014 photo and its X
-// still showing, tape across its corners (js/ink-photo.js renderPrint, css/ink-editor.css).
-test('a picked photo is taped on askew as a print, not swapped in', () => {
-    const css = read('css/ink-editor.css');
-    const print = (css.match(/\.red-ink ink-photo \.ink-photo-print \{([^}]*)\}/) || ['', ''])[1];
-    assert.match(print, /rotate:\s*-?\d/, 'the print sits askew');
-    assert.match(print, /left:\s*\d+%/, 'the print is offset, so the old photo peeks out');
-    assert.match(css, /\.ink-photo-print::before/, 'tape on the print');
-    assert.match(read('js/ink-photo.js'), /renderPrint\(/);
+// Jared, 2026-12-21: "we don't want the new photo to appear until after Publish is hit". A pick
+// only changes the photo's label; the draft keeps the X'd-out 2014 photo and its note.
+test('a picked photo waits for Publish: no print is taped on in the draft', () => {
+    assert.doesNotMatch(read('css/ink-editor.css'), /ink-photo-print|ink-photo-taped/);
+    assert.doesNotMatch(read('js/ink-photo.js'), /renderPrint|ink-photo-print/);
 });
 
 test('every photo it offers exists (data-src is not covered by the page-reference test)', () => {

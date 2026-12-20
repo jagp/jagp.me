@@ -16,8 +16,7 @@
 .ink-reveal .red-ink .intro ink-edit:not(.ink-struck) .ink-squiggle,
 .ink-reveal .red-ink .intro ink-photo:not(.ink-struck) .ink-photo-x,
 .ink-reveal .red-ink .intro ink-edit:not(.ink-revealed) ins.ink-insert,
-.ink-reveal .red-ink .intro ink-photo:not(.ink-revealed) .ink-photo-note,
-.ink-reveal .red-ink .intro ink-photo:not(.ink-revealed) .ink-photo-print { visibility: hidden; }   /* a photo picked on an earlier visit: taped on in turn, so the page opens as 2014 */
+.ink-reveal .red-ink .intro ink-photo:not(.ink-revealed) .ink-photo-note { visibility: hidden; }
 .ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed) { text-decoration-color: transparent; }
 .ink-reveal .red-ink .intro .ink-stet:not(.ink-revealed)::after { visibility: hidden; }
 
