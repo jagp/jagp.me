@@ -99,3 +99,12 @@ html:not(.modals-ready) .modal [data-dismiss="modal"] { display: none; }
     background: #EDEDED;                          /* the 2014 light section colour ($offwhite) */
     color: #2f2f2f;
 }
+
+/* --- The intro's text column (above the fold) ----------------------------------------------
+
+   The 2014 column (css/portfolio.css .intro .text: max-width 34em, about 544px) was sized for
+   the 2014 lines. The revised lines run longer (up to ~90 characters), so at 34em they broke
+   awkwardly: "open-" at a line's end, "their own lives." alone below. Wider (46em, about 736px:
+   each revised line fits on one line on a desktop screen) and balanced, so a line that must
+   wrap splits into two even halves instead of a full line and a stub (Jared, 2026-12-21). */
+.intro .text { max-width: 46em; text-wrap: balance; }
