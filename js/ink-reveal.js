@@ -44,6 +44,7 @@
     var HURRY = 0.15;                // time multiplier for parts the visitor has scrolled past
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
+    var START_MS = 1500;             // the untouched 2014 page, on its own, before the first mark (Jared, 2026-12-21: "a brief pause to get going")
 
     /* The one speed knob for the whole reveal (Jared, 2026-12-20: "speed the overall animated
        editing effect by 50%"). Every pace above is divided by it: the beats (beat), the strikes
@@ -260,9 +261,12 @@
         return beat(REREAD_MS, rect).then(function () {
             return part.matches('ink-photo') ? mutter(part.id) : select(part, words);
         }).then(function () {
-            if (part.matches('ink-photo')) {
+            if (part.matches('ink-photo')) {                      // the X, then: a photo picked earlier is taped on, else the note is written
                 return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-photo-x path')), X_TIME)
-                    .then(function () { var note = part.querySelector('.ink-photo-note'); return writeIn(part, note, arrowLast); });
+                    .then(function () {
+                        if (part.print && !finished) { part.classList.add('ink-revealed'); return part.dropPrint(); }   // js/ink-photo.js dropPrint
+                        return writeIn(part, part.querySelector('.ink-photo-note'), arrowLast);
+                    });
             }
             if (part.matches('.ink-stet')) return writeKeep(part);
             return drawStrokes(part, Array.prototype.slice.call(part.querySelectorAll('.ink-squiggle path')))
@@ -338,6 +342,6 @@
     loaded.then(function () { return document.fonts ? document.fonts.ready : null; })
         .then(function () { return wait(300); })                 // let the font-driven strike redraw land
         .then(untilNoDialog)
-        .then(function () { return wait(400); })                 // a breath after the prompt closes
+        .then(function () { return wait(START_MS); })            // the 2014 page on its own for a moment, then the editing starts
         .then(run);
 }());

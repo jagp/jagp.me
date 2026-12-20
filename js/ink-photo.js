@@ -87,8 +87,14 @@
             image.alt = '';
             this.classList.add('ink-photo-taped');            // css/ink-editor.css: the note's job is done, it goes
             this.setAttribute('aria-label', 'Choose a different photo (picked: ' + photo.dataset.filename + ')');
-            play(this.print, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], 260,
-                animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+            if (animate) this.dropPrint();
+        }
+
+        /* The print landing on the page: it fades in from a little above, as if set down. Also
+           js/ink-reveal.js mark(), when a pick saved earlier is revealed. Resolves when it lands. */
+        dropPrint() {
+            return play(this.print, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'none' }], 260,
+                !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
         }
 
         /* Layer 2: the picked photo's entry if it still exists, else Jared's default. */
