@@ -45,6 +45,11 @@
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
 
+    /* The one speed knob for the whole reveal (Jared, 2026-12-20: "speed the overall animated
+       editing effect by 50%"). Every pace above is divided by it: the beats (beat), the strikes
+       (drawStrokes) and the handwriting (writeIn's InkPen speed). 1 = the 2026-11-27 pacing. */
+    var TEMPO = 1.5;
+
     /* The sound slots: which mark mutters what. Jared records these (2026-11-26: things like
        "no, no no..."); until a clip exists at sounds/<name>.mp3 its slot is silent.
        PLACEHOLDER: Jared's recordings. */
@@ -64,7 +69,7 @@
         var factor = 1;
         if (rect && rect.bottom < 0) factor = HURRY;                                  // already scrolled past
         else if (rect && Math.abs(pointerY - (rect.top + rect.bottom) / 2) < 60) factor = LINGER;
-        return untilVisibleTab().then(function () { return wait(ms * factor); });
+        return untilVisibleTab().then(function () { return wait(ms * factor / TEMPO); });
     }
     function untilVisibleTab() {
         if (!document.hidden) return Promise.resolve();
@@ -174,7 +179,7 @@
                 if (finished) return null;
                 var length = screenLength(path);
                 return path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
-                    { duration: length / PEN_PX_PER_MS * (time || 1), easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
+                    { duration: length / PEN_PX_PER_MS * (time || 1) / TEMPO, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
             });
         }, Promise.resolve()).then(function () {
             paths.forEach(function (path) {                        // back to a plain path (no dash) for later redraws
@@ -190,7 +195,7 @@
        for parts the visitor has scrolled past. */
     function writeIn(part, element, order) {
         if (!element || finished || !window.InkPen) { part.classList.add('ink-revealed'); return Promise.resolve(); }
-        var write = window.InkPen.write(element, { speed: part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1, order: order });
+        var write = window.InkPen.write(element, { speed: (part.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1) * TEMPO, order: order });
         part.classList.add('ink-revealed');
         return write;
     }
