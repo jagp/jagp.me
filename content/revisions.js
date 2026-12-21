@@ -23,12 +23,11 @@
 
 module.exports = {
     revisions: {
-        "role-1": {
+        "role-1": {                      // only "front-end" is struck: "a ... developer" stays, bold, in src/page.html (Jared, 2026-12-21)
             kind: "edit",
             style: "word",
-            original: "a front-end developer",
-            revised: "a full-stack developer",
-            bold: true
+            original: "front-end",
+            revised: "full-stack"
         },
         "role-2": {
             kind: "edit",

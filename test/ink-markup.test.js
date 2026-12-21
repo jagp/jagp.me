@@ -20,10 +20,10 @@ test('the intro, subtitle, Presently and In the future edits are ink-edit parts 
             'presently-sub', 'future-head', 'future-social']);
 });
 
-// Jared, 2026-11-28: the first role is struck as "a front-end developer", and the first two
-// revisions swap (full-stack developer first, AI consultant second).
+// Jared, 2026-11-28: the first two revisions swap (full-stack developer first, AI consultant
+// second); 2026-12-21: only "front-end" is struck, "a ... developer" stays.
 test('the intro roles read front-end -> full-stack developer, then writer -> AI consultant', () => {
-    assert.match(html, /<ink-edit id="role-1" kind="word"><del class="ink-strike">a front-end developer<\/del><ins class="ink-insert">a full-stack developer<\/ins><\/ink-edit>/);
+    assert.match(html, /<strong>a <ink-edit id="role-1" kind="word"><del class="ink-strike">front-end<\/del><ins class="ink-insert">full-stack<\/ins><\/ink-edit> developer<\/strong>/);
     assert.match(html, /<ink-edit id="role-2" kind="word"><del class="ink-strike">writer<\/del><ins class="ink-insert">an AI consultant<\/ins><\/ink-edit>/);
 });
 
