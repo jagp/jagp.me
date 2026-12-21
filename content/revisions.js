@@ -94,9 +94,9 @@ module.exports = {
             original: "on social media",
             revised: "on GitHub or LinkedIn (the rest are closed, see above)"
         },
-        "stet-puzzles": {
+        "stet-puzzles": {                // "keep" spans both, centred below them (Jared, 2026-12-21)
             kind: "stet",
-            text: "puzzles"
+            text: "puzzles, problem solving"
         },
         "stet-future": {
             kind: "stet",

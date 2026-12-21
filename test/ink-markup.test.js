@@ -77,8 +77,8 @@ test('only the In the Past subtitle edits are readonly', () => {
     assert.deepEqual(edits.filter((match) => match[3]).map((match) => match[1]), ['past-verb', 'past-noun']);
 });
 
-test('"puzzles" carries the keep mark', () => {
-    assert.match(html, /<span class="ink-stet">puzzles<\/span>/);
+test('"puzzles, problem solving" carries the keep mark', () => {
+    assert.match(html, /<span class="ink-stet">puzzles, problem solving<\/span>/);
 });
 
 /* --- Loading: Revisions only ----------------------------------------------------------------- */
