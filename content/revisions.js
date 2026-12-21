@@ -111,9 +111,10 @@ module.exports = {
                     key: "open-source",
                     label: "Open source",
                     saved: "2026-11-21T23:42",
+                    // Jared, 2026-12-21: a summary of what this needs, not written-out copy (yet)
                     paragraphs: [
-                        "From 2015 to 2023 I built and led the development team at Doctor Genius, and the framework behind 500+ client sites.",
-                        "Since then I've worked independently: websites for small businesses, AI training for their owners, and more than a dozen open-source Claude Code plugins. Raw sources in, rebuilt in new contexts."
+                        "Ancient history.",
+                        "This needs to be about more recent transitions"
                     ],
                     default: true
                 },
@@ -146,10 +147,12 @@ module.exports = {
                     key: "clients",
                     label: "Clients",
                     saved: "2026-11-22T16:20",
+                    // Jared, 2026-12-21: an outline of what this needs, one line per point, not written-out copy (yet)
                     paragraphs: [
-                        "My most recent projects are teaching a logistics company's leadership to put Claude to work on their paperwork, email and shipping simulations, and pitching a new website to a family-run specialty grocer.",
-                        "After a career in web development, search engine optimization, and digital presence for small businesses from 2010-2026, I'm now taking the time to grow some new synapses.",
-                        "Are you interested in hiring someone who will build the system, then teach your team to run it?"
+                        "NEW TOOLS",
+                        "AI",
+                        "Maybe something about writing and coding convergence?",
+                        "Consultations -> CTA right hand (?)"
                     ],
                     default: true
                 },
