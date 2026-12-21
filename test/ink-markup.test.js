@@ -277,19 +277,20 @@ test('every bio version carries a distinct saved time', () => {
 
 /* --- The work picker (batch 3, section 4) ------------------------------------------------------ */
 
-// The per-"+" dropdown and its dead end are gone: every "+" opens one window listing every work
-// item, with those already on the list greyed out instead of hidden. Its title says what it's
-// for (Jared, 2026-11-28: "Add work" wasn't intuitive).
+// The per-"+" dropdown and its dead end are gone: every "+" opens one window of every work item.
+// Jared, 2026-12-21: it offers the grid squares themselves, titled with the + slot, details folded.
 test('the work picker replaced the old dropdown menu', () => {
     assert.doesNotMatch(read('css/ink-editor.css'), /\.ink-grid-menu/);
     assert.doesNotMatch(read('js/ink-grid.js'), /Everything is already on the list/);
-    assert.match(read('js/ink-grid.js'), /InkOS\.frame\('Choose projects for the homepage grid'/);
+    assert.match(read('js/ink-grid.js'), /'Choose a project for position ' \+ \(slot \+ 1\)/);
 });
 
-test('the work picker shows up to 4 lines about each project, names not bold', () => {
-    const css = read('css/ink-editor.css');
-    assert.match(css, /\.ink-work-about \{[^}]*-webkit-line-clamp: 4;/);
-    assert.doesNotMatch(css, /\.ink-work-name \{[^}]*font-weight: (6|7)00/);
+test('the work picker shows each project as its grid square, details behind "What it is", names not bold', () => {
+    const css = read('css/ink-editor.css'), js = read('js/ink-grid.js');
+    assert.match(js, /createElement\('details'\)/);
+    assert.match(js, /summary\.textContent = 'What it is'/);
+    assert.match(css, /\.ink-work-art img \{[^}]*border: 4px solid #555/, 'framed like the grid');
+    assert.doesNotMatch(css, /\.ink-work-title \{[^}]*font-weight: (6|7)00/);
 });
 
 // Phones lay the page out at their own width (batch 3, section 5), so the list can move below the

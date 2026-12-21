@@ -14,15 +14,17 @@
  *
  * What it does:
  *   1. renders the list, each item with a strike button that takes it off
- *   2. any + opens one picker of every project (Add, or already On the grid); adding one puts it at the end
- *   3. publish(animate) -> the listed projects' tiles appear, always in the grid's own
- *      (newest first) order, whatever order the list was built in; the list and marks go
+ *   2. any + opens one picker of every project, shown as its grid square; a pick goes into the
+ *      list at that +'s slot (the + over column 2 is position 2)
+ *   3. publish(animate) -> the listed projects' tiles appear in the list's order; the list and
+ *      marks go
  * Every tile and its modal already exist in the page: Publish only un-hides them. */
 (function () {
     'use strict';
 
     /* The listed tiles, newest first (by data-date, "YYYY-MM"), whatever order the list was built
-       in. Tiles from the same month keep their page order (a stable sort). Ids that aren't in
+       in: the order the picker shows every project in (openMenu). The grid itself follows the
+       list (listOrder below). Tiles from the same month keep their page order (a stable sort). Ids that aren't in
        the grid (a saved list from an older version of the page) simply drop out. */
     function orderTiles(listIds, tiles) {
         return tiles
@@ -30,6 +32,23 @@
             .map(function (tile, index) { return { id: tile.id, date: tile.date, index: index }; })
             .sort(function (a, b) { return a.date === b.date ? a.index - b.index : a.date < b.date ? 1 : -1; })
             .map(function (tile) { return tile.id; });
+    }
+
+    /* The published grid's order: the list's own order (Jared, 2026-12-21: a project picked from
+       the + over a column goes where that + is), minus ids that aren't in the grid (a saved list
+       from an older version of the page). Shared with tools/build-pages.js, so the 2026 page and
+       Publish lay the tiles out alike. */
+    function listOrder(listIds, tiles) {
+        var ids = tiles.map(function (tile) { return tile.id; });
+        return listIds.filter(function (id) { return ids.indexOf(id) !== -1; });
+    }
+
+    /* Put a picked id into the list at the slot of the + that was clicked (0 = the first column),
+       or at the end when the list is shorter than that. A new list; the old one isn't touched. */
+    function insertAt(list, id, slot) {
+        var next = list.filter(function (other) { return other !== id; });
+        next.splice(Math.min(slot, next.length), 0, id);
+        return next;
     }
 
     /* Where the work-to-add list goes at a given width (batch 3 spec, section 5). Jared wants it
@@ -86,7 +105,7 @@
     }
 
     if (typeof module !== 'undefined' && module.exports) {
-        module.exports = { orderTiles: orderTiles, listPlacement: listPlacement, projectLinks: projectLinks };   // Node (test/ink-grid.test.js): the pure pieces only
+        module.exports = { orderTiles: orderTiles, listOrder: listOrder, insertAt: insertAt, listPlacement: listPlacement, projectLinks: projectLinks };   // Node (test/ink-grid.test.js): the pure pieces only
         return;
     }
 
@@ -260,38 +279,31 @@
             if (this.placeSoon) this.placeSoon();             // the list's height changed: redraw the arrows
         }
 
-        /* 2. The picker: one window (js/ink-os.js frame, modal) shared by all three +s, saying what
-         *    it's for (Jared, 2026-11-28: "Add work" wasn't intuitive). A table-like list:
-         *        Project | What it is | Links | (Add / On the grid)
-         *   - lists EVERY work item, newest first: Jared's hand-made projects and the GitHub repos
-         *     (js/ink-repos.js), each with its name, up to 4 lines of its pop-up's first paragraph,
-         *     and its web links (projectLinks above)
-         *   - each row's last column is its one action: "Add" for a project not on the grid yet;
-         *     "On the grid" (with a check, aria-disabled, does nothing) for one that is. The links
-         *     are separate (a link can't sit inside a button), and open in a new tab
-         *   - adding a project puts it at the end of the list and closes the window; closing in
-         *     any way returns focus to the + that opened it */
+        /* 2. The picker: one window (js/ink-os.js frame, modal) shared by all three +s. Jared,
+         *    2026-12-21: it offers the grid boxes themselves, rendered as on the grid, and a pick goes
+         *    wherever the clicked + is:
+         *   - the title names the slot: the + over the first column is position 1, and so on
+         *   - a gallery of squares, EVERY work item newest first (Jared's projects and the GitHub
+         *     repos, js/ink-repos.js). Each square is one button: the tile's own artwork (a copy of
+         *     what the grid shows), its title (its pop-up's heading) and its date
+         *   - below each square, "What it is" opens (a <details>, a sibling of the button, never
+         *     inside it) to the pop-up's first paragraph and its web links (projectLinks above)
+         *   - a project already on the grid shows its place ("On the grid, #3"), greyed and inert
+         *   - picking puts the project into the list at the + slot (insertAt) and closes the window;
+         *     closing in any way returns focus to the + that opened it */
         buildMenu() {
             var self = this;
-            var frame = window.InkOS.frame('Choose projects for the homepage grid', { closeLabel: 'Cancel' });
+            var frame = window.InkOS.frame('Choose a project for the grid', { closeLabel: 'Cancel' });
             this.menu = frame.root;
             this.menu.classList.add('ink-work-picker');
-            var intro = document.createElement('p');
-            intro.className = 'ink-work-intro';
-            intro.textContent = 'Pick the projects you want featured in the work grid on the homepage. Projects already on the grid are checked.';
-            var head = document.createElement('div');
-            head.className = 'ink-work-head';
-            head.setAttribute('aria-hidden', 'true');                  // the headings are visual; each row's controls are labelled
-            ['Project', 'What it is', 'Links', ''].forEach(function (heading) {
-                var cell = document.createElement('span');
-                cell.textContent = heading;
-                head.appendChild(cell);
-            });
+            this.menuTitle = this.menu.querySelector('.ink-window-title');
+            this.menuIntro = document.createElement('p');
+            this.menuIntro.className = 'ink-work-intro';
             this.menuList = document.createElement('div');
             this.menuList.className = 'ink-work-items';
             this.menuList.setAttribute('role', 'list');
             this.menuList.setAttribute('aria-label', 'Projects');
-            frame.body.append(intro, head, this.menuList);
+            frame.body.append(this.menuIntro, this.menuList);
             var cancel = document.createElement('button');
             cancel.type = 'button';
             cancel.textContent = 'Cancel';
@@ -323,56 +335,103 @@
             return projectLinks(Array.prototype.map.call(popup.querySelectorAll('a[href]'), function (anchor) { return anchor.getAttribute('href'); }));
         }
 
+        /* A tile's title: its pop-up's heading, else its handwritten shorthand. */
+        title(id) {
+            var popup = this.popup(id), heading = popup && popup.querySelector('.modal-title');
+            return heading ? heading.textContent.trim() : this.shorthand(id);
+        }
+
+        /* A tile's artwork as the grid shows it: a copy of what its link holds (the thumbnail
+           image, or a GitHub repo's drawn card), with nothing in it that could open a pop-up. */
+        artwork(id) {
+            var art = document.createElement('span');
+            art.className = 'ink-work-art';
+            var link = this.tiles[this.markupOrder.indexOf(id)].querySelector('a');
+            Array.prototype.forEach.call((link || this.tiles[this.markupOrder.indexOf(id)]).children, function (child) {
+                var copy = child.cloneNode(true);
+                copy.removeAttribute('id');
+                if (copy.tagName === 'IMG') copy.alt = '';       // the button's label names the project
+                art.appendChild(copy);
+            });
+            return art;
+        }
+
+        /* One square of the gallery (2): the pick button, then its "What it is" details. */
+        card(id, list, slot) {
+            var self = this, place = list.indexOf(id), title = this.title(id);
+            var card = document.createElement('div');
+            card.className = place === -1 ? 'ink-work-card' : 'ink-work-card is-listed';
+            card.setAttribute('role', 'listitem');
+            var pick = document.createElement('button');
+            pick.type = 'button';
+            pick.className = 'ink-work-pick';
+            var name = document.createElement('span');
+            name.className = 'ink-work-title';
+            name.textContent = title;
+            var meta = document.createElement('span');
+            meta.className = 'ink-work-meta';
+            var date = this.tiles[this.markupOrder.indexOf(id)].dataset.date || '';
+            meta.textContent = place === -1 ? date : '\u2713 On the grid, #' + (place + 1);
+            pick.append(this.artwork(id), name, meta);
+            if (place === -1) {
+                pick.setAttribute('aria-label', 'Put ' + title + ' at position ' + (slot + 1));
+                pick.addEventListener('click', function () {
+                    self.save(insertAt(self.currentList(), id, slot));
+                    self.menu.close();
+                });
+            } else {
+                pick.setAttribute('aria-disabled', 'true');      // still focusable, so a screen reader hears why
+                pick.setAttribute('aria-label', title + ' is already on the grid, at position ' + (place + 1));
+            }
+            card.appendChild(pick);
+            var about = this.description(id), links = this.links(id);
+            if (about || links.length) {
+                var more = document.createElement('details');
+                more.className = 'ink-work-more';
+                var summary = document.createElement('summary');
+                summary.textContent = 'What it is';
+                more.appendChild(summary);
+                if (about) {
+                    var text = document.createElement('p');
+                    text.textContent = about;
+                    more.appendChild(text);
+                }
+                if (links.length) {
+                    var row = document.createElement('p');
+                    row.className = 'ink-work-links';
+                    links.forEach(function (link) {
+                        var anchor = document.createElement('a');
+                        anchor.href = link.href;
+                        anchor.target = '_blank';
+                        anchor.rel = 'noopener';
+                        anchor.textContent = link.label;
+                        anchor.setAttribute('aria-label', link.label + ': ' + title + ' (opens in a new tab)');
+                        row.appendChild(anchor);
+                    });
+                    more.appendChild(row);
+                }
+                card.appendChild(more);
+            }
+            return card;
+        }
+
+        /* Open the picker for one +: its slot is its place among the +s showing (fewer columns
+           hide some), so the + over the second column puts a pick at position 2. */
         openMenu(plus) {
             if (this.published) return;
             var self = this, list = this.currentList();
+            var visible = Array.prototype.filter.call(this.querySelectorAll('.ink-plus'), function (mark) { return mark.offsetParent; });
+            var slot = Math.max(0, visible.indexOf(plus));
+            this.menuTitle.textContent = 'Choose a project for position ' + (slot + 1);
+            this.menuIntro.textContent = 'It goes on the grid where you clicked +, and the rest move along. Open "What it is" for more about a project.';
             var newestFirst = orderTiles(this.markupOrder, this.tiles.map(function (tile) {
                 return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
             }));
-            this.menuList.replaceChildren.apply(this.menuList, newestFirst.map(function (id) {
-                var listed = list.indexOf(id) !== -1;
-                var entry = document.createElement('div');
-                entry.className = listed ? 'ink-work-item is-listed' : 'ink-work-item';
-                entry.setAttribute('role', 'listitem');
-                var name = document.createElement('span');
-                name.className = 'ink-work-name';
-                name.textContent = self.shorthand(id);
-                var about = document.createElement('span');
-                about.className = 'ink-work-about';
-                about.textContent = self.description(id);
-                var links = document.createElement('span');
-                links.className = 'ink-work-links';
-                self.links(id).forEach(function (link) {
-                    var anchor = document.createElement('a');
-                    anchor.href = link.href;
-                    anchor.target = '_blank';
-                    anchor.rel = 'noopener';
-                    anchor.textContent = link.label;
-                    anchor.setAttribute('aria-label', link.label + ': ' + self.shorthand(id) + ' (opens in a new tab)');
-                    links.appendChild(anchor);
-                });
-                var action = document.createElement('button');
-                action.type = 'button';
-                action.className = 'ink-work-add';
-                if (listed) {
-                    action.textContent = '\u2713 On the grid';
-                    action.setAttribute('aria-disabled', 'true');      // still focusable, so a screen reader hears why
-                    action.setAttribute('aria-label', self.shorthand(id) + ' is already on the grid');
-                } else {
-                    action.textContent = 'Add';
-                    action.setAttribute('aria-label', 'Add ' + self.shorthand(id) + ' to the grid');
-                    action.addEventListener('click', function () {
-                        self.save(self.currentList().concat(id));   // added to the end of the list
-                        self.menu.close();
-                    });
-                }
-                entry.append(name, about, links, action);
-                return entry;
-            }));
+            this.menuList.replaceChildren.apply(this.menuList, newestFirst.map(function (id) { return self.card(id, list, slot); }));
             this.opener = plus;
             plus.setAttribute('aria-expanded', 'true');
             this.menu.showModal();
-            var first = this.menuList.querySelector('.ink-work-item:not(.is-listed) .ink-work-add') || this.menuList.querySelector('.ink-work-add');
+            var first = this.menuList.querySelector('.ink-work-card:not(.is-listed) .ink-work-pick') || this.menuList.querySelector('.ink-work-pick');
             if (first) first.focus();
         }
 
@@ -390,9 +449,14 @@
             delete this.section.dataset.inkList;
             delete this.section.dataset.inkCols;
             var tiles = this.tiles, markupOrder = this.markupOrder;
-            var shown = orderTiles(this.currentList(), tiles.map(function (tile) {
-                return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
-            }));
+            var shown = listOrder(this.currentList(), tiles.map(function (tile) { return { id: tile.dataset.inkTile }; }));
+            // In the list's order: a marker goes where the grid's first work tile is, and each shown
+            // tile moves, in turn, to just before it, so they line up top-left onward (the hidden,
+            // unlisted ones stay behind). A marker, not that first tile, since it may be shown too.
+            var marker = document.createComment('listed tiles');
+            tiles[0].before(marker);
+            shown.forEach(function (id) { marker.before(tiles[markupOrder.indexOf(id)]); });
+            marker.remove();
             return Promise.all(shown.map(function (id, index) {
                 var tile = tiles[markupOrder.indexOf(id)];
                 tile.hidden = false;

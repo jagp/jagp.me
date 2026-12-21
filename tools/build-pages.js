@@ -22,7 +22,7 @@
 'use strict';
 
 const InkFinal = require('../js/ink-final.js');
-const { orderTiles } = require('../js/ink-grid.js');
+const { listOrder } = require('../js/ink-grid.js');
 const esc = InkFinal.escapeText;
 
 const PAGES = {
@@ -107,7 +107,7 @@ function renderFinal(id, entry, data) {
         return '';                                                  // the list is the edit; the tiles are its result
     case 'tiles': {
         var grid = data.revisions[entry.grid];
-        var shown = orderTiles(grid.list, data.tiles);               // the same order rule Publish uses (js/ink-grid.js)
+        var shown = listOrder(grid.list, data.tiles);                // the same order rule Publish uses (js/ink-grid.js)
         return shown.map(function (tileId) {
             return figure(data.tiles.filter(function (tile) { return tile.id === tileId; })[0], false);
         }).join('\n');

@@ -7,6 +7,17 @@ const grid = require('../js/ink-grid.js');   // under Node it exports its pure p
 
 const tiles = [{ id: 'dgfw', date: '2023-12' }, { id: 'unscroll', date: '2026-05' }, { id: 'pfa', date: '2019-04' }];
 
+// Jared, 2026-12-21: the grid follows the list, and a pick goes where its + is.
+test('listOrder keeps the list order and drops ids that are not in the grid', () => {
+    assert.deepEqual(grid.listOrder(['pfa', 'gone', 'dgfw'], tiles), ['pfa', 'dgfw']);
+});
+
+test('insertAt puts a pick at the + slot, or at the end of a shorter list', () => {
+    assert.deepEqual(grid.insertAt(['a', 'b', 'c'], 'x', 1), ['a', 'x', 'b', 'c']);
+    assert.deepEqual(grid.insertAt(['a'], 'x', 2), ['a', 'x']);
+    assert.deepEqual(grid.insertAt(['a', 'x', 'b'], 'x', 0), ['x', 'a', 'b'], 'an id already listed moves rather than doubling');
+});
+
 test('orderTiles shows listed tiles newest first, whatever order the list was built in', () => {
     assert.deepEqual(grid.orderTiles(['pfa', 'dgfw', 'unscroll'], tiles), ['unscroll', 'dgfw', 'pfa']);
 });

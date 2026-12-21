@@ -7,7 +7,8 @@
 
 /* --- The grid tile: sized and framed exactly like the hand-made thumbnails (css/portfolio.css
        .work-grid img: full width, 4px grey frame, dimmed until hovered) ----------------------- */
-.work-grid .repo-thumb {
+.work-grid .repo-thumb,
+.ink-work-art .repo-thumb {                  /* and its copy in the work picker (css/ink-editor.css) */
     display: flex;
     flex-direction: column;
     justify-content: center;

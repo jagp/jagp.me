@@ -414,64 +414,65 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 .ink-arrows .ink-arrow-shaft { stroke-dasharray: 6 5; }
 
 /* The project picker (js/ink-grid.js buildMenu): the shared OS frame (css/ink-window.css), titled
-   with what it's for, a line of instructions, then a table-like list with headings:
-       Project | What it is (up to 4 lines) | Links | Add / On the grid
-   The head row and every item share one column template (--ink-work-cols), so they line up.
-   Names are regular weight (Jared, 2026-11-28: the bold looked "very weird"); projects already
-   on the grid are greyed, with a checked, inert "On the grid" in place of "Add". */
+   with the slot ("Choose a project for position 2"), a line of instructions, then a gallery of
+   the grid's own squares, three across like the grid (two, then one, on narrower screens):
+       [ artwork, as on the grid ]
+         Title                        the pop-up's heading
+         2026-10  /  v On the grid, #3
+       > What it is                   opens to the description and links
+   The whole square is the pick button; hover and focus lift its artwork to full strength, as
+   the grid does. Projects already on the grid are greyed and inert. Names are regular weight
+   (Jared, 2026-11-28: the bold looked "very weird"). */
 /* .ink-window.: outranks the frame's own width (css/ink-window.css loads after this file). */
-.ink-window.ink-work-picker { --ink-work-cols: 8.5rem 1fr 5rem 7rem; width: min(52rem, 94vw); }
-.ink-work-picker .ink-window-body { padding: 0; max-height: min(66vh, 36rem); overflow: auto; }
-.ink-work-intro { margin: 0; padding: .7rem .9rem; color: #444; font-size: .9rem; }
-.ink-work-head,
-.ink-work-item {
+.ink-window.ink-work-picker { width: min(64rem, 94vw); }
+.ink-work-picker .ink-window-body { padding: 0; max-height: min(72vh, 44rem); overflow: auto; background: #f4f4f4; }
+.ink-work-intro { margin: 0; padding: .75rem 1rem; border-bottom: 1px solid #e3e3e3; background: #fff; color: #444; font-size: .9rem; }
+.ink-work-items {
     display: grid;
-    grid-template-columns: var(--ink-work-cols);
-    gap: .9rem;
-    padding: .55rem .9rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    padding: 1rem;
 }
-.ink-work-head {
-    position: sticky;                              /* the headings stay put while the list scrolls */
-    top: 0;
-    z-index: 1;
-    padding-block: .35rem;
-    border-block: 1px solid #e0e0e0;
-    background: #f6f6f6;
-    color: #555;
-    font-size: .75rem;
-    font-weight: 600;
-    letter-spacing: .03em;
-    text-transform: uppercase;
+@media (max-width: 760px) { .ink-work-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ink-work-items { grid-template-columns: 1fr; } }
+.ink-work-card { display: flex; flex-direction: column; min-width: 0; }
+.ink-work-pick {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1f1f1f;
+    font: inherit;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;                          /* the 2014 stylesheet capitalises every button */
+    cursor: pointer;
 }
-.ink-work-items { display: flex; flex-direction: column; }
-.ink-work-item { align-items: start; border-bottom: 1px solid #efefef; color: #1f1f1f; }
-.ink-work-name { overflow-wrap: anywhere; }
-/* The description: up to 4 lines, then an ellipsis. */
-.ink-work-about { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; color: #5f5f5f; font-size: .85em; line-height: 1.4; }
-.ink-work-links { display: flex; flex-direction: column; gap: .15rem; font-size: .85em; }
+/* The artwork: the grid tile's own picture (or a repo's drawn card), framed as the grid frames it. */
+.ink-work-art { display: block; }
+.ink-work-art img { display: block; width: 100%; height: auto; border: 4px solid #555; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
+.ink-work-art .repo-thumb { margin-top: 0; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
+.ink-work-pick:hover .ink-work-art img,
+.ink-work-pick:hover .ink-work-art .repo-thumb,
+.ink-work-pick:focus-visible .ink-work-art img,
+.ink-work-pick:focus-visible .ink-work-art .repo-thumb { opacity: 1; border-color: #1295ff; }
+.ink-work-pick:focus-visible { outline: 2px solid #1295ff; outline-offset: 3px; }
+.ink-work-title { margin-top: .35rem; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.ink-work-meta { color: #5f5f5f; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.ink-work-card.is-listed .ink-work-pick { cursor: default; color: #6b6b6b; }
+.ink-work-card.is-listed .ink-work-art { filter: grayscale(1); opacity: .55; }
+.ink-work-card.is-listed .ink-work-meta { color: #1a7f37; }
+.ink-work-card.is-listed .ink-work-pick:hover .ink-work-art img,
+.ink-work-card.is-listed .ink-work-pick:hover .ink-work-art .repo-thumb { border-color: #555; opacity: .85; }
+/* "What it is": the project's description and links, folded away until asked for. */
+.ink-work-more { margin-top: .3rem; font-size: .82rem; }
+.ink-work-more summary { width: max-content; color: #2f6fd1; cursor: pointer; }
+.ink-work-more summary:hover { text-decoration: underline; }
+.ink-work-more p { margin: .35rem 0 0; color: #4a4a4a; line-height: 1.45; }
+.ink-work-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .ink-work-links a { color: #2f6fd1; }
-.ink-work-add {
-    justify-self: end;
-    padding: .3rem .8rem;
-    border: 1px solid #2f6fd1;
-    border-radius: 4px;
-    background: #fff;
-    color: #2f6fd1;
-    font-size: .85em;
-    white-space: nowrap;
-}
-.ink-work-add:hover,
-.ink-work-add:focus-visible { background: #2f6fd1; color: #fff; }
-.ink-work-item.is-listed { color: #777; background: #fafafa; }
-.ink-work-item.is-listed .ink-work-add { border-color: transparent; background: none; color: #1a7f37; cursor: default; }
-@media (max-width: 600px) {                        /* phones: name and action on top, then the description and links under them */
-    .ink-work-head { display: none; }
-    .ink-work-item { grid-template-columns: 1fr auto; }
-    .ink-work-about,
-    .ink-work-links { grid-column: 1 / -1; }
-    .ink-work-links { flex-direction: row; gap: 1rem; }
-    .ink-work-add { grid-column: 2; grid-row: 1; }
-}
 
 /* --- <ink-publish>: the Publish bar (js/ink-publish.js) -------------------------------------
 

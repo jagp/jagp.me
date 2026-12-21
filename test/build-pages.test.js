@@ -52,9 +52,9 @@ test('the finished roles are bold, as the 2014 page set them', () => {
     assert.match(pages.final, /I am <strong>a full-stack developer<\/strong>,/);
 });
 
-test('the 2026 grid shows the listed tiles, newest first, and no others', () => {
+test('the 2026 grid shows the listed tiles, in list order, and no others', () => {
     const shown = [...pages.final.matchAll(/<a href="#([^"]+-info)" data-toggle="modal">/g)].map((match) => match[1]);
-    const listed = data.tiles.filter((tile) => data.revisions['work-list'].list.includes(tile.id)).map((tile) => tile.modal);
+    const listed = data.revisions['work-list'].list.map((id) => data.tiles.find((tile) => tile.id === id).modal);
     assert.deepEqual(shown.slice(0, listed.length), listed);
     assert.doesNotMatch(pages.final, /data-ink-tile/);
 });
