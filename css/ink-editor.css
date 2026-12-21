@@ -622,3 +622,51 @@ body.ink-published .social-row::after { content: none; }
 .ink-social-disabled input[type="text"] { flex: 1; min-width: 0; }
 .ink-social-disabled input[type="text"]:disabled { background: #f3f3f3; }
 .ink-social-error { min-height: 1.2em; margin: .5rem 0 0; color: #c42b1c; font-size: .85rem; }
+
+/* --- Presence: "You are currently editing this document" (src/page.html header) --------------
+
+   Modelled on Notion's top bar: a small stack of overlapping avatars for the people in the
+   document (Jared's photo, then "You"), each ringed in the bar's white so the overlap reads,
+   then a quiet line saying what you're doing. Placed in the header's free space between the
+   logo and the centred mode toggle, right-aligned to the toggle (the nav links leave no room on
+   its right); narrower screens keep just "Editing", phones (where the toggle hangs below the
+   bar) drop it. Gone once published: nobody is editing then. */
+.ink-presence {
+    position: absolute;
+    top: 50%;
+    right: calc(50% + 8.5rem);                   /* ends just left of the centred toggle (about 15rem wide) */
+    translate: 0 -50%;
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0;
+    color: #5f5f5f;
+    font: 400 .85rem/1 system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;                        /* the navbar uppercases everything in it */
+    white-space: nowrap;
+}
+.ink-presence-people { display: flex; }
+.ink-presence-avatar {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;                  /* the white ring between overlapping faces */
+    object-fit: cover;
+}
+.ink-presence-avatar + .ink-presence-avatar { margin-left: -.45rem; }
+.ink-presence-you {
+    display: inline-grid;
+    place-items: center;
+    background: #1295ff;                         /* the site's accent blue: the visitor */
+    color: #fff;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+@media (max-width: 1439px) {
+    .ink-presence-text { font-size: 0; }         /* just "Editing" where the full line won't fit */
+    .ink-presence-text::after { content: "Editing"; font-size: .85rem; }
+}
+@media (max-width: 991px) { .ink-presence { display: none; } }
+body.ink-published .ink-presence { display: none; }
