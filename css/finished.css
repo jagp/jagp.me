@@ -108,3 +108,11 @@ html:not(.modals-ready) .modal [data-dismiss="modal"] { display: none; }
    each revised line fits on one line on a desktop screen) and balanced, so a line that must
    wrap splits into two even halves instead of a full line and a stub (Jared, 2026-12-21). */
 .intro .text { max-width: 46em; text-wrap: balance; }
+
+/* --- The name's first letters ----------------------------------------------------------------
+
+   portfolio.js wraps each word's first letter in span.first-letter, which takes the intro's span
+   colour (#2f2f2f, css/portfolio.css) against the name's #555. That gap was 1.80:1; Jared
+   (2026-12-21) asked for 25% more: 2.25:1, so the first letters go to #1e1e1e. The rest of the
+   name stays #555, which keeps it well readable on the intro's #ededed. */
+.intro h1 small .first-letter { color: #1e1e1e; }
