@@ -82,25 +82,27 @@ module.exports = {
             original: "I'm polishing my web design and development skills.",
             revised: "I'm building tools and teaching teams to use them."
         },
-        "future-head": {
-            kind: "edit",
-            style: "word",
-            original: "In the future",
-            revised: "Right now"
-        },
-        "future-social": {
+        "future-head": {                 // Jared, 2026-12-21: the heading and the subtitle below it read as one line of thought
             kind: "edit",
             style: "line",
-            original: "on social media",
-            revised: "on GitHub or LinkedIn (the rest are closed, see above)"
+            original: "In the future",
+            revised: "I'm excited to see what the future holds"
+        },
+        "future-sub": {
+            kind: "edit",
+            style: "line",
+            original: "I'd love to work with you.",
+            revised: "especially since it's right around the corner!"
+        },
+        "future-social": {               // struck, nothing written in (Jared, 2026-12-21); the space is struck too, so the 2026 line reads "reach out, or"
+            kind: "edit",
+            style: "line",
+            original: " on social media",
+            revised: ""
         },
         "stet-puzzles": {                // "keep" spans both, centred below them (Jared, 2026-12-21)
             kind: "stet",
             text: "puzzles, problem solving"
-        },
-        "stet-future": {
-            kind: "stet",
-            text: "I'd love to work with you."
         },
         bio: {
             kind: "choice",

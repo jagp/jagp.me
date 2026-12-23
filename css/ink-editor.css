@@ -91,6 +91,27 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 }
 .future p ink-edit ins.ink-insert::before { content: none; }   /* no caret: the insert isn't over its phrase */
 .red-ink .future .ink-stet::after { position: static; display: inline-block; margin-left: .4em; translate: none; }
+/* The heading and subtitle edits (Jared, 2026-12-21: "I'm excited to see what the future holds"
+   / "especially since it's right around the corner!"). Above the heading is the social section,
+   so there's no room to write over them: each is written in the space to the RIGHT of its struck
+   line, centred on it, at handwriting size rather than the heading's, wrapping before the
+   screen's edge. */
+.future h1 ink-edit { position: relative; }
+.future h1 ink-edit ins.ink-insert {
+    left: calc(100% + .6em);
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: max-content;
+    max-width: min(24em, 52vw);
+    font-size: .55em;                            /* of the heading: about the size of the other notes */
+    line-height: 1.1;
+    text-align: left;
+    white-space: normal;
+}
+.future h1 small ink-edit ins.ink-insert { font-size: 1.15em; max-width: min(24em, 48vw); }   /* of the subtitle */
+.future h1 ink-edit ins.ink-insert::before { content: none; }   /* no caret: it's beside its line, not over it */
 
 /* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
    box grows upward however many lines it wraps to, ending just above the struck phrase. */

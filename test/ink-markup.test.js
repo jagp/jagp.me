@@ -12,12 +12,12 @@ const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 /* --- <ink-edit>: one struck 2014 phrase + Jared's red-pen replacement ------------------------ */
 
 // <ink-edit id="role-1" kind="word"> <del class="ink-strike">2014</del> <ins class="ink-insert">Jared</ins> </ink-edit>
-const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( readonly)?>\s*<del class="ink-strike">[^<]+<\/del>\s*<ins class="ink-insert">[^<]+<\/ins>\s*<\/ink-edit>/g)];
+const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( readonly)?>\s*<del class="ink-strike">[^<]+<\/del>\s*<ins class="ink-insert">[^<]*<\/ins>\s*<\/ink-edit>/g)];
 
 test('the intro, subtitle, Presently and In the future edits are ink-edit parts with one del and one ins', () => {
     assert.deepEqual(edits.map((match) => match[1]),
         ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun',
-            'presently-sub', 'future-head', 'future-social']);
+            'presently-sub', 'future-head', 'future-sub', 'future-social']);
 });
 
 // Jared, 2026-11-28: the first two revisions swap (full-stack developer first, AI consultant
@@ -31,7 +31,7 @@ test('the intro roles read front-end -> full-stack developer, then writer -> AI 
 
 test('the Presently subtitle and In the future edits have the right kinds', () => {
     const kinds = Object.fromEntries(edits.map((match) => [match[1], match[2]]));
-    assert.deepEqual([kinds['presently-sub'], kinds['future-head'], kinds['future-social']], ['line', 'word', 'line']);
+    assert.deepEqual([kinds['presently-sub'], kinds['future-head'], kinds['future-sub'], kinds['future-social']], ['line', 'line', 'line', 'line']);
 });
 
 // Batch 4: the whole Presently body is struck and replaced by saved drafts, like the bio.
@@ -63,14 +63,15 @@ test('no draft names a client (clients are described, never named)', () => {
     assert.doesNotMatch(now, /CF Cold Storage|Costas|Sophia|Stephenson/i);
 });
 
-test('"I\'d love to work with you." carries the keep mark', () => {
-    assert.match(html, /<small><span class="ink-stet">I'd love to work with you\.<\/span><\/small>/);
+// Jared, 2026-12-21: struck and rewritten, no longer kept; "on social media" is struck with nothing written in.
+test('"I\'d love to work with you." is struck for the new subtitle; "on social media" is struck bare', () => {
+    assert.match(html, /<small><ink-edit id="future-sub" kind="line"><del class="ink-strike">I'd love to work with you\.<\/del><ins class="ink-insert">especially since it's right around the corner!<\/ins><\/ink-edit><\/small>/);
+    assert.match(html, /reach out<ink-edit id="future-social" kind="line"><del class="ink-strike"> on social media<\/del><ins class="ink-insert"><\/ins><\/ink-edit>, or/);
 });
 
-test('the Presently and In the future placeholders name the drafted wording', () => {
+test('the Presently placeholder names the drafted wording', () => {
     const page = read('2014to2026.html');
     assert.match(page, /PLACEHOLDER: Presently drafts/);
-    assert.match(page, /PLACEHOLDER: "Right now" heading and the social line wording/);
 });
 
 test('only the In the Past subtitle edits are readonly', () => {

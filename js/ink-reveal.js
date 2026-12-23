@@ -64,7 +64,7 @@
        editing effect by 50%"). Every pace above is divided by it: the beats (beat), the strikes
        (drawStrokes) and the handwriting (writeIn's InkPen speed). 1 = the 2026-11-27 pacing. */
     var TEMPO = 1.5;
-    var HAND_TEMPO = 4 / 3;          // the handwriting alone, on top of TEMPO (Jared, 2026-12-21: "33% faster"); writeIn
+    var HAND_TEMPO = 8 / 3;          // the handwriting alone, on top of TEMPO (Jared, 2026-12-21: "33% faster", then twice that again); writeIn
 
     /* The sound slots: which mark mutters what. Jared records these (2026-11-26: things like
        "no, no no..."); until a clip exists at sounds/<name>.mp3 its slot is silent.
