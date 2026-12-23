@@ -627,18 +627,17 @@ body.ink-published .social-row::after { content: none; }
 
    Modelled on Notion's top bar: a small stack of overlapping avatars for the people in the
    document (Jared's photo, then "You"), each ringed in white so the overlap reads, then a quiet
-   line saying what you're doing. Jared, 2026-12-21: it hangs just below the header bar, centred,
-   floating over the page in a white pill, and moves a little to catch the eye:
-     drop in:  it slides down out of the bar once, as the page settles
+   line saying what you're doing. Jared, 2026-12-21: a white pill floating over the page,
+   right-aligned just above the Publish bar (fixed, like the bar), and moving a little to catch
+   the eye:
+     drop in:  it slides down into place once, as the page settles
      live:     a soft ring keeps spreading from "You", like a presence dot
-   It rides with the header (which slides away until you scroll), so it never covers the bar.
-   Phones drop it (the mode toggle hangs below the bar there); so does Publish: nobody is
-   editing then. Reduced motion: still. */
+   Publish drops it: nobody is editing then. Reduced motion: still. */
 .ink-presence {
-    position: absolute;
-    top: calc(100% + .6rem);                     /* just below the bar */
-    left: 50%;
-    translate: -50% 0;
+    position: fixed;
+    right: 1.5rem;                               /* the Publish bar's right edge (ink-publish above) */
+    bottom: calc(1.5rem + 4.6rem + .6rem);       /* the bar's bottom offset + its height + a gap */
+    z-index: 1000;
     display: flex;
     align-items: center;
     gap: .55rem;
@@ -685,7 +684,7 @@ body.ink-published .social-row::after { content: none; }
         animation: ink-presence-live 2.4s ease-out 1.6s infinite;
     }
 }
-@keyframes ink-presence-drop { from { opacity: 0; translate: -50% -.9rem; } }
+@keyframes ink-presence-drop { from { opacity: 0; translate: 0 -.9rem; } }
 @keyframes ink-presence-live { to { box-shadow: 0 0 0 .55rem rgba(18, 149, 255, 0); } }
-@media (max-width: 767px) { .ink-presence { display: none; } }
+@media (max-width: 420px) { .ink-presence { bottom: calc(1.5rem + 4rem + .6rem); } }   /* phones: the bar's smaller button */
 body.ink-published .ink-presence { display: none; }
