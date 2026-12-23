@@ -142,11 +142,15 @@
             if (!font || !fontLoaded(element) || !element.textContent.trim() || !element.getClientRects().length) { element.classList.remove('ink-pen-writing'); return null; }
             if (baselineRatio === null) measureBaseline(element);
             var letters = measureLetters(element);
+            // The overlay is placed from the element's own corner, so the element must be its
+            // containing block: an unpositioned one (a work-list item) is made relative while written.
+            var unpositioned = getComputedStyle(element).position === 'static';
+            if (unpositioned) element.style.position = 'relative';
             var svg = document.createElementNS(SVG, 'svg');
             svg.setAttribute('class', 'ink-pen');
             svg.setAttribute('aria-hidden', 'true');
             element.appendChild(svg);
-            var job = { done: false, element: element, svg: svg };
+            var job = { done: false, element: element, svg: svg, unpositioned: unpositioned };
             running.push(job);
             var speed = PEN_EM_PER_MS * (options.speed || 1);
             var plan = letters.map(function (letter) { return { letter: letter, strokes: placeLetter(svg, letter) }; });
@@ -174,6 +178,7 @@
         if (job.done) return;
         job.done = true;
         job.svg.remove();
+        if (job.unpositioned) job.element.style.position = '';
         // The 2014 stylesheet fades every span's colour (css/portfolio.css 'a, span' transition), which
         // would fade the real text in from transparent: switch transitions off for the hand-off itself.
         var element = job.element, transition = element.style.transition;

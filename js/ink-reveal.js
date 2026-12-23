@@ -33,7 +33,8 @@
  *        - the mouse resting near the line it's reading slows it down (LINGER)
  *        - a hidden tab pauses it
  *      and whenever the cursor is off screen (above or below what the visitor is looking at),
- *      a "Content is being edited" pointer points the way to it; a click scrolls there
+ *      a "Content is being edited" pointer points the way to it (a click scrolls there), and
+ *      everything runs twice as fast (AWAY) until the cursor is back in view
  *   5. one way only: classes are only ever added. Reaching for any red mark (a click or focus on
  *      one), or Publish, finishes everything at once, so the cursor never stands between the
  *      visitor and the editor
@@ -58,6 +59,7 @@
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
     var HEADER_PX = 70;              // px: the fixed header covers this much of the screen's top
+    var AWAY = 0.5;                  // time multiplier while the cursor is off screen: twice as fast, back to normal once it's in view (Jared, 2026-12-21)
     var START_MS = 1500;             // the untouched 2014 page, on its own, before the first mark (Jared, 2026-12-21: "a brief pause to get going")
 
     /* The one speed knob for the whole reveal (Jared, 2026-12-20: "speed the overall animated
@@ -76,7 +78,7 @@
          HANDWRITING  the red text the pen writes in; each gets .ink-written as it's written
          STROKES      the drawn marks; each part's show at .ink-struck, drawn on by dash */
     var PARTS = 'ink-edit, ink-photo, .ink-stet, ink-choice, ink-social, section.work-grid, details.revision-insert';
-    var HANDWRITING = 'ins.ink-insert, ins.ink-insert-icon, .ink-note, .ink-plus, details.revision-insert > summary';
+    var HANDWRITING = 'ins.ink-insert, ins.ink-insert-icon, .ink-note, .ink-plus, .ink-list > li, details.revision-insert > summary';
     var STROKES = '.ink-squiggle path, .ink-photo-x path, .ink-checks path, .ink-arrows path';
 
     var intro = document.querySelector('.intro');
@@ -97,8 +99,11 @@
         var factor = 1;
         if (rect && rect.bottom < 0) factor = HURRY;                                  // already scrolled past
         else if (rect && Math.abs(pointerY - (rect.top + rect.bottom) / 2) < 60) factor = LINGER;
-        return untilVisibleTab().then(function () { return wait(ms * factor / TEMPO); });
+        return untilVisibleTab().then(function () { return wait(ms * factor * away() / TEMPO); });
     }
+    /* AWAY while the cursor is off screen (the pointer is showing), else 1. Read at each beat,
+       stroke and piece of handwriting, so the pace changes as soon as the visitor scrolls. */
+    function away() { return pointer && !pointer.hidden ? AWAY : 1; }
     function untilVisibleTab() {
         if (!document.hidden) return Promise.resolve();
         return new Promise(function (resolve) {
@@ -196,6 +201,7 @@
             acceptNode: function (node) {
                 var parent = node.parentElement;
                 if (parent.closest('ins, a, button, script, summary, .ink-note, .ink-list-box, .ink-checks')) return NodeFilter.FILTER_REJECT;
+                if (parent.closest('details:not([open])')) return NodeFilter.FILTER_REJECT;   // a closed section still reports boxes for its hidden text
                 return shown(parent) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
             },
         });
@@ -294,7 +300,7 @@
                 if (finished) return null;
                 var length = screenLength(path);
                 return path.animate([{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
-                    { duration: length / PEN_PX_PER_MS * (time || 1) / TEMPO, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
+                    { duration: length / PEN_PX_PER_MS * (time || 1) * away() / TEMPO, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(function () {});
             });
         }, Promise.resolve()).then(function () {
             paths.forEach(function (path) {                        // back to a plain path (no dash) for later redraws
@@ -311,13 +317,17 @@
     function writeIn(element, order) {
         if (!element) return Promise.resolve();
         if (finished || !window.InkPen || !shown(element)) { element.classList.add('ink-written'); return Promise.resolve(); }
-        var write = window.InkPen.write(element, { speed: (element.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1) * TEMPO * HAND_TEMPO, order: order });
+        var write = window.InkPen.write(element, { speed: (element.getBoundingClientRect().bottom < 0 ? 1 / HURRY : 1) / away() * TEMPO * HAND_TEMPO, order: order });
         element.classList.add('ink-written');
         return write;
     }
-    function writeEach(elements) {                                // several pieces, one after another
+    function writeEach(elements, follow) {                        // several pieces, one after another
         return elements.reduce(function (previous, element) {
-            return previous.then(function () { return finished ? null : writeIn(element); });
+            return previous.then(function () {
+                if (finished) return null;
+                if (follow && shown(element)) moveCursor(element.getBoundingClientRect(), element);   // the cursor goes along, just after each piece
+                return writeIn(element);
+            });
         }, Promise.resolve());
     }
 
@@ -465,7 +475,11 @@
                 if (!arrows) return null;
                 arrows.classList.add('ink-written');               // its paths are hidden behind their dashes first (drawStrokes)
                 return drawStrokes(part, all(arrows, 'path'));
-            }).then(function () { return writeEach(all(part, '.ink-list-title, .ink-list')); });
+            }).then(function () {                                  // the heading, then each project in turn, its x with it
+                var list = part.querySelector('.ink-list');
+                if (list) list.classList.add('ink-written');       // the list shows; its items stay hidden until written
+                return writeEach(all(part, '.ink-list-title, .ink-list > li'), true);
+            });
         }
         return Promise.resolve();
     }
@@ -483,6 +497,7 @@
     /* Every mark showing and every running animation done: the end of the walk (6), or a
        finish (5). */
     function revealAll() {
+        root.classList.add('ink-reveal-done');                     // css/ink-reveal.css hides nothing from here on, even marks made later
         clearSelection();
         if (window.InkPen) window.InkPen.finish();                // any writing in progress: the real text, now
         all(document, '.ink-stet-keep').forEach(function (keep) { keep.remove(); });
