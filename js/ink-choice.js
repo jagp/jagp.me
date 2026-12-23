@@ -102,6 +102,9 @@
             }.bind(this));
             this.buildPanel();
             this.renderCurrent();
+            var align = this.alignDraft.bind(this);           // fonts and widths move the struck lines: line the draft up again
+            if (window.ResizeObserver) new ResizeObserver(align).observe(this.original);
+            if (document.fonts) document.fonts.ready.then(align);
         }
 
         /* The saved draft on the page, in red handwriting beside the struck block (css places it
@@ -118,6 +121,29 @@
                 paragraph.textContent = text;
                 return paragraph;
             }));
+            this.alignDraft();
+        }
+
+        /* In the margin (wide screens, where css/ink-editor.css lays the draft beside the block),
+           each draft paragraph starts level with the struck paragraph it answers: the first beside
+           the first, the second beside the second (Jared, 2026-12-21: "ancient history" next to
+           the first paragraph, the transitions line "below it a ways so it's near the second").
+             1. clear any earlier spacing, so the draft is measured as it flows
+             2. walk the draft's paragraphs alongside the struck ones; each gets a top margin that
+                brings it down to its partner's top, never pulling it up over the one before
+             3. extra draft paragraphs (more than struck ones) just follow on
+           Below the block (narrow screens) the draft simply flows: there's nothing to line up with. */
+        alignDraft() {
+            var paragraphs = Array.prototype.slice.call(this.current.children);
+            paragraphs.forEach(function (paragraph) { paragraph.style.marginTop = ''; });        // 1.
+            if (getComputedStyle(this.current).position !== 'absolute') return;
+            var partners = Array.prototype.slice.call(this.original.querySelectorAll(':scope > p'));
+            paragraphs.forEach(function (paragraph, index) {                                     // 2.
+                var partner = partners[index];
+                if (!partner) return;                                                             // 3.
+                var gap = partner.getBoundingClientRect().top - paragraph.getBoundingClientRect().top;
+                if (gap > 0) paragraph.style.marginTop = gap + 'px';
+            });
         }
 
         typed() { return InkStore.session.get().text[this.id]; }

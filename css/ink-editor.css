@@ -190,7 +190,7 @@ body.ink-published .revision-caret { display: none; }   /* inserted sections ope
 }
 .red-ink del.ink-strike-block .ink-squiggle path { stroke-width: 1.5px; }
 
-/* Jared's margin note, handwritten above the block's right edge with an arrow into it. */
+/* Jared's margin note, handwritten just below the block's right edge with an arrow back up into it. */
 .red-ink ins.ink-note {
     display: block;
     width: max-content;
@@ -203,7 +203,7 @@ body.ink-published .revision-caret { display: none; }   /* inserted sections ope
     text-decoration: none;
     cursor: pointer;
 }
-.red-ink ins.ink-note::after { content: " \2199"; }   /* arrow pointing down-left, into the passage */
+.red-ink ins.ink-note::after { content: " \2196"; }   /* arrow pointing up-left, back at the struck passage above (Jared, 2026-12-21) */
 .red-ink ins.ink-note:hover { text-decoration: underline dotted; }
 .red-ink ins.ink-note:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
