@@ -113,7 +113,7 @@ module.exports = {
                     saved: "2026-11-21T23:42",
                     // Jared, 2026-12-21: a summary of what this needs, not written-out copy (yet)
                     paragraphs: [
-                        "Ancient history.",
+                        "Ancient history!!!",
                         "This needs to be about more recent transitions"
                     ],
                     default: true

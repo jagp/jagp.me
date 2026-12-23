@@ -13,7 +13,9 @@
  *      when they arrive, which would cut a drawing short), and the arrival prompt closed
  *   2. build the reading order (readingOrder): the photo first, then, region by region (the
  *      intro's text, then each later section in page order), every word of the 2014 prose, with
- *        - a "mark" step right after the last struck word of each edit, draft block and stet
+ *        - a "mark" step right after the last struck word of each edit and stet; a struck draft
+ *          block is one mark step where it starts, and isn't read word by word: each paragraph
+ *          is selected whole and struck in turn (strikeParagraphs)
  *        - a "check" step (a small double tick) right after the last word of Jared's name
  *        - a "part" step at the end of a region for marks with no words of their own: the work
  *          list and its + marks, the social row's strikes and +, the "Since 2014" caret
@@ -198,9 +200,18 @@
             },
         });
         var open = null, openWords = [];                           // the owner whose words we're in, and its words
+        var blocks = [];                                           // struck draft blocks already given their mark step
         for (var node = walker.nextNode(); node; node = walker.nextNode()) {
             var struck = node.parentElement.closest('del');
-            var owner = struck ? struck.closest('ink-edit, ink-choice') : node.parentElement.closest('.ink-stet');
+            // A struck draft block (ink-choice) isn't read word by word: it's marked a paragraph at a
+            // time instead (marksOf), so its words only mark where its one step goes (Jared, 2026-12-21).
+            var block = struck && struck.closest('ink-choice');
+            if (block) {
+                if (open) { steps.push({ kind: 'mark', part: open, words: openWords }); open = null; openWords = []; }
+                if (blocks.indexOf(block) === -1) { blocks.push(block); steps.push({ kind: 'mark', part: block, words: null }); }
+                continue;
+            }
+            var owner = struck ? struck.closest('ink-edit') : node.parentElement.closest('.ink-stet');
             for (var match of node.textContent.matchAll(/\S+/g)) {
                 if (open && owner !== open) { steps.push({ kind: 'mark', part: open, words: openWords }); open = null; openWords = []; }   // left a struck phrase: mark it
                 var word = { kind: 'word', node: node, start: match.index, end: match.index + match[0].length };
@@ -396,6 +407,37 @@
         });
     }
 
+    /* A struck draft block, paragraph by paragraph (Jared, 2026-12-21: "highlight each paragraph
+       and X it out before moving on"):
+         1. the cursor goes to the end of the paragraph and the whole paragraph is selected at once
+         2. a held beat, then that paragraph's strike is drawn (its squiggle: the one that starts
+            within the paragraph's lines, js/ink-squiggle.js draws one per paragraph)
+         3. the selection clears, a short beat, and on to the next paragraph */
+    function strikeParagraphs(choice) {
+        var canHighlight = window.CSS && CSS.highlights && typeof Highlight === 'function';
+        var squiggles = all(choice, 'del .ink-squiggle');
+        choice.classList.add('ink-struck');                        // every strike hidden behind its dash first (drawStrokes)
+        squiggles.forEach(function (svg) { all(svg, 'path').forEach(function (path) { var length = screenLength(path); path.style.strokeDasharray = length; path.style.strokeDashoffset = length; }); });
+        return all(choice, 'del > p').reduce(function (previous, paragraph) {
+            return previous.then(function () {
+                if (finished) return null;
+                var box = paragraph.getBoundingClientRect();
+                var range = document.createRange();
+                range.selectNodeContents(paragraph);
+                var lines = range.getClientRects();                                           // the text's own line boxes, not the block's
+                moveCursor(lines[lines.length - 1] || box, paragraph);                        // 1. after the paragraph's last word
+                if (canHighlight) CSS.highlights.set('ink-select', new Highlight(range));
+                var mine = squiggles.filter(function (svg) {
+                    var top = svg.getBoundingClientRect().top;
+                    return top >= box.top - 2 && top < box.bottom;
+                });
+                return beat(SELECT_HOLD_MS, box).then(function () {                          // 2.
+                    return drawStrokes(choice, mine.reduce(function (paths, svg) { return paths.concat(all(svg, 'path')); }, []));
+                }).then(function () { clearSelection(); return beat(AFTER_MARK_MS, box); }); // 3.
+            });
+        }, Promise.resolve());
+    }
+
     /* 3c-d. What marking each kind of part draws and writes, in order. */
     function marksOf(part) {
         var squiggles = function () { return drawStrokes(part, all(part, '.ink-squiggle path')); };
@@ -405,8 +447,8 @@
         }
         if (part.matches('.ink-stet')) return writeKeep(part);
         if (part.matches('ink-edit')) return squiggles().then(function () { return writeIn(part.querySelector('ins.ink-insert')); });
-        if (part.matches('ink-choice')) {                          // the struck block, its note, then the draft beside it
-            return squiggles().then(function () { return writeEach(all(part, ':scope > ins.ink-note, .ink-choice-current')); });
+        if (part.matches('ink-choice')) {                          // the struck block a paragraph at a time, its note, then the draft beside it
+            return strikeParagraphs(part).then(function () { return writeEach(all(part, ':scope > ins.ink-note, .ink-choice-current')); });
         }
         if (part.matches('ink-social')) return squiggles().then(function () { return writeEach(all(part, 'ins.ink-insert-icon, .ink-social-plus')); });   // the strikes, the accounts to add, then its +
         if (part.matches('details.revision-insert')) return writeIn(part.querySelector('summary'));
