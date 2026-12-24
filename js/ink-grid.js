@@ -286,24 +286,34 @@
          *   - a gallery of squares, EVERY work item newest first (Jared's projects and the GitHub
          *     repos, js/ink-repos.js). Each square is one button: the tile's own artwork (a copy of
          *     what the grid shows), its title (its pop-up's heading) and its date
-         *   - below each square, "What it is" opens (a <details>, a sibling of the button, never
+         *   - below each square, "Details" opens (a <details>, a sibling of the button, never
          *     inside it) to the pop-up's first paragraph and its web links (projectLinks above)
          *   - a project already on the grid shows its place ("On the grid, #3"), greyed and inert
          *   - picking puts the project into the list at the + slot (insertAt) and closes the window;
          *     closing in any way returns focus to the + that opened it */
         buildMenu() {
             var self = this;
-            var frame = window.InkOS.frame('Choose a project for the grid', { closeLabel: 'Cancel' });
+            var frame = window.InkOS.frame('Add to the grid', { closeLabel: 'Cancel' });
             this.menu = frame.root;
             this.menu.classList.add('ink-work-picker');
-            this.menuTitle = this.menu.querySelector('.ink-window-title');
+            // A dialog's usual top: a clear heading saying what to do, then a smaller line of help.
+            // The heading names the dialog for screen readers; the help line describes it.
+            var header = document.createElement('div');
+            header.className = 'ink-work-header';
+            this.menuTitle = document.createElement('h2');
+            this.menuTitle.className = 'ink-work-heading';
+            this.menuTitle.id = 'ink-work-heading';
             this.menuIntro = document.createElement('p');
             this.menuIntro.className = 'ink-work-intro';
+            this.menuIntro.id = 'ink-work-intro';
+            header.append(this.menuTitle, this.menuIntro);
+            this.menu.setAttribute('aria-labelledby', 'ink-work-heading');
+            this.menu.setAttribute('aria-describedby', 'ink-work-intro');
             this.menuList = document.createElement('div');
             this.menuList.className = 'ink-work-items';
             this.menuList.setAttribute('role', 'list');
             this.menuList.setAttribute('aria-label', 'Projects');
-            frame.body.append(this.menuIntro, this.menuList);
+            frame.body.append(header, this.menuList);
             var cancel = document.createElement('button');
             cancel.type = 'button';
             cancel.textContent = 'Cancel';
@@ -389,7 +399,7 @@
                 var more = document.createElement('details');
                 more.className = 'ink-work-more';
                 var summary = document.createElement('summary');
-                summary.textContent = 'What it is';
+                summary.textContent = 'Details';
                 more.appendChild(summary);
                 if (about) {
                     var text = document.createElement('p');
@@ -423,7 +433,7 @@
             var visible = Array.prototype.filter.call(this.querySelectorAll('.ink-plus'), function (mark) { return mark.offsetParent; });
             var slot = Math.max(0, visible.indexOf(plus));
             this.menuTitle.textContent = 'Choose a project for position ' + (slot + 1);
-            this.menuIntro.textContent = 'It goes on the grid where you clicked +, and the rest move along. Open "What it is" for more about a project.';
+            this.menuIntro.textContent = 'Your pick goes on the grid where you clicked +, and the projects after it move along. Open Details to read about a project first.';
             var newestFirst = orderTiles(this.markupOrder, this.tiles.map(function (tile) {
                 return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
             }));

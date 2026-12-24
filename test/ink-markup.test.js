@@ -286,10 +286,10 @@ test('the work picker replaced the old dropdown menu', () => {
     assert.match(read('js/ink-grid.js'), /'Choose a project for position ' \+ \(slot \+ 1\)/);
 });
 
-test('the work picker shows each project as its grid square, details behind "What it is", names not bold', () => {
+test('the work picker shows each project as its grid square, details behind "Details", names not bold', () => {
     const css = read('css/ink-editor.css'), js = read('js/ink-grid.js');
     assert.match(js, /createElement\('details'\)/);
-    assert.match(js, /summary\.textContent = 'What it is'/);
+    assert.match(js, /summary\.textContent = 'Details'/);
     assert.match(css, /\.ink-work-art img \{[^}]*border: 4px solid #555/, 'framed like the grid');
     assert.doesNotMatch(css, /\.ink-work-title \{[^}]*font-weight: (6|7)00/);
 });
