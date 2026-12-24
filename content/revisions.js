@@ -209,12 +209,9 @@ module.exports = {
         "work-list": {
             kind: "grid",
             title: "work to add",
-            list: [
-                "jagp-revisions",
+            list: [                      // Jared, 2026-12-21: this site, omnilog and truename taken off
                 "curriculum-suite",
                 "interface-layer",
-                "omnilog",
-                "truename",
                 "gitflow-regulator",
                 "dgfw",
                 "pfa"

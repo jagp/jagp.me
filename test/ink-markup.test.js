@@ -192,10 +192,10 @@ test("each new tile is dated, and the dates run newest first in Jared's order", 
 });
 
 // Batch 4: about half the 15 start on the list (client work plus the flagship tools); the rest
-// wait in the + picker.
-test('the default work-to-add list names 8 of the 15, newest first', () => {
+// wait in the + picker. Jared, 2026-12-21: this site, omnilog and truename taken off.
+test('the default work-to-add list names 5 of the 15, newest first', () => {
     assert.deepEqual(listItems,
-        ['jagp-revisions', 'curriculum-suite', 'interface-layer', 'omnilog', 'truename', 'gitflow-regulator', 'dgfw', 'pfa']);
+        ['curriculum-suite', 'interface-layer', 'gitflow-regulator', 'dgfw', 'pfa']);
     for (const id of listItems) assert.ok(newIds.includes(id), id);
 });
 
