@@ -21,10 +21,14 @@
         'jagp.me': 'jagp-revisions',
     };
 
-    /* Repo names the grid already shows: every github.com/jagp/<name> link in the page, plus the
-       aliases above. (A link to the profile itself, github.com/jagp, isn't a repo.) */
+    /* Public repos that are never work items: scratch and test repos (Jared, 2026-12-21). */
+    var NEVER_SHOWN = ['hello-world', 'test-integrations'];
+
+    /* Repo names never offered: every github.com/jagp/<name> link in the page (the grid already
+       shows those), the aliases above, and NEVER_SHOWN. (A link to the profile itself,
+       github.com/jagp, isn't a repo.) */
     function gridRepoNames(html) {
-        var names = Object.keys(GRID_ALIASES);
+        var names = Object.keys(GRID_ALIASES).concat(NEVER_SHOWN);
         var pattern = /github\.com\/jagp\/([A-Za-z0-9._-]+)/g, match;
         while ((match = pattern.exec(html))) {
             if (names.indexOf(match[1]) === -1) names.push(match[1]);

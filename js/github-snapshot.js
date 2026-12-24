@@ -1,8 +1,56 @@
 /* Jared's public GitHub repos, baked in by tools/github-snapshot.mjs (generated; do not edit by hand).
  * js/ink-repos.js shows these as work items and adds anything newer from a live check. */
 window.GitHubSnapshot = {
-    "generated": "2026-11-22",
+    "generated": "2026-12-21",
     "repos": [
+        {
+            "name": "sync-claude-surfaces",
+            "description": "Shared log + Claude usage feed across Claude surfaces (MCP server on Cloudflare Workers + D1)",
+            "language": "TypeScript",
+            "topics": [],
+            "stars": 0,
+            "created": "2026-12-15",
+            "pushed": "2026-12-16",
+            "url": "https://github.com/jagp/sync-claude-surfaces",
+            "readme": [
+                "claude-sync",
+                "claude-sync is a small MCP server that gives every Claude surface you use a shared log, plus a read-only feed of your Claude plan usage. Claude Code, claude.ai on the web, the desktop and mobile apps, and Cowork all read and write the same database. A decision made in one place is then visible everywhere else.",
+                "It runs as a Cloudflare Worker with a D1 database at `https://sync.jagp.me`, so it keeps working while this PC is off. The same code also runs locally over stdio as an offline fallback.",
+                "Tools",
+                "| Tool | What it does |",
+                "|---|---|",
+                "| `register` | Announce the current surface and project. Returns the roster and the 10 latest log entries. |",
+                "| `who` | List the sessions on a project, most recently active first. |",
+                "| `log` | Append a decision, or read the log (newest first, optional `since` and `limit`). |",
+                "| `active_projects` | Read-only (`readOnlyHint`). Lists projects, most recently active first: `{ project, last_active, sessions, entries, surfaces }`. Optional `since` (only projects active after it) and `surface` (only projects that surface used, e.g. `claude-ai-web`). The smoke tests' `__smoke__` project is never listed. |",
+                "| `usage` | Read-only (`readOnlyHint`). Returns the latest 5-hour and weekly usage: `{ five_hour: {pct, resets_at}, seven_day: {pct, resets_at}, as_of, source }`. Times are ISO UTC. A `resets_at` in the past means that window has reset since. |",
+                "How usage gets there"
+            ]
+        },
+        {
+            "name": "knowledge-hub",
+            "description": "Hub-agnostic Claude Code skills for raw/ + written-layer knowledge hubs",
+            "language": "Python",
+            "topics": [],
+            "stars": 0,
+            "created": "2026-11-29",
+            "pushed": "2026-12-04",
+            "url": "https://github.com/jagp/knowledge-hub",
+            "readme": [
+                "knowledge-hub",
+                "One set of Claude Code skills that runs any **knowledge hub**: a folder with a frozen",
+                "layer of originals (`raw/`) and a layer Claude maintains (`wiki/` or `pages/`). The",
+                "skills hold the method. Each hub keeps its own paths, purpose and house rules in a",
+                "profile at `/.claude/knowledge-hub.md`, so the same skills serve a personal archive,",
+                "a client engagement, or a research corpus.",
+                "```text",
+                "/plugin marketplace add jagp/interface-layer",
+                "/plugin install knowledge-hub@interface-layer",
+                "Contributing: run `git config core.hooksPath .githooks` after cloning. The hooks run a",
+                "privacy scan on every commit and push (see `CLAUDE.md`, rule 7).",
+                "Skills"
+            ]
+        },
         {
             "name": "cc-remote-control-wakeup",
             "description": "Quick method to re-fresh connection between a desktop and Claude iOS app already connected via /rc",
@@ -102,30 +150,6 @@ window.GitHubSnapshot = {
             ]
         },
         {
-            "name": "test-integrations",
-            "description": "testing github actions",
-            "language": "JavaScript",
-            "topics": [],
-            "stars": 0,
-            "created": "2021-02-03",
-            "pushed": "2021-02-08",
-            "url": "https://github.com/jagp/test-integrations",
-            "readme": [
-                "doctorgenius-gatsby",
-                "The website for Doctor Genius: (doctorgenius.com)",
-                "Features",
-                "- Blazing-fast loading speed keeps bounce rate low",
-                "- \"The Study\": Blogs generated from our Wordpress site",
-                "- Smart forms to inquery with the DG team.",
-                "Getting Started",
-                "This single project directory serves two related but separate projects.  Navigate to //server and open the terminal from this location.",
-                "For development, you will only need Node.js, a text edtor, file transfer client, installed on your environement.",
-                "Node",
-                "[Node](http://nodejs.org/) is really easy to install & now include [NPM](https://npmjs.org/).",
-                "You should be able to run the following command after the installation procedure"
-            ]
-        },
-        {
             "name": "screeps",
             "description": "screeps colony AI",
             "language": "JavaScript",
@@ -135,24 +159,6 @@ window.GitHubSnapshot = {
             "pushed": "2016-07-21",
             "url": "https://github.com/jagp/screeps",
             "readme": []
-        },
-        {
-            "name": "hello-world",
-            "description": "A criminally exciting repository",
-            "language": "",
-            "topics": [],
-            "stars": 0,
-            "created": "2014-11-07",
-            "pushed": "2014-11-07",
-            "url": "https://github.com/jagp/hello-world",
-            "readme": [
-                "hello-world",
-                "A criminally exciting repository",
-                "And thus begins the fascinating story of the most unique of all starting projects, my brilliant creation, the \"Hello World!\" project.  None similar have come before, and surely none similar shall come to pass after.",
-                "In other news, foobar is a candy bar made for fools.",
-                "I thank you for your gracious patience during this lengthy and exhaustive readme, and look forward to your continued participation in the selfsame endeavor.",
-                "Please feel free to add as many forks and spoons as you like to this glorious little project!"
-            ]
         }
     ]
 };
