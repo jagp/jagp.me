@@ -36,6 +36,7 @@
     <!-- @end -->
     <link rel="stylesheet" href="css/mode-chooser.css"> <!-- the arrival chooser of the three modes (js/mode-chooser.js), both pages -->
     <link rel="stylesheet" href="css/finished.css"> <!-- the finished look of every revised part: both pages (single-source design) -->
+    <link rel="stylesheet" href="css/contact-form.css"> <!-- the contact form's window (js/contact-form.js), both pages -->
     <!-- @draft -->
     <link rel="stylesheet" href="css/ink-repos.css"> <!-- GitHub repo tiles and pop-up slides (js/ink-repos.js) -->
     <!-- @end -->
@@ -60,6 +61,7 @@
     <script src="js/ink-publish.js" defer></script> <!-- <ink-publish>: the Publish bar, the call to action, Reset; loads last -->
     <!-- @end -->
     <script src="js/mode-chooser.js" defer></script> <!-- "How would you like to see jagp.me?": once per visit, both pages -->
+    <script src="js/contact-form.js" defer></script> <!-- "contact me directly" opens a form that emails Jared (worker/index.js), both pages -->
     <script src="js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
     <link rel="icon" href="favicon@128x128.png">
 
@@ -242,7 +244,7 @@
          subtitle becomes "especially since it's right around the corner!", and "on social media" is struck. -->
     <section class="future banner">
         <h1><rev id="future-head"></rev> <small><rev id="future-sub"></rev></small></h1>
-        <p>Please feel free to reach out<rev id="future-social"></rev>, or <a href="mailto:jared.parmenter@gmail.com">contact me directly</a>.</p>
+        <p>Please feel free to reach out<rev id="future-social"></rev>, or <a class="contact-open" href="mailto:jared.parmenter@gmail.com">contact me directly</a>.</p>   <!-- opens the contact form (js/contact-form.js); without JS, an email link -->
     </section>
 
     <!--Modal Contents -->

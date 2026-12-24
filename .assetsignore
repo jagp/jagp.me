@@ -17,6 +17,7 @@ package.json
 package-lock.json
 
 # Source and working notes (the site loads the compiled css/ and min/)
+worker
 *.scss
 .notes
 test
@@ -29,3 +30,5 @@ content
 VERSION
 .playwright-mcp
 .trunk
+# local Worker secrets (wrangler dev): never committed, never served
+.dev.vars

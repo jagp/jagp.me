@@ -6,3 +6,6 @@
 # Agent scratch (execution ledger, browser-check snapshots)
 .superpowers/
 .playwright-mcp/
+
+# local Worker secrets (wrangler dev): never committed, never served
+.dev.vars
