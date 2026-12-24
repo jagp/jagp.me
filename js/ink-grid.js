@@ -119,7 +119,10 @@
             this.ready = true;
             this.collectTiles();
             // Repos found by js/ink-repos.js's live check arrive after the grid starts.
-            document.addEventListener('ink-repos-added', this.collectTiles.bind(this));
+            document.addEventListener('ink-repos-added', function () {   // a saved pick only the live check knew about: now it can show
+                this.collectTiles();
+                this.renderList();
+            }.bind(this));
             this.listElement = this.querySelector('.ink-list');
             this.jaredList = Array.prototype.map.call(this.listElement.querySelectorAll('li[data-project]'), function (item) {
                 return item.dataset.project;
@@ -286,6 +289,7 @@
                     (next || self.querySelector('.ink-plus')).focus();   // keep keyboard focus in the list
                 });
                 item.append(name, strike);
+                if (self.listElement.classList.contains('ink-written')) item.classList.add('ink-written');   // the reveal already wrote the list (js/ink-reveal.js): don't hide a re-rendered item
                 return item;
             });
             this.listElement.replaceChildren.apply(this.listElement, items);
@@ -296,7 +300,8 @@
          *    2026-12-21: it offers the grid boxes themselves, rendered as on the grid, and a pick goes
          *    wherever the clicked + is:
          *   - the title names the slot: the + over the first column is position 1, and so on
-         *   - a gallery of squares, EVERY work item newest first (Jared's projects and the GitHub
+         *   - a gallery of squares, EVERY work item: the selected ones first in the list's order, then
+         *     the rest newest first (Jared's projects and the GitHub
          *     repos, js/ink-repos.js). Each square is one button: the tile's own artwork (a copy of
          *     what the grid shows), its title (its pop-up's heading) and its date
          *   - "Details", at the right end of the title's line (a disclosure button beside the pick
@@ -462,15 +467,18 @@
             var slot = Math.max(0, visible.indexOf(plus));
             this.menuTitle.textContent = 'Choose a project for position ' + (slot + 1);
             this.menuIntro.textContent = 'Your pick goes on the grid where you clicked +, and the projects after it move along. Open Details to read about a project first.';
+            // The selected ones first, in the list's own order (so the window and the "work to add"
+            // list read the same, Jared 2026-12-21: parity), then everything else, newest first.
             var newestFirst = orderTiles(this.markupOrder, this.tiles.map(function (tile) {
                 return { id: tile.dataset.inkTile, date: tile.dataset.date || '' };
             }));
-            this.menuList.replaceChildren.apply(this.menuList, newestFirst.map(function (id) { return self.card(id, list, slot); }));
+            var order = list.concat(newestFirst.filter(function (id) { return list.indexOf(id) === -1; }));
+            this.menuList.replaceChildren.apply(this.menuList, order.map(function (id) { return self.card(id, list, slot); }));
             this.opener = plus;
             plus.setAttribute('aria-expanded', 'true');
             this.menu.showModal();
             var first = this.menuList.querySelector('.ink-work-card:not(.is-listed) .ink-work-pick') || this.menuList.querySelector('.ink-work-pick');
-            if (first) first.focus();
+            if (first) first.focus({ preventScroll: true });   // the selected come first now: keep the heading in view, not jump down to it
         }
 
         closeMenu() {
