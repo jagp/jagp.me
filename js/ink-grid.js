@@ -167,8 +167,21 @@
         place() {                                                                                 // 2.
             if (this.published) return;
             var placement = listPlacement({ viewport: document.documentElement.clientWidth, container: this.container.offsetWidth });
+            // Until the attention cursor reaches the grid (js/ink-reveal.js adds .ink-grid-arrived),
+            // the grid keeps its own centred 2014 layout: the list waits, hidden, in the margin
+            // without squeezing the grid, and no arrows yet. Then this runs again and the grid
+            // eases over to make room (Jared, 2026-12-21).
+            var root = document.documentElement;
+            var waiting = root.classList.contains('ink-reveal') && !root.classList.contains('ink-reveal-done') &&
+                !this.section.classList.contains('ink-grid-arrived');
+            if (waiting) {
+                if (placement.mode !== 'below') placement.mode = 'margin';
+                placement.gridPad = 0;
+                placement.columns = null;                    // Bootstrap's own columns
+            }
             this.section.dataset.inkList = placement.mode;
-            this.section.dataset.inkCols = placement.columns;
+            if (placement.columns) this.section.dataset.inkCols = placement.columns;
+            else delete this.section.dataset.inkCols;
             this.section.style.setProperty('--ink-list-w', placement.listWidth + 'px');
             this.section.style.setProperty('--ink-list-left', placement.listLeft + 'px');
             this.section.style.setProperty('--ink-grid-pad', placement.gridPad + 'px');
@@ -177,7 +190,7 @@
             var rows = this.container.querySelectorAll(':scope > .row');
             if (placement.mode === 'below') rows[rows.length - 1].after(this.listBox);
             else if (this.container.firstChild !== this.listBox) this.container.insertBefore(this.listBox, this.container.firstChild);
-            this.drawArrows(placement.mode !== 'below');
+            this.drawArrows(placement.mode !== 'below' && !waiting);
         }
 
         drawArrows(show) {                                                                        // 3.
@@ -286,9 +299,10 @@
          *   - a gallery of squares, EVERY work item newest first (Jared's projects and the GitHub
          *     repos, js/ink-repos.js). Each square is one button: the tile's own artwork (a copy of
          *     what the grid shows), its title (its pop-up's heading) and its date
-         *   - below each square, "Details" opens (a <details>, a sibling of the button, never
-         *     inside it) to the pop-up's first paragraph and its web links (projectLinks above)
-         *   - a project already on the grid shows its place ("On the grid, #3"), greyed and inert
+         *   - "Details", at the right end of the title's line (a disclosure button beside the pick
+         *     button, never inside it), opens a panel below the square: the pop-up's first paragraph
+         *     and its web links (projectLinks above)
+         *   - a project already on the grid is greyed and inert, "Selected" laid over its artwork
          *   - picking puts the project into the list at the + slot (insertAt) and closes the window;
          *     closing in any way returns focus to the + that opened it */
         buildMenu() {
@@ -381,7 +395,7 @@
             var meta = document.createElement('span');
             meta.className = 'ink-work-meta';
             var date = this.tiles[this.markupOrder.indexOf(id)].dataset.date || '';
-            meta.textContent = place === -1 ? date : '\u2713 On the grid, #' + (place + 1);
+            meta.textContent = date;                         // a picked one says so over its artwork instead (css/ink-editor.css)
             pick.append(this.artwork(id), name, meta);
             if (place === -1) {
                 pick.setAttribute('aria-label', 'Put ' + title + ' at position ' + (slot + 1));
@@ -391,16 +405,30 @@
                 });
             } else {
                 pick.setAttribute('aria-disabled', 'true');      // still focusable, so a screen reader hears why
-                pick.setAttribute('aria-label', title + ' is already on the grid, at position ' + (place + 1));
+                pick.setAttribute('aria-label', title + ' is already selected, at position ' + (place + 1));
             }
             card.appendChild(pick);
             var about = this.description(id), links = this.links(id);
             if (about || links.length) {
-                var more = document.createElement('details');
+                // "Details": a disclosure button at the right end of the title's line (placed by
+                // css/ink-editor.css), opening a panel below the square. A separate button, never
+                // inside the pick button.
+                var toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'ink-work-details';
+                toggle.textContent = 'Details';
+                toggle.setAttribute('aria-expanded', 'false');
+                toggle.setAttribute('aria-label', 'Details: ' + title);
+                var more = document.createElement('div');
                 more.className = 'ink-work-more';
-                var summary = document.createElement('summary');
-                summary.textContent = 'Details';
-                more.appendChild(summary);
+                more.id = 'ink-work-more-' + id;
+                more.hidden = true;
+                toggle.setAttribute('aria-controls', more.id);
+                toggle.addEventListener('click', function () {
+                    more.hidden = !more.hidden;
+                    toggle.setAttribute('aria-expanded', String(!more.hidden));
+                });
+                card.appendChild(toggle);
                 if (about) {
                     var text = document.createElement('p');
                     text.textContent = about;

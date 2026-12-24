@@ -402,7 +402,7 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
      data-ink-list   margin | squeeze | below      data-ink-cols   1 | 2 | 3
      --ink-list-w    the list column's width       --ink-list-left its left edge, from the container's
      --ink-grid-pad  extra right padding that narrows the grid so the list fits beside it */
-.work-grid .container { position: relative; }
+.work-grid .container { position: relative; transition: padding-right .6s cubic-bezier(.16, 1, .3, 1); }   /* eases over when the list arrives (js/ink-grid.js place) */
 .work-grid[data-ink-list="margin"] .ink-list-box,
 .work-grid[data-ink-list="squeeze"] .ink-list-box {
     position: absolute;
@@ -439,9 +439,8 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
    project for position 2") over a smaller line of help, then a gallery of the grid's own
    squares, three across like the grid (two, then one, on narrower screens):
        [ artwork, as on the grid ]
-         Title                        the pop-up's heading
-         2026-10  /  v On the grid, #3
-       > Details                      opens to the description and links
+         Title                Details    the pop-up's heading; Details opens the description and links
+         2026-10                         a picked one: greyed, "Selected" over its artwork
    The whole square is the pick button; hover and focus lift its artwork to full strength, as
    the grid does. Projects already on the grid are greyed and inert. Names are regular weight
    (Jared, 2026-11-28: the bold looked "very weird"). */
@@ -459,7 +458,7 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
 }
 @media (max-width: 760px) { .ink-work-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .ink-work-items { grid-template-columns: 1fr; } }
-.ink-work-card { display: flex; flex-direction: column; min-width: 0; }
+.ink-work-card { position: relative; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
 .ink-work-pick {
     display: flex;
     flex-direction: column;
@@ -478,25 +477,54 @@ ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the m
    Every square gets the same box (the thumbnails' 1200 x 624), so a picture of another shape
    fills it instead of shifting its row; the repo card's grid margin is cancelled here
    (.ink-work-picker: outranks css/ink-repos.css, which loads later). */
-.ink-work-art { display: block; aspect-ratio: 1200 / 624; }
+.ink-work-art { position: relative; display: block; aspect-ratio: 1200 / 624; overflow: hidden; }   /* overflow: the ratio wins over a taller picture's own height */
 .ink-work-art img { display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 4px solid #555; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
-.ink-work-picker .ink-work-art .repo-thumb { box-sizing: border-box; height: 100%; margin-top: 0; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
+.ink-work-picker .ink-work-art .repo-thumb { box-sizing: border-box; height: 100%; aspect-ratio: auto; margin-top: 0; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
 .ink-work-pick:hover .ink-work-art img,
 .ink-work-pick:hover .ink-work-art .repo-thumb,
 .ink-work-pick:focus-visible .ink-work-art img,
 .ink-work-pick:focus-visible .ink-work-art .repo-thumb { opacity: 1; border-color: #1295ff; }
 .ink-work-pick:focus-visible { outline: 2px solid #1295ff; outline-offset: 3px; }
-.ink-work-title { margin-top: .35rem; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }
+.ink-work-title { margin-top: .35rem; padding-right: 4.5rem; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }   /* room for Details */
 .ink-work-meta { color: #5f5f5f; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .ink-work-card.is-listed .ink-work-pick { cursor: default; color: #6b6b6b; }
-.ink-work-card.is-listed .ink-work-art { filter: grayscale(1); opacity: .55; }
-.ink-work-card.is-listed .ink-work-meta { color: #1a7f37; }
+.ink-work-card.is-listed .ink-work-art > * { filter: grayscale(1); opacity: .45; }   /* the picture only: the label below stays crisp */
+.ink-work-card.is-listed .ink-work-art::after {  /* "Selected", over the middle of the artwork */
+    content: "Selected";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: .35rem .9rem;
+    border-radius: 999px;
+    background: rgba(31, 31, 31, .82);
+    color: #fff;
+    font: 600 .85rem/1 system-ui, sans-serif;
+    letter-spacing: .02em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
 .ink-work-card.is-listed .ink-work-pick:hover .ink-work-art img,
 .ink-work-card.is-listed .ink-work-pick:hover .ink-work-art .repo-thumb { border-color: #555; opacity: .85; }
-/* "What it is": the project's description and links, folded away until asked for. */
+/* "Details": on the title's line, right-aligned. The title sits just under the artwork, whose
+   height is 624/1200 of the card's width (100cqi, the card being a size container), so the
+   button is placed from that. It opens the project's description and links below the square. */
+.ink-work-details {
+    position: absolute;
+    top: calc(100cqi * 624 / 1200 + .35rem);
+    right: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2f6fd1;
+    font: 400 .82rem/1.5 system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;                          /* the 2014 stylesheet capitalises every button */
+    cursor: pointer;
+}
+.ink-work-details:hover,
+.ink-work-details[aria-expanded="true"] { text-decoration: underline; }
+.ink-work-details:focus-visible { outline: 2px solid #1295ff; outline-offset: 2px; }
 .ink-work-more { margin-top: .3rem; font-size: .82rem; }
-.ink-work-more summary { width: max-content; color: #2f6fd1; cursor: pointer; }
-.ink-work-more summary:hover { text-decoration: underline; }
 .ink-work-more p { margin: .35rem 0 0; color: #4a4a4a; line-height: 1.45; }
 .ink-work-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
 .ink-work-links a { color: #2f6fd1; }

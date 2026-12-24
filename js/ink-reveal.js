@@ -59,6 +59,7 @@
     var LINGER = 1.6;                // time multiplier while the mouse rests near the line
     var BOTTOM_MARGIN = 16;          // px: the cursor waits this far above the screen's bottom edge
     var HEADER_PX = 70;              // px: the fixed header covers this much of the screen's top
+    var GRID_SHIFT_MS = 650;         // the work grid easing over for its list (css/ink-editor.css, .ink-grid-arrived)
     var AWAY = 0.5;                  // time multiplier while the cursor is off screen: twice as fast, back to normal once it's in view (Jared, 2026-12-21)
     var START_MS = 1500;             // the untouched 2014 page, on its own, before the first mark (Jared, 2026-12-21: "a brief pause to get going")
 
@@ -451,9 +452,9 @@
     /* 3c-d. What marking each kind of part draws and writes, in order. */
     function marksOf(part) {
         var squiggles = function () { return drawStrokes(part, all(part, '.ink-squiggle path')); };
-        if (part.matches('ink-photo')) {
-            return drawStrokes(part, all(part, '.ink-photo-x path'), X_TIME)
-                .then(function () { return writeIn(part.querySelector('.ink-photo-note'), arrowLast); });
+        if (part.matches('ink-photo')) {                           // the note first, then the X through the face (Jared, 2026-12-21)
+            return writeIn(part.querySelector('.ink-photo-note'), arrowLast)
+                .then(function () { return drawStrokes(part, all(part, '.ink-photo-x path'), X_TIME); });
         }
         if (part.matches('.ink-stet')) return writeKeep(part);
         if (part.matches('ink-edit')) return squiggles().then(function () { return writeIn(part.querySelector('ins.ink-insert')); });
@@ -462,15 +463,18 @@
         }
         if (part.matches('ink-social')) return squiggles().then(function () { return writeEach(all(part, 'ins.ink-insert-icon, .ink-social-plus')); });   // the strikes, the accounts to add, then its +
         if (part.matches('details.revision-insert')) return writeIn(part.querySelector('summary'));
-        if (part.matches('section.work-grid')) {                   // the + marks, the line joining them, then the list
-            var pluses = all(part, '.ink-plus-row .ink-plus').filter(shown);
-            return pluses.reduce(function (previous, plus) {
-                return previous.then(function () {
-                    if (finished) return null;
-                    moveCursor(plus.getBoundingClientRect(), plus);
-                    return writeIn(plus);
-                });
-            }, Promise.resolve()).then(function () {
+        if (part.matches('section.work-grid')) {                   // the grid makes room, then the + marks, the line joining them, the list
+            part.classList.add('ink-grid-arrived');                // js/ink-grid.js place(): from its centred layout to the one with the list beside it
+            all(part, 'ink-grid').forEach(function (grid) { if (grid.place) grid.place(); });
+            return wait(GRID_SHIFT_MS / away()).then(function () {
+                return all(part, '.ink-plus-row .ink-plus').filter(shown).reduce(function (previous, plus) {
+                    return previous.then(function () {
+                        if (finished) return null;
+                        moveCursor(plus.getBoundingClientRect(), plus);
+                        return writeIn(plus);
+                    });
+                }, Promise.resolve());
+            }).then(function () {
                 var arrows = part.querySelector('.ink-arrows');
                 if (!arrows) return null;
                 arrows.classList.add('ink-written');               // its paths are hidden behind their dashes first (drawStrokes)
@@ -503,6 +507,8 @@
         all(document, '.ink-stet-keep').forEach(function (keep) { keep.remove(); });
         all(document, '.ink-stet-writing').forEach(function (stet) { stet.classList.remove('ink-stet-writing'); });
         all(document, PARTS).forEach(function (part) { part.classList.add('ink-struck', 'ink-revealed'); });
+        all(document, 'section.work-grid').forEach(function (section) { section.classList.add('ink-grid-arrived'); });
+        all(document, 'ink-grid').forEach(function (grid) { if (grid.place) grid.place(); });   // the grid's full layout, list beside it
         all(document, HANDWRITING).forEach(function (element) { element.classList.add('ink-written'); });
         var name = intro.querySelector('h1 small');
         if (name) addChecks(name).classList.add('ink-struck');      // the name counts as read
