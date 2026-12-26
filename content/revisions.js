@@ -95,8 +95,7 @@ module.exports = {
             kind: "edit",
             style: "line",
             original: "I'd love to work with you.",
-            revised: "Don't let tomorrow's tools leave your team behind.",   // Jared's opening ("Don't let tomorrow's"), Claude's ending
-            drafted: "claude"
+            revised: "Don't let tomorrow's tools leave your team behind."   // approved by Jared, 2026-12-22
         },
         "future-hello": {                // the whole 2014 wording goes, its own link with it; the new words are the link (Jared, 2026-12-21)
             kind: "edit",
