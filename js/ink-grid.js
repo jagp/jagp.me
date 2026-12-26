@@ -490,7 +490,7 @@
             if (this.published) return Promise.resolve();
             this.published = true;
             this.closeMenu();
-            // The list is gone once published (body.ink-published hides the ink), so the grid takes
+            // The list is gone once published (js/ink-publish.js clears the section's ink first), so the grid takes
             // its full width back: Bootstrap's own columns again.
             delete this.section.dataset.inkList;
             delete this.section.dataset.inkCols;

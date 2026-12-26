@@ -312,10 +312,9 @@
             // The finished draft, drawn by the renderer the 2026 page is built with (js/ink-final.js),
             // which escapes the text: one <p class="ink-changed"> per paragraph.
             var paragraphs = window.InkFinal.toNodes(window.InkFinal.finalParagraphs(splitParagraphs(this.currentText()), { changed: true }));
-            return Promise.all([
-                play(this.original, [{ opacity: 1 }, { opacity: 0 }], 250, animate),
-                play(this.note, [{ opacity: 1 }, { opacity: 0 }], 250, animate),
-            ]).then(function () {
+            // Only the struck text fades here: the note and the margin draft are the section's leftover
+            // ink, already fading (js/ink-publish.js .ink-clearing). Fading them again made them blink back.
+            return play(this.original, [{ opacity: 1 }, { opacity: 0 }], 250, animate).then(function () {
                 self.replaceChildren.apply(self, paragraphs);
                 return Promise.all(paragraphs.map(function (paragraph) {
                     return play(paragraph, [{ opacity: 0 }, { opacity: 1 }], 250, animate);

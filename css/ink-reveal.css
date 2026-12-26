@@ -73,7 +73,8 @@ svg.ink-pen {                                     /* svg.: outranks Bootstrap's 
 .red-ink .intro .ink-checks svg { width: 1.1em; height: .6em; overflow: visible; }
 .red-ink .intro .ink-checks path { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 .red-ink .intro .ink-checks:not(.ink-struck) { visibility: hidden; }
-body.ink-published .ink-checks { display: none; }
+body.ink-published .ink-checks,
+.ink-cleared .ink-checks { display: none; }
 /* On a narrow screen the name can fill the line, leaving the checks a few pixels past the edge:
    clip them there rather than let them add a sideways scroll to the whole page. clip, not hidden,
    so the intro doesn't become a scroll box of its own. The name is made the checks' containing

@@ -153,7 +153,11 @@
             this.removeAttribute('role');
             this.removeAttribute('tabindex');
             this.removeAttribute('aria-label');
-            return play(this.image, [{ opacity: 1 }, { opacity: 0 }], 200, animate).then(function () {
+            var leaving = [{ opacity: 1 }, { opacity: 0 }];         // the 2014 photo and its red X go together
+            return Promise.all([
+                play(this.image, leaving, 200, animate),
+                play(this.querySelector('.ink-photo-x'), leaving, 200, animate),
+            ]).then(function () {
                 // The finished photo, drawn by the renderer the 2026 page is built with (js/ink-final.js).
                 var finished = window.InkFinal.toNodes(window.InkFinal.finalPhoto({ src: photo.dataset.src }))[0];
                 self.image.replaceWith(finished);

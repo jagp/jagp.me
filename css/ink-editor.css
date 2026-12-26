@@ -174,14 +174,34 @@ ink-edit.ink-editing ins.ink-insert {
    Off by default, so the published page reads clean; the bar's "What's changed?" toggle
    (js/ink-publish.js finish, body.ink-show-changes) turns it on (Jared, 2026-12-21). */
 body.ink-show-changes .ink-changed {
-    text-decoration: underline wavy rgba(255, 75, 75, .45);
+    text-decoration: underline wavy rgba(255, 75, 75, .8);
     text-decoration-thickness: 1px;
     text-underline-offset: .25em;
 }
-body.ink-published .ink-stet { text-decoration: none; }
-body.ink-published .ink-stet::after { content: none; }
-body.ink-published .ink-note { display: none; }   /* commentary goes when the page is published */
-body.ink-published .revision-caret { display: none; }   /* inserted sections open in place; their caret goes */
+body.ink-show-changes h1 > ink-edit > .ink-changed { text-underline-offset: .08em; }   /* tight, or it runs through the subtitle right below */
+/* What changed without being words: the photo, the closed accounts, the added work, the new
+   section. A dashed red line around each (an outline, so nothing moves). */
+body.ink-show-changes .ink-photo-published img,
+body.ink-show-changes .social-link.is-disabled,
+body.ink-show-changes .work-grid figure[data-ink-tile] img { outline: 2px dashed rgba(255, 75, 75, .9); outline-offset: 4px; }
+body.ink-show-changes .revision-inserted { outline: 2px dashed rgba(255, 75, 75, .9); outline-offset: -8px; }
+
+/* The ink left over when a section publishes: notes, the "keep", the + marks, the work list and its
+   line, the name's double check. It fades as the section's parts start (js/ink-publish.js
+   .ink-clearing, CLEAR_MS), then goes for good (.ink-cleared); body.ink-published catches anything
+   outside a section at the end. */
+.ink-clearing .ink-note,
+.ink-clearing .ink-checks,
+.ink-clearing .ink-stet::after { opacity: 0; transition: opacity .2s ease-out; }
+.ink-clearing .ink-stet { text-decoration-color: transparent; transition: text-decoration-color .2s ease-out; }
+body.ink-published .ink-stet,
+.ink-cleared .ink-stet { text-decoration: none; }
+body.ink-published .ink-stet::after,
+.ink-cleared .ink-stet::after { content: none; }
+body.ink-published .ink-note,
+.ink-cleared .ink-note { display: none; }
+body.ink-published .revision-caret,
+.ink-cleared .revision-caret { display: none; }
 
 /* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
 
@@ -636,10 +656,12 @@ ink-publish .ink-publish-run { padding: .8rem 2.4rem; font-size: 1.4rem; font-we
     97% { rotate: 2deg; scale: 1.03; }
 }
 
-/* Once published there is no handwriting left, so the intro's editing room closes up: the lines
+/* Once the intro is published there is no handwriting left in it, so its editing room closes up: the lines
    ease back to the 2014 spacing as the last beat of Publish (instantly for reduced motion). */
-body.ink-published .intro .text p { margin: 0 0 10px; }
-body.ink-published .intro .text h1 + br + p { margin-top: 0; }
+body.ink-published .intro .text p,
+.intro.ink-cleared .text p { margin: 0 0 10px; }
+body.ink-published .intro .text h1 + br + p,
+.intro.ink-cleared .text h1 + br + p { margin-top: 0; }
 @media (prefers-reduced-motion: no-preference) {
     .intro .text p { transition: margin .6s ease-in-out; }
 }
@@ -656,7 +678,8 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 .red-ink ins.ink-insert-icon > svg { display: none; }
 .red-ink .ink-social-plus { order: 2; }
 .red-ink .social-row::after { content: ""; order: 1; flex-basis: 100%; }
-body.ink-published .social-row::after { content: none; }
+body.ink-published .social-row::after,
+.ink-cleared .social-row::after { content: none; }
 .socialmedia .ink-icon-label { color: var(--ink); font: 400 1.5rem/1 var(--ink-font); }   /* .socialmedia: outranks the 2014 white for every .socialmedia span */
 /* Jared's closed accounts: each icon under a red X (js/ink-squiggle.js 'cross'); its reason is in
    its tooltip only. */
@@ -761,4 +784,4 @@ body.ink-published .social-row::after { content: none; }
 header:not(.shower):not(.edition-arrived) .ink-presence { translate: 0 calc(-100% - 1rem); opacity: 0; }
 @media (max-width: 767px) { .ink-presence { top: calc(100% + 3rem); } }   /* phones: below the mode toggle, which hangs under the bar there */
 @media (max-width: 767px) { header:not(.shower):not(.edition-arrived) .ink-presence { translate: 0 calc(-100% - 3.5rem); } }
-body.ink-published .ink-presence { display: none; }
+body:is(.ink-publishing, .ink-published) .ink-presence { display: none; }

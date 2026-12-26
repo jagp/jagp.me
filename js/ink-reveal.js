@@ -531,6 +531,7 @@
 
     /* 3. Walk the reading order. */
     function run() {
+        if (finished) return null;                                 // published (or a mark reached for) before the cursor got going: it never starts
         cursor = document.createElement('span');
         cursor.className = 'ink-reveal-cursor';
         cursor.setAttribute('aria-hidden', 'true');
