@@ -39,10 +39,10 @@ test('the tiles point at the grid list', () => {
     assert.equal(revisions['work-tiles'].grid, 'work-list');
 });
 
-// Claude-drafted copy (spec "Drafted copy"): exactly these two, flagged for Jared to rewrite.
-test('the drafted entries are line 3\'s ending and the Since 2014 section', () => {
+// Claude-drafted copy (spec "Drafted copy"): exactly these, flagged for Jared to rewrite.
+test('the drafted entries are the last subtitle, line 3\'s ending and the Since 2014 section', () => {
     const drafted = Object.entries(revisions).filter(([, entry]) => entry.drafted === 'claude').map(([id]) => id);
-    assert.deepEqual(drafted.sort(), ['line-3-end', 'since-2014']);
+    assert.deepEqual(drafted.sort(), ['future-sub', 'line-3-end', 'since-2014']);
 });
 
 test('no placeholder text is left in the data', () => {

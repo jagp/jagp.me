@@ -60,5 +60,5 @@ test('the 2026 grid shows the listed tiles, in list order, and no others', () =>
 });
 
 test('drafted copy is reported by name', () => {
-    assert.deepEqual(build.drafted(data).sort(), ['line-3-end', 'since-2014']);
+    assert.deepEqual(build.drafted(data).sort(), ['future-sub', 'line-3-end', 'since-2014']);
 });

@@ -18,7 +18,7 @@ for (const [page, { file }] of Object.entries(build.PAGES)) {
 }
 
 test('the 2026 home page ends on Jared\'s invitation, the whole ask a link to the contact form', () => {
-    assert.match(read('index.html'), /<h1>Excited for the future\? <small>/);
+    assert.match(read('index.html'), /<h1>How can I help you\? <small>Don't let tomorrow's tools leave your team behind\.<\/small><\/h1>/);
     assert.match(read('index.html'), /<p>Please <a class="contact-open" href="mailto:[^"]+">reach out and say hello<\/a>\.<\/p>/);
 });
 

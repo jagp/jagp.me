@@ -63,10 +63,10 @@ test('no draft names a client (clients are described, never named)', () => {
     assert.doesNotMatch(now, /CF Cold Storage|Costas|Sophia|Stephenson/i);
 });
 
-// Jared, 2026-12-21: "Excited for the future?" / "Please <a>reach out and say hello</a>."
-test('the last section asks "Excited for the future?" and invites a hello, both written over the 2014 lines', () => {
-    assert.match(html, /<ink-edit id="future-head" kind="line"><del class="ink-strike">In the future<\/del><ins class="ink-insert">Excited for the future\?<\/ins><\/ink-edit>/);
-    assert.match(html, /<small><ink-edit id="future-sub" kind="line"><del class="ink-strike">I'd love to work with you\.<\/del>/);
+// Jared, 2026-12-22: "How can I help you?" / "Don't let tomorrow's..." (Claude finished the line) / "Please <a>reach out and say hello</a>."
+test('the last section asks "How can I help you?" and invites a hello, both written over the 2014 lines', () => {
+    assert.match(html, /<ink-edit id="future-head" kind="line"><del class="ink-strike">In the future<\/del><ins class="ink-insert">How can I help you\?<\/ins><\/ink-edit>/);
+    assert.match(html, /<small><ink-edit id="future-sub" kind="line"><del class="ink-strike">I'd love to work with you\.<\/del><ins class="ink-insert">Don't let tomorrow's tools leave your team behind\.<\/ins>/);
     // the whole 2014 wording is struck, its own contact link with it, so the page still starts as 2014
     const hello = (html.match(/<p>Please (<ink-edit id="future-hello"[\s\S]*?<\/ink-edit>)\.<\/p>/) || ['', ''])[1];
     assert.match(hello, /<del class="ink-strike">feel free to reach out on social media, or <a class="contact-open" href="mailto:[^"]+">contact me directly<\/a><\/del>/);
