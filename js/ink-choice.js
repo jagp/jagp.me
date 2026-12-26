@@ -86,6 +86,7 @@
             this.original = this.querySelector(':scope > del');
             this.note = this.querySelector(':scope > ins.ink-note');
             this.options = Array.prototype.slice.call(this.querySelectorAll(':scope > template[data-option]'));
+            this.intent = this.querySelector(':scope > template[data-intent]');   // Jared's notes on what the section needs (may be absent)
 
             // 1. The note is the way in: a focusable button that opens the window.
             this.note.tabIndex = 0;
@@ -116,7 +117,12 @@
                 this.current.addEventListener('click', this.open.bind(this));   // the red draft is a way in too
                 this.note.after(this.current);
             }
-            this.current.replaceChildren.apply(this.current, splitParagraphs(this.currentText()).map(function (text) {
+            // The margin shows Jared's notes on what the section needs (the intent) until the visitor
+            // picks or types a draft; then it shows their draft. The notes are never a draft: the
+            // window lists only the written drafts, and Publish uses the default draft, not the notes.
+            var text = this.intent && !this.visitorChose() ? templateText(this.intent) : this.currentText();
+            this.current.classList.toggle('is-intent', text !== this.currentText());
+            this.current.replaceChildren.apply(this.current, splitParagraphs(text).map(function (text) {
                 var paragraph = document.createElement('p');
                 paragraph.textContent = text;
                 return paragraph;
@@ -147,6 +153,12 @@
         }
 
         typed() { return InkStore.session.get().text[this.id]; }
+
+        /* Has the visitor picked a draft or typed their own? */
+        visitorChose() {
+            var state = InkStore.session.get();
+            return state.text[this.id] !== undefined || state.choice[this.id] !== undefined;
+        }
 
         /* The current version's key: the visitor's pick if it still exists, else Jared's default. */
         currentOption() {

@@ -55,7 +55,9 @@ function renderDraft(id, entry, data) {
         return '<span class="ink-stet">' + esc(entry.text) + '</span>';
     case 'choice':
         return '<ink-choice id="' + id + '">\n<del class="ink-strike-block">\n' + entry.original + '\n</del>\n<ins class="ink-note">' +
-            esc(entry.note) + '</ins>\n' + entry.options.map(function (option) {
+            esc(entry.note) + '</ins>\n' +
+            (entry.intent ? '<template data-intent>\n' + entry.intent.map(function (text) { return '<p>' + esc(text) + '</p>'; }).join('\n') + '\n</template>\n' : '') +
+            entry.options.map(function (option) {
             return '<template data-option="' + option.key + '" data-label="' + esc(option.label) + '" data-saved="' + option.saved + '"' +
                 (option.default ? ' data-default' : '') + '>\n' +
                 option.paragraphs.map(function (text) { return '<p>' + esc(text) + '</p>'; }).join('\n') + '\n</template>';
