@@ -116,3 +116,12 @@ html:not(.modals-ready) .modal [data-dismiss="modal"] { display: none; }
    (2026-12-21) asked for 25% more: 2.25:1, so the first letters go to #1e1e1e. The rest of the
    name stays #555, which keeps it well readable on the intro's #ededed. */
 .intro h1 small .first-letter { color: #1e1e1e; }
+
+/* --- The work grid ---------------------------------------------------------------------------
+   The thumbnails' shapes differ by a fraction of a pixel (.5198 to .5203 as tall as wide), and
+   Bootstrap's floated columns catch on a taller one: the next row starts beside it and leaves
+   holes. As a wrapping flex row every tile starts a clean line; the column widths are unchanged.
+   Bootstrap's clearfix pseudo-elements go, or some browsers count them as tiles. */
+.work-grid .container > .row { display: flex; flex-wrap: wrap; }
+.work-grid .container > .row::before,
+.work-grid .container > .row::after { content: none; }

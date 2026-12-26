@@ -49,3 +49,12 @@ test('every new modal has a title, a carousel, and arrows that drive that carous
         assert.match(modal, new RegExp(`data-slide="next" href="#${carousel[1]}"`), `#${id} next arrow`);
     }
 });
+
+// Jared, 2026-12-21: holes in the grid on the revisions and 2026 pages. The thumbnails' shapes differ
+// by a fraction of a pixel, and Bootstrap's floated columns catch on the taller one, so the next row
+// starts beside it. A wrapping flex row can't catch. (css/finished.css loads on both pages.)
+test('the grid wraps as a flex row, so a slightly taller tile never leaves holes', () => {
+    const css = read('css/finished.css');
+    assert.match(css, /\.work-grid \.container > \.row \{ display: flex; flex-wrap: wrap; \}/);
+    assert.match(css, /\.work-grid \.container > \.row::before,\s*\.work-grid \.container > \.row::after \{ content: none; \}/);
+});
