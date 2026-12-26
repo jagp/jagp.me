@@ -13,6 +13,7 @@
  *   wobble    one gently wavering line (struck sentences, arrows, the headshot's X)
  *   slash     one diagonal pen stroke across a whole paragraph, bottom-left to top-right
  *             ("half an X": the editor's mark for "this paragraph goes", light enough to read through)
+ *   cross     an X: a slash and its mirror image, two strokes (a struck icon, .ink-strike-box)
  *
  * Under Node (test/ink-squiggle.test.js) only the pure pieces are exported. In the browser it
  * publishes window.InkSquiggle and draws every struck element already on the page. */
@@ -148,10 +149,14 @@
         if (!element.isConnected) { drawn.delete(element); return; }
         drawn.add(element);
         element.dataset.squiggle = style || element.dataset.squiggle || 'scribble';
-        var inline = getComputedStyle(element).display === 'inline';
-        var origin = inline ? element.getClientRects()[0] : element.getBoundingClientRect();
+        var look = getComputedStyle(element);
+        var inline = look.display === 'inline';
+        // What the SVG is placed from: the element itself, or (on phones, where a struck icon isn't
+        // positioned so its tooltip can use the whole row, css/finished.css) the box around it.
+        var box = look.position === 'static' && element.offsetParent || element;
+        var origin = inline && box === element ? element.getClientRects()[0] : box.getBoundingClientRect();
         if (!origin) return;
-        var name = element.id || element.closest('[id]') && element.closest('[id]').id || element.textContent.slice(0, 40);
+        var name = element.id || element.dataset.network || element.closest('[id]') && element.closest('[id]').id || element.textContent.slice(0, 40);
         // What gets one stroke each: an icon's whole box (no text lines to measure, e.g. a font
         // glyph), a struck block's paragraphs (one slash per paragraph), else each line of text.
         var lines = element.classList.contains('ink-strike-box') ? [element.getBoundingClientRect()]
@@ -168,9 +173,15 @@
             svg.style.top = (line.top - origin.top) + 'px';
             svg.style.width = width + 'px';
             svg.style.height = height + 'px';
-            var path = document.createElementNS(SVG, 'path');
-            path.setAttribute('d', squigglePath(width, height, hashSeed(name + ':' + index), element.dataset.squiggle));
-            svg.appendChild(path);
+            // One path per pen stroke, so the attention cursor draws them one after the other. A
+            // cross is two slashes, the first mirrored left to right.
+            var cross = element.dataset.squiggle === 'cross';
+            (cross ? ['a', 'b'] : ['']).forEach(function (stroke) {
+                var path = document.createElementNS(SVG, 'path');
+                path.setAttribute('d', squigglePath(width, height, hashSeed(name + ':' + index + stroke), cross ? 'slash' : element.dataset.squiggle));
+                if (stroke === 'a') path.setAttribute('transform', 'translate(' + width + ' 0) scale(-1 1)');
+                svg.appendChild(path);
+            });
             element.appendChild(svg);
         });
     }
@@ -189,9 +200,9 @@
 
     // Every strike already in the page (batch 4, kept light enough to read through):
     //   single words: a scribble; whole sentences (line edits): one wavering line per line of
-    //   text; struck paragraph blocks: one slash per paragraph.
+    //   text; struck paragraph blocks: one slash per paragraph; struck icons: an X.
     Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike'), function (element) {
-        strike(element, element.closest('ink-edit[kind="line"]') ? 'wobble' : 'scribble');
+        strike(element, element.classList.contains('ink-strike-box') ? 'cross' : element.closest('ink-edit[kind="line"]') ? 'wobble' : 'scribble');
     });
     Array.prototype.forEach.call(document.querySelectorAll('.red-ink del.ink-strike-block'), function (element) { strike(element, 'slash'); });
     if (window.ResizeObserver) new ResizeObserver(redrawAll).observe(document.body);

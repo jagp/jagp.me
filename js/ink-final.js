@@ -35,9 +35,12 @@
     /* The class attribute Publish adds to changed text, or nothing. */
     function changedClass(options) { return options && options.changed ? ' class="ink-changed"' : ''; }
 
-    /* An edit (word or line): the revised text. Publish wraps it in a span so the underline can sit on it. */
+    /* An edit (word or line): the revised text. Publish wraps it in a span so the underline can sit
+       on it. options.link ({ href, className }, from content/revisions.js) makes the words a link. */
     function finalEdit(text, options) {
-        return options && options.changed ? '<span class="ink-changed">' + escapeText(text) + '</span>' : escapeText(text);
+        var html = options && options.changed ? '<span class="ink-changed">' + escapeText(text) + '</span>' : escapeText(text);
+        var link = options && options.link;
+        return link ? '<a class="' + escapeText(link.className) + '" href="' + escapeText(link.href) + '">' + html + '</a>' : html;
     }
 
     /* A choice (the bio, Presently): the chosen draft, one <p> per paragraph. */

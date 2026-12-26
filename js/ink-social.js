@@ -5,10 +5,8 @@
  *     <ink-social id="social">
  *         <div class="btn-group btn-group-justified social-row">
  *             <del class="social-link ink-strike ink-strike-box" data-network="twitter"
- *                  data-disabled-reason="...">...</del>              Jared's edit: Twitter struck out
+ *                  data-disabled-reason="...">...</del>              Jared's edit: a closed account, X'd out
  *             <a class="social-link" href="https://github.com/jagp">...</a>   still live
- *             <ins class="social-link ink-insert-icon" data-network="facebook"
- *                  data-disabled-reason="...">...</ins>               Jared's edit: closed accounts to add
  *             <button class="ink-plus ink-social-plus ink-note">+</button>    the visitor's way in
  *         </div>
  *     </ink-social>
@@ -25,8 +23,9 @@
 (function () {
     'use strict';
 
-    /* The icon library: a letter mark in a rounded square (Instagram and the generic link draw
-       their own shapes). Visitors pick from these; Jared's four closed accounts use them too. */
+    /* The icon library for the visitor's links: a letter mark in a rounded square (YouTube and the
+       generic link draw their own shapes). Jared's closed accounts have solid icons of their own,
+       like the 2014 ones (content/revisions.js "social"). */
     var SOCIAL_LIBRARY = [
         { id: 'mastodon', label: 'Mastodon', mark: 'M' },
         { id: 'bluesky', label: 'Bluesky', mark: 'B' },
@@ -34,16 +33,13 @@
         { id: 'youtube', label: 'YouTube', mark: 'play' },
         { id: 'tiktok', label: 'TikTok', mark: '\u266A' },
         { id: 'twitch', label: 'Twitch', mark: 'Tw' },
-        { id: 'discord', label: 'Discord', mark: 'D' },
         { id: 'reddit', label: 'Reddit', mark: 'r' },
         { id: 'medium', label: 'Medium', mark: 'Me' },
-        { id: 'substack', label: 'Substack', mark: 'S' },
         { id: 'dribbble', label: 'Dribbble', mark: 'Dr' },
         { id: 'behance', label: 'Behance', mark: 'Be' },
         { id: 'facebook', label: 'Facebook', mark: 'f' },
         { id: 'tumblr', label: 'Tumblr', mark: 't' },
         { id: 'klout', label: 'Klout', mark: 'K' },
-        { id: 'instagram', label: 'Instagram', mark: 'camera' },
         { id: 'link', label: 'Other link', mark: 'link' },
     ];
 
@@ -57,7 +53,6 @@
     function iconSvg(id) {
         var mark = libraryIcon(id).mark;
         var inside =
-            mark === 'camera' ? '<circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="22.5" cy="9.5" r="1.6" fill="currentColor"/>' :
             mark === 'play' ? '<path d="M13 10.5v11l9-5.5z" fill="currentColor"/>' :
             mark === 'link' ? '<path d="M12 20l8-8M14 12h6v6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' :
             '<text x="16" y="' + (mark.length > 1 ? 20.5 : 22) + '" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="' +

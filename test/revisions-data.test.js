@@ -10,7 +10,7 @@ const KINDS = ['edit', 'stet', 'choice', 'photo', 'grid', 'tiles', 'social', 'in
 
 test('the data holds every revision on the page, by id', () => {
     assert.deepEqual(Object.keys(revisions).sort(), [
-        'bio', 'future-head', 'future-social', 'future-sub', 'headshot', 'line-2', 'line-3-end', 'line-3-verb',
+        'bio', 'future-head', 'future-hello', 'future-sub', 'headshot', 'line-2', 'line-3-end', 'line-3-verb',
         'now', 'past-noun', 'past-verb', 'presently-sub', 'role-1', 'role-2', 'role-3',
         'since-2014', 'social', 'stet-puzzles', 'work-list', 'work-tiles',
     ]);

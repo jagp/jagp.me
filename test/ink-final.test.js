@@ -74,3 +74,10 @@ for (const [file, call] of [['js/ink-edit.js', 'finalEdit'], ['js/ink-choice.js'
 test('js/ink-social.js no longer builds its own disabled icon', () => {
     assert.doesNotMatch(read('js/ink-social.js'), /function disabledIcon/);
 });
+
+// An edit can carry a link (the last section's "reach out and say hello"): the words are the link's.
+test('finalEdit with a link wraps the text in it, escaped, on both pages', () => {
+    const link = { href: 'mailto:a@b.c', className: 'contact-open' };
+    assert.equal(InkFinal.finalEdit('say <hi>', { link }), '<a class="contact-open" href="mailto:a@b.c">say &lt;hi&gt;</a>');
+    assert.equal(InkFinal.finalEdit('hi', { link, changed: true }), '<a class="contact-open" href="mailto:a@b.c"><span class="ink-changed">hi</span></a>');
+});

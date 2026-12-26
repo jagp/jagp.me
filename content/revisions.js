@@ -7,8 +7,9 @@
  * Edit here, then run `npm run build`; test/pages-fresh.test.js fails until you do.
  *
  * Entry kinds (one per id; the id is the part's id on the revisions page):
- *   edit    { style: 'word'|'line', original: HTML, revised: text, readonly?, bold? }
+ *   edit    { style: 'word'|'line', original: HTML, revised: text, readonly?, bold?, link? }
  *           bold: the 2014 page set these words in bold (the intro's roles)
+ *           link: { href, className }: the revised words become this link once finished
  *   stet    { text }                     a 2014 phrase marked "keep"
  *   choice  { original: HTML, note: text, intent?: [text], options: [{ key, label, saved, paragraphs: [text], default? }] }
  *           intent: Jared's notes on what the section needs, handwritten in the margin until the
@@ -88,7 +89,7 @@ module.exports = {
             kind: "edit",
             style: "line",
             original: "In the future",
-            revised: "I'm excited to see what the future holds"
+            revised: "Excited for the future?"
         },
         "future-sub": {
             kind: "edit",
@@ -96,11 +97,12 @@ module.exports = {
             original: "I'd love to work with you.",
             revised: "especially since it's right around the corner!"
         },
-        "future-social": {               // struck, nothing written in (Jared, 2026-12-21); the space is struck too, so the 2026 line reads "reach out, or"
+        "future-hello": {                // the whole 2014 wording goes, its own link with it; the new words are the link (Jared, 2026-12-21)
             kind: "edit",
             style: "line",
-            original: " on social media",
-            revised: ""
+            original: "feel free to reach out on social media, or <a class=\"contact-open\" href=\"mailto:jared.parmenter@gmail.com\">contact me directly</a>",
+            revised: "reach out and say hello",
+            link: { href: "mailto:jared.parmenter@gmail.com", className: "contact-open" }   // opens the contact form (js/contact-form.js); without JS, an email link
         },
         "stet-puzzles": {                // "keep" spans both, centred below them (Jared, 2026-12-21)
             kind: "stet",
@@ -255,36 +257,25 @@ module.exports = {
                     html: "<a href=\"mailto:jared.parmenter@gmail.com\" target=\"_blank\" class=\"social-link\" onClick=\"javascript:window.open('mailto:jared.parmenter@gmail.com', 'mail');event.preventDefault()\" ><span class=\"icon-mail-alt\"></span><span class=\"sr-only\">Email</span></a>"
                 },
                 {
-                    state: "added",
+                    state: "struck",
                     network: "facebook",
                     name: "Facebook",
                     reason: "Closed 2014, Facebook is bad for you",
-                    glyph: "<svg class=\"social-svg\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-weight=\"700\" font-size=\"16\" fill=\"currentColor\">f</text></svg>",
-                    label: "facebook"
+                    glyph: "<span class=\"icon-facebook\" aria-hidden=\"true\"><svg class=\"social-svg\" viewBox=\"0 0 32 32\" focusable=\"false\"><path fill=\"currentColor\" d=\"M18.7 30V17.3h4.3l.7-5h-5V9.2c0-1.5.4-2.4 2.5-2.4h2.6V2.3C23.3 2.2 21.8 2 20.1 2c-3.9 0-6.6 2.4-6.6 6.7v3.6H9.2v5h4.3V30z\"/></svg></span>"
                 },
                 {
-                    state: "added",
+                    state: "struck",
                     network: "tumblr",
                     name: "Tumblr",
                     reason: "RIP Tumblr 8'(",
-                    glyph: "<svg class=\"social-svg\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-weight=\"700\" font-size=\"16\" fill=\"currentColor\">t</text></svg>",
-                    label: "tumblr"
+                    glyph: "<span class=\"icon-tumblr\" aria-hidden=\"true\"><svg class=\"social-svg\" viewBox=\"0 0 32 32\" focusable=\"false\"><path fill=\"currentColor\" d=\"M13 2v6.8H8.5v5H13v8.7c0 5 3 7.5 7.5 7.5 1.8 0 3.4-.4 4.5-1v-4.9c-1 .6-2 .9-3.1.9-2 0-2.9-1-2.9-3v-8.2h5.5v-5H19V2z\"/></svg></span>"
                 },
                 {
-                    state: "added",
+                    state: "struck",
                     network: "klout",
                     name: "Klout",
                     reason: "revenue <- social rank was the worst",
-                    glyph: "<svg class=\"social-svg\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><text x=\"16\" y=\"22\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-weight=\"700\" font-size=\"16\" fill=\"currentColor\">K</text></svg>",
-                    label: "klout"
-                },
-                {
-                    state: "added",
-                    network: "instagram",
-                    name: "Instagram",
-                    reason: "yawn zzzz",
-                    glyph: "<svg class=\"social-svg\" viewBox=\"0 0 32 32\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"26\" height=\"26\" rx=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><circle cx=\"16\" cy=\"16\" r=\"5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/><circle cx=\"22.5\" cy=\"9.5\" r=\"1.6\" fill=\"currentColor\"/></svg>",
-                    label: "instagram"
+                    glyph: "<span class=\"icon-klout\" aria-hidden=\"true\"><svg class=\"social-svg\" viewBox=\"0 0 32 32\" focusable=\"false\"><path fill=\"currentColor\" d=\"M6.5 3h6v10.8L21.3 3h7L18 15.3 28.8 29h-7.3L12.5 17.3V29h-6z\"/></svg></span>"
                 }
             ]
         },

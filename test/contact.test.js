@@ -61,7 +61,8 @@ test('the Worker is not set up until all three secrets exist', async () => {
 test('the link stays an email link without JS, and both pages load the form', () => {
     for (const page of ['index.html', '2014to2026.html']) {
         const html = read(page);
-        assert.match(html, /<a class="contact-open" href="mailto:[^"]+">contact me directly<\/a>/, page);
+        const words = page === 'index.html' ? 'reach out and say hello' : 'contact me directly';   // finished / the struck 2014 link
+        assert.match(html, new RegExp(`<a class="contact-open" href="mailto:[^"]+">${words}</a>`), page);
         assert.match(html, /<script src="js\/contact-form\.js" defer><\/script>/, page);
     }
 });

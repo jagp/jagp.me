@@ -91,7 +91,7 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 }
 .future p ink-edit ins.ink-insert::before { content: none; }   /* no caret: the insert isn't over its phrase */
 .red-ink .future .ink-stet::after { position: static; display: inline-block; margin-left: .4em; translate: none; }
-/* The heading and subtitle edits (Jared, 2026-12-21: "I'm excited to see what the future holds"
+/* The heading and subtitle edits (Jared, 2026-12-21: "Excited for the future?"
    / "especially since it's right around the corner!"). Above the heading is the social section,
    so there's no room to write over them: each is written in the space to the RIGHT of its struck
    line, centred on it, at handwriting size rather than the heading's, wrapping before the
@@ -112,6 +112,21 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 }
 .future h1 small ink-edit ins.ink-insert { font-size: 1.15em; max-width: min(24em, 48vw); }   /* of the subtitle */
 .future h1 ink-edit ins.ink-insert::before { content: none; }   /* no caret: it's beside its line, not over it */
+/* The paragraph's edit ("reach out and say hello") sits beside its line too, wherever that line has
+   room to its right; on phones it stays under the paragraph (the rules above). */
+@media (min-width: 801px) {
+    .future p ink-edit { position: relative; }
+    .future p ink-edit ins.ink-insert {
+        left: calc(100% + .8em);
+        right: auto;
+        top: 50%;
+        margin-top: 0;
+        translate: 0 -50%;
+        font-size: 1.5em;                        /* about the size of the two notes above it */
+        text-align: left;
+        white-space: nowrap;
+    }
+}
 
 /* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
    box grows upward however many lines it wraps to, ending just above the struck phrase. */
@@ -632,18 +647,18 @@ body.ink-published .intro .text h1 + br + p { margin-top: 0; }
 /* --- <ink-social>: the social row (js/ink-social.js; batch 3 spec, section 13) -------------
    Draft-time rules only; the row's finished look (shared with the 2026 page) is in
    css/finished.css. */
-/* Jared's edits in the draft: the accounts to add are written in red as plain words (no icon
-   yet, no caret), on their own line under the 2014 icons, so the 2014 row keeps its own spacing
-   (Jared, 2026-11-28: "stay centered until fully published and icons appear"). The ::after is the
-   line break between the two lines (order 1: after the 2014 icons, before the words). Publish
-   turns each word into its icon, back in the one row (js/ink-social.js publish). */
+/* A visitor's links in the draft are written in red as plain words (no icon yet, no caret), with
+   the +, on their own line under the icons, so the row keeps its own spacing (Jared, 2026-11-28:
+   "stay centered until fully published and icons appear"). The ::after is the line break between
+   the two lines (order 1: after the icons, before the words). Publish turns each word into its
+   icon, back in the one row (js/ink-social.js publish). */
 .red-ink ins.ink-insert-icon { order: 2; color: var(--ink); text-decoration: none; }
 .red-ink ins.ink-insert-icon > svg { display: none; }
 .red-ink .ink-social-plus { order: 2; }
 .red-ink .social-row::after { content: ""; order: 1; flex-basis: 100%; }
 body.ink-published .social-row::after { content: none; }
 .socialmedia .ink-icon-label { color: var(--ink); font: 400 1.5rem/1 var(--ink-font); }   /* .socialmedia: outranks the 2014 white for every .socialmedia span */
-/* ...and the struck Twitter icon (js/ink-squiggle.js scribbles over its box); its reason is in
+/* Jared's closed accounts: each icon under a red X (js/ink-squiggle.js 'cross'); its reason is in
    its tooltip only. */
 .red-ink del.ink-strike-box { text-decoration: none; }
 /* A visitor's added icon: its remove "x" sits at the top right. */

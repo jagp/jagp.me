@@ -7,6 +7,8 @@
  *         <ins class="ink-insert">a full-stack developer</ins>    layer 2: Jared's edit, the visitor may override it
  *     </ink-edit>
  *   kind      "word" or "line": which length cap and clean-up applies (js/ink-store.js LIMITS)
+ *   data-link-class, data-link-href   once published, the new words are this link (the last section's
+ *             "reach out and say hello"); in the draft they stay an ordinary editable note
  *   readonly  the edit still publishes, but nobody can change it (the subtitle and "Presently")
  *
  * What it does:
@@ -75,7 +77,10 @@
             // The struck 2014 words are a way in too (batch 4): a click there edits the red text.
             // mousedown is held back so the click doesn't first blur the field being started.
             this.original.addEventListener('mousedown', function (event) { event.preventDefault(); });
-            this.original.addEventListener('click', this.startEditing.bind(this));
+            // A live link in the struck words (the 2014 contact link) still works: it isn't a way in.
+            this.original.addEventListener('click', function (event) {
+                if (!event.target.closest('a')) this.startEditing();
+            }.bind(this));
             this.edit.addEventListener('keydown', this.onKeydown.bind(this));
             this.edit.addEventListener('input', this.onInput.bind(this));
             this.edit.addEventListener('blur', this.stopEditing.bind(this));
@@ -130,9 +135,10 @@
             this.stopEditing();
             this.published = true;
             var self = this;
+            var link = this.dataset.linkHref ? { href: this.dataset.linkHref, className: this.dataset.linkClass } : null;
             // The finished text, drawn by the renderer the 2026 page is built with (js/ink-final.js);
             // it escapes the visitor's text, so typed markup stays text.
-            var changed = window.InkFinal.toNodes(window.InkFinal.finalEdit(this.currentText(), { changed: true }))[0];
+            var changed = window.InkFinal.toNodes(window.InkFinal.finalEdit(this.currentText(), { changed: true, link: link }))[0];
             var fadeOut = [{ opacity: 1 }, { opacity: 0 }];
             return Promise.all([
                 play(this.original, fadeOut, FADE_MS, animate),

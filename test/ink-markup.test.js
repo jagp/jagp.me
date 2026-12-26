@@ -12,12 +12,12 @@ const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 /* --- <ink-edit>: one struck 2014 phrase + Jared's red-pen replacement ------------------------ */
 
 // <ink-edit id="role-1" kind="word"> <del class="ink-strike">2014</del> <ins class="ink-insert">Jared</ins> </ink-edit>
-const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( readonly)?>\s*<del class="ink-strike">[^<]+<\/del>\s*<ins class="ink-insert">[^<]*<\/ins>\s*<\/ink-edit>/g)];
+const edits = [...html.matchAll(/<ink-edit id="([^"]+)" kind="(word|line)"( readonly)?[^>]*>\s*<del class="ink-strike">(?:(?!<\/del>)[\s\S])+<\/del>\s*<ins class="ink-insert">[^<]*<\/ins>\s*<\/ink-edit>/g)];
 
 test('the intro, subtitle, Presently and In the future edits are ink-edit parts with one del and one ins', () => {
     assert.deepEqual(edits.map((match) => match[1]),
         ['role-1', 'role-2', 'role-3', 'line-2', 'line-3-verb', 'line-3-end', 'past-verb', 'past-noun',
-            'presently-sub', 'future-head', 'future-sub', 'future-social']);
+            'presently-sub', 'future-head', 'future-sub', 'future-hello']);
 });
 
 // Jared, 2026-11-28: the first two revisions swap (full-stack developer first, AI consultant
@@ -31,7 +31,7 @@ test('the intro roles read front-end -> full-stack developer, then writer -> AI 
 
 test('the Presently subtitle and In the future edits have the right kinds', () => {
     const kinds = Object.fromEntries(edits.map((match) => [match[1], match[2]]));
-    assert.deepEqual([kinds['presently-sub'], kinds['future-head'], kinds['future-sub'], kinds['future-social']], ['line', 'line', 'line', 'line']);
+    assert.deepEqual([kinds['presently-sub'], kinds['future-head'], kinds['future-sub'], kinds['future-hello']], ['line', 'line', 'line', 'line']);
 });
 
 // Batch 4: the whole Presently body is struck and replaced by saved drafts, like the bio.
@@ -63,10 +63,15 @@ test('no draft names a client (clients are described, never named)', () => {
     assert.doesNotMatch(now, /CF Cold Storage|Costas|Sophia|Stephenson/i);
 });
 
-// Jared, 2026-12-21: struck and rewritten, no longer kept; "on social media" is struck with nothing written in.
-test('"I\'d love to work with you." is struck for the new subtitle; "on social media" is struck bare', () => {
-    assert.match(html, /<small><ink-edit id="future-sub" kind="line"><del class="ink-strike">I'd love to work with you\.<\/del><ins class="ink-insert">especially since it's right around the corner!<\/ins><\/ink-edit><\/small>/);
-    assert.match(html, /reach out<ink-edit id="future-social" kind="line"><del class="ink-strike"> on social media<\/del><ins class="ink-insert"><\/ins><\/ink-edit>, or/);
+// Jared, 2026-12-21: "Excited for the future?" / "Please <a>reach out and say hello</a>."
+test('the last section asks "Excited for the future?" and invites a hello, both written over the 2014 lines', () => {
+    assert.match(html, /<ink-edit id="future-head" kind="line"><del class="ink-strike">In the future<\/del><ins class="ink-insert">Excited for the future\?<\/ins><\/ink-edit>/);
+    assert.match(html, /<small><ink-edit id="future-sub" kind="line"><del class="ink-strike">I'd love to work with you\.<\/del>/);
+    // the whole 2014 wording is struck, its own contact link with it, so the page still starts as 2014
+    const hello = (html.match(/<p>Please (<ink-edit id="future-hello"[\s\S]*?<\/ink-edit>)\.<\/p>/) || ['', ''])[1];
+    assert.match(hello, /<del class="ink-strike">feel free to reach out on social media, or <a class="contact-open" href="mailto:[^"]+">contact me directly<\/a><\/del>/);
+    assert.match(hello, /<ins class="ink-insert">reach out and say hello<\/ins>/);
+    assert.match(hello, /data-link-class="contact-open" data-link-href="mailto:[^"]+"/);
 });
 
 test('the Presently placeholder names the drafted wording', () => {
@@ -171,13 +176,21 @@ test('the social row has no note under it: Twitter\'s reason lives only in its t
     assert.match(social, /<del class="social-link ink-strike ink-strike-box" data-network="twitter" data-disabled-reason="[^"]+">/);
 });
 
-// Jared: "the ones in red should just be written labels, words only". The label is real text
-// (not CSS), so the pen can write it one day.
-test('each account Jared adds in red carries a written label', () => {
-    const added = [...social.matchAll(/<ins class="social-link ink-insert-icon" data-network="([a-z]+)"[\s\S]*?<\/ins>/g)];
-    assert.equal(added.length, 4);
-    for (const [markup, network] of added) {
-        assert.match(markup, new RegExp(`<span class="ink-icon-label" aria-hidden="true">${network}</span>`), network);
+// Jared, 2026-12-21: Facebook, Tumblr and Klout are icons in the row from the start, then
+// everything but GitHub, LinkedIn and Email is X'd out when the cursor gets there.
+test('every account but GitHub, LinkedIn and Email is an icon under an X', () => {
+    const struck = [...social.matchAll(/<del class="social-link ink-strike ink-strike-box" data-network="([a-z]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(struck, ['twitter', 'facebook', 'tumblr', 'klout']);
+    assert.equal((social.match(/<a [^>]*class="social-link"/g) || []).length, 3);
+    assert.doesNotMatch(social, /<ins |instagram/);
+});
+
+test('the new icons are solid glyphs like the 2014 ones, not letters in outlined boxes', () => {
+    for (const network of ['facebook', 'tumblr', 'klout']) {
+        const icon = social.match(new RegExp(`data-network="${network}"[\\s\\S]*?</del>`))[0];
+        assert.match(icon, new RegExp(`<span class="icon-${network}" aria-hidden="true"><svg class="social-svg"`), network);
+        assert.match(icon, /<path fill="currentColor"/, network);
+        assert.doesNotMatch(icon, /<rect|<text|stroke=/, network);
     }
 });
 

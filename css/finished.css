@@ -16,6 +16,7 @@
 .socialmedia .social-link { position: relative; display: inline-flex; align-items: center; justify-content: center; margin: 0; text-decoration: none; }
 .socialmedia .social-link > span[class^="icon-"] { margin: 0; }
 .social-svg { width: 2rem; height: 2rem; }
+.social-link > span > .social-svg { display: block; }     /* Facebook, Tumblr, Klout: solid marks drawn to sit beside the 2014 font icons */
 
 /* A disabled account: greyed, and its reason shows on hover or keyboard focus. */
 /* .socialmedia prefix: outranks the 2014 `.socialmedia span:hover { color: blue }`, so a disabled

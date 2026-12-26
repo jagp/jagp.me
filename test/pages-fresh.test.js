@@ -17,6 +17,11 @@ for (const [page, { file }] of Object.entries(build.PAGES)) {
     });
 }
 
+test('the 2026 home page ends on Jared\'s invitation, the whole ask a link to the contact form', () => {
+    assert.match(read('index.html'), /<h1>Excited for the future\? <small>/);
+    assert.match(read('index.html'), /<p>Please <a class="contact-open" href="mailto:[^"]+">reach out and say hello<\/a>\.<\/p>/);
+});
+
 test('the 2026 home page carries no placeholder and no editor markup', () => {
     const home = read('index.html');
     assert.doesNotMatch(home, /\(\.\.\.\)|PLACEHOLDER|Coming in the next revision|still in the works/);

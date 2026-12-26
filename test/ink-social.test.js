@@ -10,7 +10,6 @@ const REASONS = {
     twitter: 'Closed 2017 when I broke free from the politics rage machine',
     klout: 'revenue &lt;- social rank was the worst',
     tumblr: "RIP Tumblr 8'(",
-    instagram: 'yawn zzzz',
 };
 const html = read('2014to2026.html').replace(/<!--[\s\S]*?-->/g, '');
 const row = (html.match(/<ink-social id="social">[\s\S]*?<\/ink-social>/) || [''])[0];
@@ -21,6 +20,11 @@ test('the icon library offers about a dozen networks plus a generic link, each w
     assert.ok(social.SOCIAL_LIBRARY.length >= 12);
     assert.ok(social.SOCIAL_LIBRARY.some((icon) => icon.id === 'link'));
     for (const icon of social.SOCIAL_LIBRARY) assert.ok(icon.id && icon.label);
+});
+
+test('Instagram, Substack and Discord are not offered (Jared, 2026-12-21)', () => {
+    const ids = social.SOCIAL_LIBRARY.map((icon) => icon.id);
+    for (const gone of ['instagram', 'substack', 'discord']) assert.ok(!ids.includes(gone), gone);
 });
 
 test('iconSvg falls back to the generic link for an unknown icon', () => {
@@ -51,9 +55,10 @@ test('the old "correction pending (Twitter bird, old LinkedIn URL)" note is reso
 });
 
 test('the 2014 archive gains the four closed accounts, disabled, and keeps Twitter live', () => {
+    const reasons = { ...REASONS, instagram: 'yawn zzzz' };          // the frozen archive keeps its fourth
     for (const network of ['facebook', 'tumblr', 'klout', 'instagram']) {
         const tag = (archiveRow.match(new RegExp(`<span[^>]*data-network="${network}"[^>]*>`)) || [''])[0];
-        assert.ok(tag.includes(`data-disabled-reason="${REASONS[network]}"`), `${network}: ${tag}`);
+        assert.ok(tag.includes(`data-disabled-reason="${reasons[network]}"`), `${network}: ${tag}`);
         assert.ok(tag.includes('aria-disabled="true"'), `${network} is not marked aria-disabled`);
     }
     assert.match(archiveRow, /<a href="http:\/\/twitter\.com\/jared_parmenter"/);

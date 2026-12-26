@@ -201,7 +201,8 @@
         var walker = document.createTreeWalker(region, NodeFilter.SHOW_TEXT, {
             acceptNode: function (node) {
                 var parent = node.parentElement;
-                if (parent.closest('ins, a, button, script, summary, .ink-note, .ink-list-box, .ink-checks')) return NodeFilter.FILTER_REJECT;
+                if (parent.closest('ins, button, script, summary, .ink-note, .ink-list-box, .ink-checks')) return NodeFilter.FILTER_REJECT;
+                if (parent.closest('a') && !parent.closest('ink-edit > del')) return NodeFilter.FILTER_REJECT;   // links are skipped, unless struck with their line
                 if (parent.closest('details:not([open])')) return NodeFilter.FILTER_REJECT;   // a closed section still reports boxes for its hidden text
                 return shown(parent) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
             },

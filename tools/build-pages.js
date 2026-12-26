@@ -49,7 +49,8 @@ function figure(tile, draft) {
 function renderDraft(id, entry, data) {
     switch (entry.kind) {
     case 'edit':
-        return '<ink-edit id="' + id + '" kind="' + entry.style + '"' + (entry.readonly ? ' readonly' : '') + '><del class="ink-strike">' +
+        return '<ink-edit id="' + id + '" kind="' + entry.style + '"' + (entry.readonly ? ' readonly' : '') +
+            (entry.link ? ' data-link-class="' + esc(entry.link.className) + '" data-link-href="' + esc(entry.link.href) + '"' : '') + '><del class="ink-strike">' +
             entry.original + '</del><ins class="ink-insert">' + esc(entry.revised) + '</ins></ink-edit>';
     case 'stet':
         return '<span class="ink-stet">' + esc(entry.text) + '</span>';
@@ -98,7 +99,8 @@ function renderFinal(id, entry, data) {
     var chosen = function (options) { return options.filter(function (option) { return option.default; })[0]; };
     switch (entry.kind) {
     case 'edit':
-        return entry.bold ? '<strong>' + InkFinal.finalEdit(entry.revised) + '</strong>' : InkFinal.finalEdit(entry.revised);
+        var text = InkFinal.finalEdit(entry.revised, { link: entry.link });
+        return entry.bold ? '<strong>' + text + '</strong>' : text;
     case 'stet':
         return esc(entry.text);
     case 'choice':
