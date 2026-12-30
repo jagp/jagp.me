@@ -132,7 +132,8 @@
        coordinates so it scrolls with the text; then re-aim the pointer (4). */
     function moveCursor(rect, sizeFrom) {
         cursor.style.fontSize = getComputedStyle(sizeFrom).fontSize;
-        cursor.style.left = (rect.right + window.scrollX + 2) + 'px';
+        var edge = document.documentElement.clientWidth - cursor.offsetWidth;                     // past it, a phone widens the page to fit
+        cursor.style.left = (Math.min(rect.right + 2, edge) + window.scrollX) + 'px';
         cursor.style.top = (rect.top + window.scrollY) + 'px';
         cursor.style.height = rect.height + 'px';
         aimPointer();
