@@ -6,7 +6,7 @@
 
 - Three versions of the site, chosen on arrival or with the slider: the 2014 original at /2014/, "Collaborative Revision" at /2014to2026, and the refreshed 2026 home page
 - Collaborative Revision: a red pen marks up the 2014 page as you read, and visitors can make their own edits, pick drafts, a photo, projects and social links, then press Publish; edits stay in the visitor's own browser
-- 15 newer projects in the work grid, plus open-source repositories from GitHub
+- Newer projects in the work grid: five on the home page, with more, plus GitHub repositories, to pick from in Collaborative Revision
 - A contact form, with a plain email link when it can't send
 - A "Since 2014" section
 
