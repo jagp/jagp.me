@@ -70,3 +70,13 @@ test('the link stays an email link without JS, and both pages load the form', ()
 test('the Worker source is never served as a site file', () => {
     assert.match(read('.assetsignore'), /^worker\r?$/m);
 });
+
+// The page and the Worker have to agree on the address, and a failure that isn't the visitor's
+// to fix has to leave them a way to write anyway.
+test('the form posts to the address the Worker answers, and offers the email link when it fails', () => {
+    const form = read('js/contact-form.js');
+    const address = form.match(/fetch\('([^']+)'/)[1];
+    assert.ok(read('worker/index.js').includes(`url.pathname === '${address}'`), address);
+    assert.match(form, /couldn\\u2019t be sent just now\.', mailto\)/);
+    assert.match(form, /are you offline\?\)\.', mailto\)/);
+});
