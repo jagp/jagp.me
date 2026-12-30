@@ -61,13 +61,13 @@ site; the revisions experience is the one with its own address. `?2014to2026` is
   used (the OS costume on arrival is what read as malware). A modal `<dialog>`, centered, with a
   short heading and three large options, each with its name, one line of what you'll see, and the
   slider stop it matches:
-  - **Wayback Machine** (2014): "Exactly as I left it in 2014... the least informative."
+  - **Wayback Machine** (2014): "Exactly as I left it in 2014... ***the least informative.***"
   - **Collaborative Revision** (the pen): "An offbeat exercise capturing the anxiety-provoking need to
     "rebrand" yourself on the web, constantly. ***The most fun.***"
     Jared, 2026-11-28: keep the name "Collaborative", but visitors' edits are never sent anywhere,
     and no copy may suggest they will be (they stay in the visitor's own browser, as today).
   - **Refreshed for 2026** (2026): "The one you're probably looking for. Just the facts, no confusing
-    creativity. NO FUN."
+    creativity. ***NO FUN.***"
   (Jared's wording, 2026-12-30. The open mode's option no longer says "you are here".)
 
   Heading (Claude's call): "How would you like to see jagp.me?"

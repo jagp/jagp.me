@@ -10,9 +10,9 @@ const { CHOOSER_COPY, chooserSeen, markChooserSeen, modeHref } = require('../js/
 test('the chooser asks how to see the site, with the three modes in order (Jared\'s copy)', () => {
     assert.equal(CHOOSER_COPY.heading, 'How would you like to see jagp.me?');
     assert.deepEqual(CHOOSER_COPY.options.map((option) => [option.mode, option.name, option.line, option.emphasis]), [
-        ['2014', 'Wayback Machine', 'Exactly as I left it in 2014... the least informative.', undefined],
+        ['2014', 'Wayback Machine', 'Exactly as I left it in 2014...', 'the least informative.'],
         ['revisions', 'Collaborative Revision', 'An offbeat exercise capturing the anxiety-provoking need to "rebrand" yourself on the web, constantly.', 'The most fun.'],
-        ['2026', 'Refreshed for 2026', 'The one you\'re probably looking for. Just the facts, no confusing creativity. NO\u00A0FUN.', undefined],
+        ['2026', 'Refreshed for 2026', 'The one you\'re probably looking for. Just the facts, no confusing creativity.', 'NO\u00A0FUN.'],
     ]);
 });
 
@@ -23,7 +23,7 @@ test('no option is labelled "you are here"', () => {
 
 // Jared, 2026-11-28: keep the name "Collaborative", but never suggest edits are sent anywhere.
 test('no wording suggests a visitor\'s edits are sent anywhere', () => {
-    const words = [CHOOSER_COPY.heading, ...CHOOSER_COPY.options.flatMap((option) => [option.name, option.line, option.emphasis || ''])].join(' ');
+    const words = [CHOOSER_COPY.heading, ...CHOOSER_COPY.options.flatMap((option) => [option.name, option.line, option.emphasis])].join(' ');
     assert.doesNotMatch(words, /send|share|submit|saved for|Jared will|reach me/i);
 });
 
