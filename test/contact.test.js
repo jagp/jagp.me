@@ -86,14 +86,15 @@ test('the form posts to the address the Worker answers, and offers the email lin
  * become a form that always failed. Runs the page's script with a stand-in server and clicks the
  * link: true if the click was left alone, so the browser follows the email link. */
 async function linkStaysEmail(answer) {
-    let click;
+    let click, taken = false;
     vm.runInNewContext(read('js/contact-form.js'), {
         window: {}, Promise,
         fetch: answer,
-        document: { addEventListener: (type, listener) => { click = listener; }, createElement: () => { throw new Error('form opened'); } },
+        document: { addEventListener: (type, listener) => { click = listener; }, createElement: () => { throw new Error('stop here: the form is being built'); } },
     });
     await new Promise((resolve) => setImmediate(resolve));         // let the answer arrive
-    try { click?.({ target: { closest: () => ({ href: 'mailto:x' }) }, preventDefault() {} }); return true; } catch (error) { return false; }
+    try { click?.({ target: { closest: () => ({ href: 'mailto:x' }) }, preventDefault() { taken = true; } }); } catch (error) { /* the form, being built */ }
+    return !taken;
 }
 test('the email link becomes the form only once the server says it can send', async () => {
     const says = (body) => async () => ({ ok: true, json: async () => body });

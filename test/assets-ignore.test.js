@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { read } = require('./helpers');
+const { read, exists } = require('./helpers');
 
 const entries = read('.assetsignore').split(/\r?\n/)
     .map((line) => line.trim())
@@ -20,7 +20,8 @@ test('.assetsignore keeps repo internals out of the public site', () => {
 });
 
 test('.assetsignore never excludes the files the page loads', () => {
-    const served = ['index.html', '2014to2026.html', '2014', 'css', 'js', 'min', 'img', 'fonts', 'bower_components'];
+    const served = ['index.html', '2014to2026.html', '2014', 'css', 'js', 'min', 'img', 'font', 'bower_components'];
+    assert.deepEqual(served.filter((name) => !exists(name)), [], 'this list names something that is not in the repo');
     const blocked = served.filter((name) => entries.includes(name) || entries.includes(`${name}/`));
     assert.deepEqual(blocked, [], `.assetsignore would stop these from deploying: ${blocked.join(', ')}`);
 });
