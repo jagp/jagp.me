@@ -11,7 +11,7 @@ const entries = read('.assetsignore').split(/\r?\n/)
 
 // .git broke the build (its packfiles exceed the 25 MiB per-asset limit). The rest are
 // local tooling, session notes and secrets-adjacent state that must never be public.
-const MUST_STAY_PRIVATE = ['.git', '.wrangler', '.claude', '.remember', '.notes', 'node_modules',
+const MUST_STAY_PRIVATE = ['.git', '.wrangler', '.claude', '.remember', '.notes', 'node_modules', '.dev.vars', 'docs',
     'wrangler.jsonc', 'test'];
 
 test('.assetsignore keeps repo internals out of the public site', () => {
@@ -20,7 +20,7 @@ test('.assetsignore keeps repo internals out of the public site', () => {
 });
 
 test('.assetsignore never excludes the files the page loads', () => {
-    const served = ['index.html', 'css', 'js', 'min', 'img', 'fonts', 'bower_components'];
+    const served = ['index.html', '2014to2026.html', '2014', 'css', 'js', 'min', 'img', 'fonts', 'bower_components'];
     const blocked = served.filter((name) => entries.includes(name) || entries.includes(`${name}/`));
     assert.deepEqual(blocked, [], `.assetsignore would stop these from deploying: ${blocked.join(', ')}`);
 });
