@@ -53,7 +53,7 @@ test('with any secret missing the answer is 503 and nothing is sent', async () =
 
 test('the wrong method, type or body is refused and nothing is sent', async () => {
     const refused = [
-        [405, { method: 'GET', type: null }],
+        [405, { method: 'PUT' }],
         [415, { type: 'text/plain' }],
         [400, { body: '{not json' }],
         [400, { body: 'null' }],
@@ -74,4 +74,13 @@ test('when Resend refuses, the visitor gets a plain sentence, not Resend\'s own 
     const answer = await ask('/api/contact', { resend: () => new Response('API key re_123 is invalid', { status: 401 }) });
     assert.equal(answer.status, 502);
     assert.doesNotMatch(answer.text, /re_123|invalid/);
+});
+
+// js/contact-form.js asks this first: the form only replaces the email link where it can send.
+test('GET /api/contact says whether the form can send, and nothing about why', async () => {
+    const asking = { method: 'GET', type: null };
+    const ready = await ask('/api/contact', asking);
+    assert.deepEqual([ready.status, JSON.parse(ready.text), ready.sent, ready.cache], [200, { ready: true }, 0, 'no-store']);
+    const notYet = await ask('/api/contact', { ...asking, env: { ...SECRETS, CONTACT_TO: undefined } });
+    assert.deepEqual([notYet.status, JSON.parse(notYet.text)], [200, { ready: false }]);
 });

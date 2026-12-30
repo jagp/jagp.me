@@ -4,6 +4,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const vm = require('node:vm');
 const { read } = require('./helpers');
 
 const load = () => import('../worker/contact.js');
@@ -75,8 +76,29 @@ test('the Worker source is never served as a site file', () => {
 // to fix has to leave them a way to write anyway.
 test('the form posts to the address the Worker answers, and offers the email link when it fails', () => {
     const form = read('js/contact-form.js');
-    const address = form.match(/fetch\('([^']+)'/)[1];
+    const address = form.match(/ADDRESS = '([^']+)'/)[1];
     assert.ok(read('worker/index.js').includes(`url.pathname === '${address}'`), address);
     assert.match(form, /couldn\\u2019t be sent just now\.', mailto\)/);
     assert.match(form, /are you offline\?\)\.', mailto\)/);
+});
+
+/* Release 1.4.0's review: production had none of the form's secrets, so a working email link had
+ * become a form that always failed. Runs the page's script with a stand-in server and clicks the
+ * link: true if the click was left alone, so the browser follows the email link. */
+async function linkStaysEmail(answer) {
+    let click;
+    vm.runInNewContext(read('js/contact-form.js'), {
+        window: {}, Promise,
+        fetch: answer,
+        document: { addEventListener: (type, listener) => { click = listener; }, createElement: () => { throw new Error('form opened'); } },
+    });
+    await new Promise((resolve) => setImmediate(resolve));         // let the answer arrive
+    try { click?.({ target: { closest: () => ({ href: 'mailto:x' }) }, preventDefault() {} }); return true; } catch (error) { return false; }
+}
+test('the email link becomes the form only once the server says it can send', async () => {
+    const says = (body) => async () => ({ ok: true, json: async () => body });
+    assert.equal(await linkStaysEmail(says({ ready: true })), false);
+    assert.equal(await linkStaysEmail(says({ ready: false })), true);
+    assert.equal(await linkStaysEmail(async () => ({ ok: false, json: async () => { throw new Error('a 404 page'); } })), true);
+    assert.equal(await linkStaysEmail(async () => { throw new Error('offline'); }), true);
 });

@@ -1,6 +1,8 @@
 /* The contact form: "contact me directly" opens a small window with a real form (both pages).
  *
- * Without JS the link is what it always was, an email link (mailto:). With JS:
+ * Without JS the link is what it always was, an email link (mailto:). It also stays one until the
+ * server says it can send (GET /api/contact, worker/index.js), so a form that can't work never
+ * replaces a link that does. Once it says so:
  *   1. a click on a.contact-open opens a modal <dialog>: Name, Email, Message, Send / Cancel.
  *      A hidden "website" field is a honeypot for bots (worker/contact.js)
  *   2. Send checks the fields in the browser first (the browser's own required / type=email
@@ -16,6 +18,7 @@
 (function () {
     'use strict';
 
+    var ADDRESS = '/api/contact';                                   // worker/index.js answers here
     var dialog, form, status, sendButton, opener, submissionId;
 
     function newId() {
@@ -109,7 +112,7 @@
         ['name', 'email', 'message', 'website'].forEach(function (name) { data[name] = form.elements[name].value; });
         status.hidden = true;
         lock(true);
-        fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+        fetch(ADDRESS, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
             .then(function (response) {
                 return response.json().catch(function () { return {}; }).then(function (body) { return { status: response.status, body: body }; });
             })
@@ -138,7 +141,7 @@
     }
 
     /* 1, 3. Open it from the link; a sent form starts fresh next time. */
-    document.addEventListener('click', function (event) {
+    function openFromLink(event) {
         var link = event.target.closest && event.target.closest('a.contact-open');
         if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey) return;
         event.preventDefault();
@@ -150,5 +153,12 @@
         submissionId = newId();
         dialog.showModal();
         form.elements.name.focus();
-    });
+    }
+
+    /* Ask whether the form can send, and only then take over the link. Any other answer (not set up,
+       offline, the local server's 404 page) leaves the email link alone. */
+    fetch(ADDRESS)
+        .then(function (response) { return response.json(); })
+        .then(function (answer) { if (answer.ready) document.addEventListener('click', openFromLink); })
+        .catch(function () { /* stays an email link */ });
 }());
