@@ -118,6 +118,7 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 @media (max-width: 800px) {
     .red-ink .future h1 ink-edit ins.ink-insert {
         position: static;
+        inset: auto;                             /* js/ink-pen.js makes it relative while it's written: no leftover offsets then */
         display: block;
         translate: none;
         width: auto;
