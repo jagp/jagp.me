@@ -1,0 +1,787 @@
+/* The draft editor (Revisions page only; the 2014 archive never loads it).
+ * Spec: docs/superpowers/specs/2026-11-22-revisions-editor-design.md.
+ * Builds on the red-ink layer (css/red-ink.css): --ink and --ink-font come from body.red-ink,
+ * and <del class="ink-strike"> / <ins class="ink-insert"> keep their pen-slash and caret styles.
+ *
+ * Page states:
+ *   draft (default)      2014 text with Jared's red-pen edits on top
+ *   body.ink-published    set by js/ink-publish.js when Publish finishes: no red ink left */
+
+/* --- <ink-edit>: the editable red text (js/ink-edit.js) ------------------------------------ */
+
+ink-edit ins.ink-insert[tabindex] { cursor: text; }
+ink-edit:not([readonly]) del.ink-strike { cursor: text; }     /* the struck words open the edit too (js/ink-edit.js) */
+
+/* The Presently subtitle is struck whole, so its insert can't follow the struck words (the
+   heading pattern in css/red-ink.css) without running off the column at mid widths. It's written
+   above the subtitle line instead, right-aligned inside the column, beside the short heading. */
+.present h1 small { position: relative; }
+.present h1 ink-edit { position: static; }
+.present h1 ink-edit ins.ink-insert {
+    left: auto;
+    right: 0;
+    bottom: 100%;
+    translate: none;
+    width: max-content;
+    max-width: min(20em, 90%);
+    white-space: normal;
+    text-align: right;
+}
+.present h1 ink-edit ins.ink-insert::before { left: auto; right: .5em; top: 85%; }   /* the caret, pointing down at the subtitle */
+.red-ink ink-choice del.ink-strike-block { cursor: pointer; } /* ...and a struck block opens its drafts (js/ink-choice.js) */
+ink-edit ins.ink-insert[tabindex]:hover { text-decoration: underline dotted; }
+ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* --- The intro: a manuscript double-spaced for editing ---------------------------------
+   red-ink.css writes an insert right AFTER its struck word, sized for headings. In the intro the
+   edits are whole phrases in body text, so instead each one is centered ABOVE its own struck
+   phrase (ink-edit is the positioning box), and the lines get room between them for the
+   handwriting, the way a manuscript is double-spaced for an editor. The 2014 text itself never
+   moves when an edit appears or changes. The role words keep the 2014 bold. (The intro is the one
+   place the spacing opens up: the 2014 page left that vertical space unused anyway, Jared's call.) */
+.intro .text p { margin: 0 0 2.4em; line-height: 1.5; }
+.intro .text h1 + br + p { margin-top: 2.4em; }   /* room above the first edited line too */
+.intro ink-edit { position: relative; }
+.intro ink-edit[id^="role-"] { font-weight: bold; }
+.intro ink-edit ins.ink-insert {
+    left: 50%;
+    bottom: 100%;
+    translate: -50% -.1em;
+    font-size: 1em;
+    text-align: center;
+    white-space: normal;                         /* short edits stay on one line (max-content); a */
+    width: max-content;                          /* visitor's long one wraps at the column width, */
+    max-width: min(30em, 90vw);                  /* growing UPWARD from its bottom anchor */
+}
+.intro ink-edit ins.ink-insert::before {          /* the caret: under the insert, pointing at the line */
+    left: 50%;
+    top: 70%;
+    translate: -50% 0;
+}
+
+/* Phones (batch 3 adds the viewport tag, so the intro really is ~375px wide there): neighbouring
+   inserts would collide sideways, so each wraps into a narrow column that grows upward instead. */
+@media (max-width: 600px) {
+    .intro ink-edit ins.ink-insert { max-width: 7.5em; font-size: .9em; line-height: 1.05; }
+    .intro .text p { margin-bottom: 3.2em; }
+}
+
+/* --- In the future: the edit squeezed into the space that's already there -------------------
+   Batch 4: revisions never move the 2014 text (pen on paper). There's no gap between the
+   subtitle and the paragraph to write in, so:
+     - the paragraph's edit goes in the section's padding UNDER the paragraph, placed from the
+       paragraph itself (not the struck phrase, which can wrap anywhere), right-aligned, small
+     - the subtitle's "keep" is written just after the subtitle, on its own line's spare room,
+       instead of hanging below it into the paragraph */
+.future p:has(ink-edit) { position: relative; }
+.future p ink-edit { position: static; }
+.future p ink-edit ins.ink-insert {
+    left: auto;
+    right: 0;
+    top: 100%;
+    bottom: auto;
+    margin-top: .25em;
+    translate: none;
+    width: max-content;
+    max-width: 65%;
+    font-size: .9em;
+    line-height: 1.1;
+    text-align: right;
+    white-space: normal;
+}
+.future p ink-edit ins.ink-insert::before { content: none; }   /* no caret: the insert isn't over its phrase */
+.red-ink .future .ink-stet::after { position: static; display: inline-block; margin-left: .4em; translate: none; }
+/* The heading and subtitle edits (Jared, 2026-12-22: "How can I help you?"
+   / "Don't let tomorrow's tools leave your team behind."). Above the heading is the social section,
+   so there's no room to write over them: each is written in the space to the RIGHT of its struck
+   line, centred on it, at handwriting size rather than the heading's, wrapping before the
+   screen's edge. */
+.future h1 ink-edit { position: relative; }
+.future h1 ink-edit ins.ink-insert {
+    left: calc(100% + .6em);
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    translate: 0 -50%;
+    width: max-content;
+    max-width: min(24em, 52vw);
+    font-size: .55em;                            /* of the heading: about the size of the other notes */
+    line-height: 1.1;
+    text-align: left;
+    white-space: normal;
+}
+.future h1 small ink-edit ins.ink-insert { font-size: 1.15em; max-width: min(24em, 48vw); }   /* of the subtitle */
+.future h1 ink-edit ins.ink-insert::before { content: none; }   /* no caret: it's beside its line, not over it */
+/* The paragraph's edit ("reach out and say hello") sits beside its line too, wherever that line has
+   room to its right; on phones it stays under the paragraph (the rules above). */
+@media (min-width: 801px) {
+    .future p ink-edit { position: relative; }
+    .future p ink-edit ins.ink-insert {
+        left: calc(100% + .8em);
+        right: auto;
+        top: 50%;
+        margin-top: 0;
+        translate: 0 -50%;
+        font-size: 1.5em;                        /* about the size of the two notes above it */
+        text-align: left;
+        white-space: nowrap;
+    }
+}
+
+/* Long edits ("line"): wrap instead of running off the page. Anchored by its bottom edge, the
+   box grows upward however many lines it wraps to, ending just above the struck phrase. */
+ink-edit[kind="line"] ins.ink-insert {
+    white-space: normal;
+    width: max-content;
+    max-width: min(20em, 80vw);
+    font-size: .9em;
+}
+
+/* While a visitor types, the insert stays exactly where it is (batch 3 spec, section 9): editing
+   only adds decoration, never layout (test/ink-markup.test.js checks this rule). The faint paper
+   behind it keeps the words readable where a long edit wraps up over the line above. */
+ink-edit.ink-editing ins.ink-insert {
+    outline: 1px dashed var(--ink);
+    outline-offset: 3px;
+    background: rgb(255 255 255 / .85);
+    z-index: 2;
+}
+
+/* --- The "keep" mark (stet) on a word that survives the edit ---------------------------- */
+
+.red-ink .ink-stet {
+    position: relative;
+    text-decoration: underline double var(--ink);
+    text-underline-offset: .2em;
+}
+.red-ink .ink-stet::after {                     /* handwritten "keep" under the double underline */
+    content: "keep";
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% .35em;
+    rotate: -6deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 400;
+    font-size: .85em;
+    line-height: 1;
+}
+
+/* --- After Publish ----------------------------------------------------------------------- */
+
+/* Text Publish changed: a faint wavy underline, like a word processor marking changed text.
+   Off by default, so the published page reads clean; the bar's "What's changed?" toggle
+   (js/ink-publish.js finish, body.ink-show-changes) turns it on (Jared, 2026-12-21). */
+body.ink-show-changes .ink-changed {
+    text-decoration: underline wavy rgba(255, 75, 75, .8);
+    text-decoration-thickness: 1px;
+    text-underline-offset: .25em;
+}
+body.ink-show-changes h1 > ink-edit > .ink-changed { text-underline-offset: .08em; }   /* tight, or it runs through the subtitle right below */
+/* What changed without being words: the photo, the closed accounts, the added work, the new
+   section. A dashed red line around each (an outline, so nothing moves). */
+body.ink-show-changes .ink-photo-published img,
+body.ink-show-changes .social-link.is-disabled,
+body.ink-show-changes .work-grid figure[data-ink-tile] img { outline: 2px dashed rgba(255, 75, 75, .9); outline-offset: 4px; }
+body.ink-show-changes .revision-inserted { outline: 2px dashed rgba(255, 75, 75, .9); outline-offset: -8px; }
+
+/* The ink left over when a section publishes: notes, the "keep", the + marks, the work list and its
+   line, the name's double check. It fades as the section's parts start (js/ink-publish.js
+   .ink-clearing, CLEAR_MS), then goes for good (.ink-cleared); body.ink-published catches anything
+   outside a section at the end. */
+.ink-clearing .ink-note,
+.ink-clearing .ink-checks,
+.ink-clearing .ink-stet::after { opacity: 0; transition: opacity .2s ease-out; }
+.ink-clearing .ink-stet { text-decoration-color: transparent; transition: text-decoration-color .2s ease-out; }
+body.ink-published .ink-stet,
+.ink-cleared .ink-stet { text-decoration: none; }
+body.ink-published .ink-stet::after,
+.ink-cleared .ink-stet::after { content: none; }
+body.ink-published .ink-note,
+.ink-cleared .ink-note { display: none; }
+body.ink-published .revision-caret,
+.ink-cleared .revision-caret { display: none; }
+
+/* --- <ink-choice>: the bio (js/ink-choice.js) ------------------------------------------- */
+
+/* Sized like the 2014 paragraphs (css/portfolio.css .banner p: 55%, 80% under 1000px, full
+   width under 600px): the container takes that width and its paragraphs fill it, so the pen
+   stroke spans the passage and the note sits at the passage's right edge, not the section's.
+   The panel is laid over the struck block. */
+.past ink-choice, .present ink-choice { display: block; position: relative; width: 55%; }
+.past ink-choice p, .present ink-choice p { width: auto; }
+@media screen and (max-width: 1000px) { .past ink-choice, .present ink-choice { width: 80%; } }
+@media screen and (max-width: 600px)  { .past ink-choice, .present ink-choice { width: auto; } }
+
+/* The draft the visitor chose (js/ink-choice.js renderCurrent), in red handwriting. Wide screens:
+   in the empty right margin beside the struck paragraphs (the 2014 text keeps its 55% column, so
+   nothing moves). Narrower: just below the struck block, the one place the page grows, because
+   there is no margin to write in. It goes on Publish with the other notes. */
+.red-ink .ink-choice-current {
+    cursor: pointer;                             /* a click opens the drafts window (js/ink-choice.js) */
+    margin-top: .6rem;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-size: 1.5rem;                           /* Jared, 2026-12-21: larger (was 1.15rem) */
+    line-height: 1.3;
+}
+.red-ink .ink-choice-current p { margin: 0 0 .5em; color: inherit; }   /* not the 2014 section text colour (css/portfolio.css) */
+@media screen and (min-width: 1001px) {
+    .red-ink .ink-choice-current {
+        position: absolute;
+        top: 0;
+        left: calc(100% + 2.5rem);
+        width: calc(80% - 3rem);                 /* the 45% margin, in this 55% column's terms, less the gaps */
+        margin-top: 0;
+    }
+}
+
+/* The 2014 paragraphs, deleted as a block: one light zig-zag squiggle through every line
+   (js/ink-squiggle.js draws them; the block is their positioning box). */
+.red-ink del.ink-strike-block {
+    display: block;
+    position: relative;
+    text-decoration: none;
+}
+.red-ink del.ink-strike-block .ink-squiggle path { stroke-width: 1.5px; }
+
+/* Jared's margin note, handwritten just below the block's right edge with an arrow back up into it. */
+.red-ink ins.ink-note {
+    display: block;
+    width: max-content;
+    margin: 0 0 -.4em auto;
+    rotate: -3deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 400;
+    font-size: 1.35em;
+    text-decoration: none;
+    cursor: pointer;
+}
+.red-ink ins.ink-note::after { content: " \2196"; }   /* arrow pointing up-left, back at the struck passage above (Jared, 2026-12-21) */
+.red-ink ins.ink-note:hover { text-decoration: underline dotted; }
+.red-ink ins.ink-note:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The "Saved drafts" window (js/ink-choice.js): the shared OS frame (css/ink-window.css), shown in
+   place over the struck block (absolutely positioned inside <ink-choice>, so nothing shifts).
+   A mail-client list of drafts (bold saved time, grey snippet), then the plain-text area. */
+.ink-choice-panel[open] {
+    position: absolute;
+    inset: 1.6em -1em auto -1em;
+    width: auto;
+    margin: 0;
+    z-index: 5;
+}
+.ink-choice-panel .ink-window-body { padding: 0; }
+.ink-choice-drafts { display: flex; flex-direction: column; border-bottom: 1px solid #e3e3e3; }
+.ink-choice-draft {
+    display: flex;
+    gap: .75em;
+    align-items: baseline;
+    padding: .45em .9em;
+    border: 0;
+    border-bottom: 1px solid #f0f0f0;
+    background: none;
+    color: #1f1f1f;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.ink-choice-draft:last-child { border-bottom: 0; }
+.ink-choice-draft strong { flex: none; min-width: 8.5em; font-weight: 600; }
+.ink-window .ink-choice-draft span { flex: 1; color: #6b6b6b; overflow: hidden; text-overflow: ellipsis; }
+.ink-choice-draft:hover { background: #f2f6fc; }
+.ink-choice-draft[aria-pressed="true"] { background: #e3edfb; box-shadow: inset 3px 0 0 #2f6fd1; }
+.ink-choice-area {
+    min-height: 8em;
+    padding: .75em .9em;
+    color: #333;
+    white-space: pre-wrap;                     /* the visitor's line breaks show as typed */
+    outline: none;
+    cursor: text;
+}
+.ink-choice-area:focus-visible { box-shadow: inset 0 -2px 0 #2f6fd1; }
+
+/* --- <ink-photo>: the headshot (js/ink-photo.js) ---------------------------------------- */
+
+/* Fills the 2014 .headshot box (css/portfolio.css sets its height; the img's max-height: 100%
+   needs a parent with that height), and is the positioning box for the X. */
+.headshot ink-photo { display: inline-block; position: relative; height: 100%; cursor: pointer; }
+.headshot ink-photo:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 50%; }
+
+/* The red X: two rough pen strokes corner to corner, an SVG drawn by js/ink-photo.js with
+   js/ink-squiggle.js's wobble, so the strokes waver like a real pen. */
+.red-ink ink-photo .ink-photo-x {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    overflow: visible;
+    pointer-events: none;
+    color: var(--ink);
+}
+.ink-photo-x path { fill: none; stroke: currentColor; stroke-width: 5px; stroke-linecap: round; }
+/* Jared's note beside the X: "<-- Needs current headshot", handwritten up and to the right of the photo, its
+   arrow pointing back at it (part of ink-photo, so a click on it opens the picker too). The arrow
+   is real text, so the pen (js/ink-pen.js) writes it too. Gone on Publish with the other notes. */
+.red-ink .ink-photo-note {
+    position: absolute;
+    left: 100%;
+    top: 4%;
+    margin-left: .6rem;
+    color: var(--ink);
+    font: 400 1.7rem/1 var(--ink-font);
+    white-space: nowrap;
+    rotate: -8deg;
+}
+/* Narrow screens: "<-- Needs current headshot" on one line runs about 420px right of the page's
+   centre, past the edge below ~860px, so there it goes smaller and wraps beside the photo. */
+@media (max-width: 860px) {
+    .red-ink .ink-photo-note { top: 8%; margin-left: .2rem; width: 4.5em; font-size: 1.2rem; white-space: normal; }
+}
+ink-photo.ink-photo-published { cursor: auto; }
+ink-photo.ink-photo-published .ink-photo-x { display: none; }
+
+/* The "choose a file" window: the shared OS frame (css/ink-window.css), filled like a file
+   dialog: a folder path, a grid of thumbnails, the picked file's name beside Open / Cancel. */
+.ink-picker .ink-window-body { padding: 0; }
+.ink-picker-path { padding: .45rem .9rem; border-bottom: 1px solid #e0e0e0; color: #555; font-size: .85rem; }
+.ink-picker-files {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+    gap: .5rem;
+    padding: .9rem;
+    max-height: 50vh;
+    overflow: auto;
+}
+.ink-picker-file {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    padding: .5rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: none;
+    font-size: .8rem;
+    overflow-wrap: anywhere;                   /* wraps at the hyphens first, mid-word only if it must */
+}
+.ink-picker-file img { width: 5rem; height: 5rem; object-fit: cover; border-radius: 3px; }
+.ink-picker-file:hover { background: #eef4fb; }
+.ink-picker-file[aria-pressed="true"] { background: #dcebfb; border-color: #8ab4e6; }
+.ink-picker-name { flex: 1; color: #555; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+
+/* --- <ink-grid>: the work-to-add list and the + marks (js/ink-grid.js) -------------------- */
+
+ink-grid { display: block; position: relative; margin: 0 15px 1.5rem; }   /* 15px: the Bootstrap gutter */
+
+/* Jared's list: handwritten, pinned top right like a margin note. */
+.ink-list-title,
+.ink-list {
+    width: max-content;
+    max-width: 100%;
+    margin-left: auto;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 400;
+}
+.ink-list-title { margin-bottom: .2rem; font-size: 1.6rem; text-decoration: underline; rotate: -2deg; }
+.ink-list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .1rem 1.1rem;
+    max-width: 36rem;
+    padding: 0;
+    list-style: none;
+    font-size: 1.25rem;
+    line-height: 1.3;
+}
+.ink-list li { display: inline-flex; align-items: center; gap: .15rem; }
+.ink-list-remove {
+    padding: 0 .2rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    line-height: 1;
+    opacity: .45;
+}
+.ink-list-remove:hover,
+.ink-list-remove:focus-visible { opacity: 1; }
+
+/* The + marks: one centered above each of the grid's columns. js/ink-grid.js draws a pen arrow
+   from each mark to the list (.ink-arrows below); the buttons carry "Add work". */
+.ink-plus-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1rem; }
+.ink-plus-cell { position: relative; display: flex; justify-content: center; }
+.ink-plus {
+    width: 3rem;
+    height: 3rem;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-size: 3.6rem;
+    font-weight: 400;
+    line-height: 1;
+    rotate: 4deg;
+}
+.ink-plus:hover { scale: 1.12; }
+.ink-plus:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+ink-grid:not(:defined) .ink-plus { pointer-events: none; }   /* without JS the marks are just ink */
+
+/* --- Where the list sits (js/ink-grid.js listPlacement; batch 3 spec, section 5) -------------
+   js/ink-grid.js sets on the section:
+     data-ink-list   margin | squeeze | below      data-ink-cols   1 | 2 | 3
+     --ink-list-w    the list column's width       --ink-list-left its left edge, from the container's
+     --ink-grid-pad  extra right padding that narrows the grid so the list fits beside it */
+.work-grid .container { position: relative; transition: padding-right .6s cubic-bezier(.16, 1, .3, 1); }   /* eases over when the list arrives (js/ink-grid.js place) */
+.work-grid[data-ink-list="margin"] .ink-list-box,
+.work-grid[data-ink-list="squeeze"] .ink-list-box {
+    position: absolute;
+    top: var(--ink-list-top, 0);                 /* the first grid row's top (js/ink-grid.js place) */
+    left: var(--ink-list-left);
+    width: var(--ink-list-w);
+    z-index: 1;
+}
+.work-grid[data-ink-list="squeeze"] .container { padding-right: calc(15px + var(--ink-grid-pad)); }
+.work-grid[data-ink-list] .ink-list-title,
+.work-grid[data-ink-list] .ink-list { margin-left: 0; max-width: none; }
+.work-grid[data-ink-list] .ink-list-title { font-size: clamp(20px, 1.6vw, 28px); margin-top: 0; line-height: 1; }
+.work-grid[data-ink-list] .ink-list { flex-direction: column; align-items: flex-start; font-size: clamp(16px, 1.25vw, 22px); }
+.work-grid[data-ink-list="below"] .ink-list-box { margin-top: 1.5rem; }
+.work-grid[data-ink-list="below"] .ink-list { flex-direction: row; justify-content: flex-start; width: auto; }   /* wrap to the phone's width, not one long line */
+
+/* The grid's columns follow the room left beside the list (1-3 tiles of at least 280px), and so
+   do the + marks above them. */
+.work-grid[data-ink-cols="1"] .row > figure { width: 100%; }
+.work-grid[data-ink-cols="2"] .row > figure { width: 50%; }
+.work-grid[data-ink-cols="3"] .row > figure { width: 33.3333%; }
+.work-grid[data-ink-cols="1"] .ink-plus-row { grid-template-columns: 1fr; }
+.work-grid[data-ink-cols="2"] .ink-plus-row { grid-template-columns: repeat(2, 1fr); }
+.work-grid[data-ink-cols="1"] .ink-plus-cell:nth-child(n+2),
+.work-grid[data-ink-cols="2"] .ink-plus-cell:nth-child(n+3) { display: none; }
+
+/* The pen arrows from the + marks to the list: one SVG over the whole container. */
+.ink-arrows { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; color: var(--ink); }
+.ink-arrows path { fill: none; stroke: currentColor; stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.ink-arrows .ink-arrow-shaft { stroke-dasharray: 6 5; }
+
+/* The project picker (js/ink-grid.js buildMenu): the shared OS frame (css/ink-window.css), titled
+   "Add to the grid", then a dialog's usual top: a prominent heading naming the slot ("Choose a
+   project for position 2") over a smaller line of help, then a gallery of the grid's own
+   squares, three across like the grid (two, then one, on narrower screens):
+       [ artwork, as on the grid ]
+         Title                Details    the pop-up's heading; Details opens the description and links
+         2026-10                         a picked one: greyed, "Selected" over its artwork
+   The whole square is the pick button; hover and focus lift its artwork to full strength, as
+   the grid does. Projects already on the grid are greyed and inert. Names are regular weight
+   (Jared, 2026-11-28: the bold looked "very weird"). */
+/* .ink-window.: outranks the frame's own width (css/ink-window.css loads after this file). */
+.ink-window.ink-work-picker { width: min(64rem, 94vw); }
+.ink-work-picker .ink-window-body { padding: 0; max-height: min(72vh, 44rem); overflow: auto; background: #f4f4f4; }
+.ink-work-header { padding: 1.1rem 1rem .9rem; border-bottom: 1px solid #e3e3e3; background: #fff; }
+.ink-work-heading { margin: 0 0 .3rem; color: #1f1f1f; font: 600 1.4rem/1.25 system-ui, sans-serif; letter-spacing: -.01em; text-transform: none; }
+.ink-work-intro { margin: 0; max-width: 60ch; color: #5f5f5f; font-size: .85rem; line-height: 1.45; }
+.ink-work-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    padding: 1rem;
+}
+@media (max-width: 760px) { .ink-work-items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .ink-work-items { grid-template-columns: 1fr; } }
+.ink-work-card { position: relative; display: flex; flex-direction: column; min-width: 0; container-type: inline-size; }
+.ink-work-pick {
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #1f1f1f;
+    font: inherit;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;                          /* the 2014 stylesheet capitalises every button */
+    cursor: pointer;
+}
+/* The artwork: the grid tile's own picture (or a repo's drawn card), framed as the grid frames it.
+   Every square gets the same box (the thumbnails' 1200 x 624), so a picture of another shape
+   fills it instead of shifting its row; the repo card's grid margin is cancelled here
+   (.ink-work-picker: outranks css/ink-repos.css, which loads later). */
+.ink-work-art { position: relative; display: block; aspect-ratio: 1200 / 624; overflow: hidden; }   /* overflow: the ratio wins over a taller picture's own height */
+.ink-work-art img { display: block; box-sizing: border-box; width: 100%; height: 100%; object-fit: cover; object-position: top; border: 4px solid #555; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
+.ink-work-picker .ink-work-art .repo-thumb { box-sizing: border-box; height: 100%; aspect-ratio: auto; margin-top: 0; opacity: .85; transition: border-color .25s ease-out, opacity .25s ease-out; }
+.ink-work-pick:hover .ink-work-art img,
+.ink-work-pick:hover .ink-work-art .repo-thumb,
+.ink-work-pick:focus-visible .ink-work-art img,
+.ink-work-pick:focus-visible .ink-work-art .repo-thumb { opacity: 1; border-color: #1295ff; }
+.ink-work-pick:focus-visible { outline: 2px solid #1295ff; outline-offset: 3px; }
+.ink-work-title { margin-top: .35rem; padding-right: 4.5rem; font-size: .95rem; line-height: 1.25; overflow-wrap: anywhere; }   /* room for Details */
+.ink-work-meta { color: #5f5f5f; font-size: .78rem; font-variant-numeric: tabular-nums; }
+.ink-work-card.is-listed .ink-work-pick { cursor: default; color: #6b6b6b; }
+.ink-work-card.is-listed .ink-work-art > * { filter: grayscale(1); opacity: .45; }   /* the picture only: the label below stays crisp */
+.ink-work-card.is-listed .ink-work-art::after {  /* "Selected", over the middle of the artwork */
+    content: "Selected";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: .35rem .9rem;
+    border-radius: 999px;
+    background: rgba(31, 31, 31, .82);
+    color: #fff;
+    font: 600 .85rem/1 system-ui, sans-serif;
+    letter-spacing: .02em;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+}
+.ink-work-card.is-listed .ink-work-pick:hover .ink-work-art img,
+.ink-work-card.is-listed .ink-work-pick:hover .ink-work-art .repo-thumb { border-color: #555; opacity: .85; }
+/* "Details": on the title's line, right-aligned. The title sits just under the artwork, whose
+   height is 624/1200 of the card's width (100cqi, the card being a size container), so the
+   button is placed from that. It opens the project's description and links below the square. */
+.ink-work-details {
+    position: absolute;
+    top: calc(100cqi * 624 / 1200 + .35rem);
+    right: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #2f6fd1;
+    font: 400 .82rem/1.5 system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;                          /* the 2014 stylesheet capitalises every button */
+    cursor: pointer;
+}
+.ink-work-details:hover,
+.ink-work-details[aria-expanded="true"] { text-decoration: underline; }
+.ink-work-details:focus-visible { outline: 2px solid #1295ff; outline-offset: 2px; }
+.ink-work-more { margin-top: .3rem; font-size: .82rem; }
+.ink-work-more p { margin: .35rem 0 0; color: #4a4a4a; line-height: 1.45; }
+.ink-work-links { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.ink-work-links a { color: #2f6fd1; }
+
+/* --- <ink-publish>: the Publish bar (js/ink-publish.js) -------------------------------------
+
+   Modelled on the publish controls of writing tools (Notion, Medium, WordPress): a quiet status,
+   a plain text link for the secondary action, and ONE solid button that carries all the weight.
+     draft:      ( * Unsaved draft    Reset    [ Publish ] )   the glow breathes on Publish only
+     published:  ( v Published  What's changed?  [ Meet me! ] )
+   Fixed to the bottom right, clear of the navbar toggle; under Bootstrap's modals (1040+). */
+ink-publish {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: .45rem .5rem .45rem 1rem;
+    border: 1px solid rgba(0, 0, 0, .12);
+    border-radius: 999px;
+    background: #fff;
+    color: #555;
+    font-family: system-ui, sans-serif;
+    font-size: .9rem;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .18), 0 1px 3px rgba(0, 0, 0, .1);
+}
+ink-publish:not(:defined) { display: none; }      /* without JS there is nothing to publish with */
+
+/* The status: grey text after a dot (amber while unsaved, green with a check once published). */
+.ink-publish-status { display: inline-flex; align-items: center; gap: .45rem; white-space: nowrap; }
+.ink-publish-status::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #e0a100; }
+.ink-publish-done .ink-publish-status::before { content: "\2713"; width: auto; height: auto; background: none; color: #1a7f37; font-weight: 700; }
+
+/* Reset, and the "What's changed?" toggle that takes its place once published: unadorned text,
+   underlined only on hover. The toggle, while on, is ink red with the same wavy underline as the
+   text it marks, so it reads as the key to those marks. */
+.ink-publish-reset,
+.ink-publish-changes { color: #555; text-decoration: none; }
+.ink-publish-reset:hover,
+.ink-publish-reset:focus-visible,
+.ink-publish-changes:hover,
+.ink-publish-changes:focus-visible { color: #1f1f1f; text-decoration: underline; }
+.ink-publish-changes { padding: 0; border: 0; background: none; font: inherit; letter-spacing: normal; text-transform: none; white-space: nowrap; cursor: pointer; }   /* text-transform: the 2014 stylesheet capitalises every button */
+.ink-publish-changes[aria-pressed="true"] { color: var(--ink); text-decoration: underline wavy rgba(255, 75, 75, .7); text-underline-offset: .25em; }
+
+/* Publish, and the call to action it becomes: one solid ink-red button. */
+.ink-publish-run,
+.ink-cta {
+    display: inline-flex;
+    align-items: center;
+    padding: .55rem 1.35rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font: 600 1rem system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(208, 28, 28, .45);
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.ink-publish-run:hover,
+.ink-cta:hover { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(208, 28, 28, .55); color: #fff; text-decoration: none; }
+.ink-publish-run:active { transform: translateY(1px); }
+.ink-publish-run:focus-visible,
+.ink-cta:focus-visible { outline: 2px solid #fff; outline-offset: -4px; box-shadow: 0 0 0 3px var(--ink); }
+.ink-publish-run[disabled] { cursor: progress; opacity: .85; }
+
+/* Publish itself (not the call to action it becomes) is the biggest thing in the bar, so nobody
+   misses where the edits go (Jared, 2026-11-23: "way more attention-grabbing. Definitely bigger"). */
+ink-publish .ink-publish-run { padding: .8rem 2.4rem; font-size: 1.4rem; font-weight: 700; letter-spacing: .02em; }
+@media (max-width: 420px) {                       /* phones: still the biggest, but the bar fits the screen */
+    ink-publish .ink-publish-run { padding: .7rem 1.5rem; font-size: 1.2rem; }
+}
+
+/* Two motions, so the eye finds it; both still for visitors who ask for less motion:
+     breathe: a slow glow, always
+     nudge:   every 7 seconds, a quick wiggle and swell, like a hand tapping the button.
+              It uses the separate rotate/scale properties, so it never fights hover's transform. */
+@media (prefers-reduced-motion: no-preference) {
+    .ink-publish-run:not([disabled]) { animation: ink-publish-breathe 2.4s ease-in-out infinite, ink-publish-nudge 7s ease-in-out 3s infinite; }
+}
+@keyframes ink-publish-breathe {
+    50% { box-shadow: 0 4px 26px rgba(208, 28, 28, .8), 0 0 0 4px rgba(208, 28, 28, .12); }
+}
+@keyframes ink-publish-nudge {
+    0%, 86%, 100% { rotate: 0deg; scale: 1; }
+    88% { rotate: -4deg; scale: 1.08; }
+    91% { rotate: 4deg; scale: 1.08; }
+    94% { rotate: -3deg; scale: 1.06; }
+    97% { rotate: 2deg; scale: 1.03; }
+}
+
+/* Once the intro is published there is no handwriting left in it, so its editing room closes up: the lines
+   ease back to the 2014 spacing as the last beat of Publish (instantly for reduced motion). */
+body.ink-published .intro .text p,
+.intro.ink-cleared .text p { margin: 0 0 10px; }
+body.ink-published .intro .text h1 + br + p,
+.intro.ink-cleared .text h1 + br + p { margin-top: 0; }
+@media (prefers-reduced-motion: no-preference) {
+    .intro .text p { transition: margin .6s ease-in-out; }
+}
+
+/* --- <ink-social>: the social row (js/ink-social.js; batch 3 spec, section 13) -------------
+   Draft-time rules only; the row's finished look (shared with the 2026 page) is in
+   css/finished.css. */
+/* A visitor's links in the draft are written in red as plain words (no icon yet, no caret), with
+   the +, on their own line under the icons, so the row keeps its own spacing (Jared, 2026-11-28:
+   "stay centered until fully published and icons appear"). The ::after is the line break between
+   the two lines (order 1: after the icons, before the words). Publish turns each word into its
+   icon, back in the one row (js/ink-social.js publish). */
+.red-ink ins.ink-insert-icon { order: 2; color: var(--ink); text-decoration: none; }
+.red-ink ins.ink-insert-icon > svg { display: none; }
+.red-ink .ink-social-plus { order: 2; }
+.red-ink .social-row::after { content: ""; order: 1; flex-basis: 100%; }
+body.ink-published .social-row::after,
+.ink-cleared .social-row::after { content: none; }
+.socialmedia .ink-icon-label { color: var(--ink); font: 400 1.5rem/1 var(--ink-font); }   /* .socialmedia: outranks the 2014 white for every .socialmedia span */
+/* Jared's closed accounts: each icon under a red X (js/ink-squiggle.js 'cross'); its reason is in
+   its tooltip only. */
+.red-ink del.ink-strike-box { text-decoration: none; }
+/* A visitor's added icon: its remove "x" sits at the top right. */
+.ink-insert-icon .ink-list-remove { position: absolute; top: -.6rem; right: -.9rem; font-size: 1.1rem; }
+.ink-social-plus { width: 2.5rem; height: 2.5rem; font-size: 2.6rem; }
+
+/* The "Add a link" window: an icon grid, the URL, and "Display disabled" + its reason box. */
+.ink-social-picker { width: min(32rem, 94vw); }
+.ink-social-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.75rem, 1fr)); gap: .35rem; margin-bottom: .9rem; }
+.ink-social-icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .2rem;
+    padding: .4rem .2rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: none;
+    color: #333;
+    font-size: .72rem;
+}
+.ink-social-icon .social-svg { width: 1.6rem; height: 1.6rem; }
+.ink-social-icon:hover { background: #eef4fb; }
+.ink-social-icon[aria-checked="true"] { background: #dcebfb; border-color: #8ab4e6; }
+.ink-social-field { display: flex; align-items: center; gap: .6rem; margin: 0 0 .6rem; font-weight: 400; }
+.ink-social-field input { flex: 1; }
+.ink-social-picker input[type="url"],
+.ink-social-picker input[type="text"] { padding: .3rem .5rem; border: 1px solid #b5b5b5; border-radius: 4px; color: #1f1f1f; font: inherit; }
+.ink-social-disabled { display: flex; align-items: center; gap: .75rem; }
+.ink-social-disabled label { margin: 0; font-weight: 400; white-space: nowrap; }
+.ink-social-disabled input[type="text"] { flex: 1; min-width: 0; }
+.ink-social-disabled input[type="text"]:disabled { background: #f3f3f3; }
+.ink-social-error { min-height: 1.2em; margin: .5rem 0 0; color: #c42b1c; font-size: .85rem; }
+
+/* --- Presence: "You are currently editing this document" (src/page.html header) --------------
+
+   Modelled on Notion's top bar: a small stack of overlapping avatars for the people in the
+   document (Jared's photo, then "You"), each ringed in white so the overlap reads, then a quiet
+   line saying what you're doing. Jared, 2026-12-21: a white pill hanging just below the header
+   bar, attached to it (inside it, so it slides in and out with the bar on scroll), its right edge
+   lined up with the Publish bar's far below, and moving a little to catch the eye:
+     drop in:  it slides down into place once, as the page settles
+     live:     a soft ring keeps spreading from "You", like a presence dot
+   Publish drops it: nobody is editing then. Reduced motion: still. */
+.ink-presence {
+    position: absolute;                          /* in the fixed header: it moves with the bar */
+    right: 1.5rem;                               /* the header spans the screen: the Publish bar's right edge */
+    top: calc(100% + .6rem);                     /* just below the bar */
+    transition: translate 1s, opacity 1s;        /* the header's own slide (css/portfolio.css header: transition 1s) */
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    margin: 0;
+    padding: .3rem .85rem .3rem .35rem;
+    border: 1px solid rgba(0, 0, 0, .08);
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, .14), 0 1px 3px rgba(0, 0, 0, .08);
+    color: #4a4a4a;
+    font: 400 .85rem/1 system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;                        /* the navbar uppercases everything in it */
+    white-space: nowrap;
+    pointer-events: none;                        /* it says something; it never blocks a click on the text below */
+}
+.ink-presence-people { display: flex; }
+.ink-presence-avatar {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px #fff;                  /* the white ring between overlapping faces */
+    object-fit: cover;
+}
+.ink-presence-avatar + .ink-presence-avatar { margin-left: -.45rem; }
+.ink-presence-you {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    background: #1295ff;                         /* the site's accent blue: the visitor */
+    color: #fff;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .02em;
+}
+@media (prefers-reduced-motion: no-preference) {
+    .ink-presence { animation: ink-presence-drop .6s cubic-bezier(.16, 1, .3, 1) .8s backwards; }
+    .ink-presence-you::after {                   /* the live ring */
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        box-shadow: 0 0 0 0 rgba(18, 149, 255, .55);
+        animation: ink-presence-live 2.4s ease-out 1.6s infinite;
+    }
+}
+@keyframes ink-presence-drop { from { opacity: 0; translate: 0 -.9rem; } }
+@keyframes ink-presence-live { to { box-shadow: 0 0 0 .55rem rgba(18, 149, 255, 0); } }
+/* While the bar is slid up out of sight (no .shower yet, css/portfolio.css), the pill hanging
+   below it would still show: it goes up the rest of the way, and fades, in step with the bar. */
+header:not(.shower):not(.edition-arrived) .ink-presence { translate: 0 calc(-100% - 1rem); opacity: 0; }
+@media (max-width: 767px) { .ink-presence { top: calc(100% + 3rem); } }   /* phones: below the mode toggle, which hangs under the bar there */
+@media (max-width: 767px) { header:not(.shower):not(.edition-arrived) .ink-presence { translate: 0 calc(-100% - 3.5rem); } }
+body:is(.ink-publishing, .ink-published) .ink-presence { display: none; }

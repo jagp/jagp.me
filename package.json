@@ -3,6 +3,7 @@
   "private": true,
   "description": "jagp.me, the 2014 portfolio site. The version lives in VERSION; this file only exists to run the tests.",
   "scripts": {
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "build": "node tools/build-pages.js"
   }
 }

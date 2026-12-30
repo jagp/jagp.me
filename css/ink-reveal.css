@@ -1,0 +1,139 @@
+/* The attention cursor's reveal (js/ink-reveal.js): every red mark on the page, top to bottom.
+ *
+ * html.ink-reveal is set by an inline script in <head> before the page paints (so the marks never
+ * flash up and vanish), and only when the visitor hasn't asked for reduced motion. Without it,
+ * or without JS, every mark is simply there, as before.
+ *
+ * Classes js/ink-reveal.js adds as the cursor gets there (never taken away):
+ *   .ink-struck    on a part: its pen strokes (strike squiggles, the photo's X, the work list's
+ *                  line) are visible; the script draws them on with a stroke-dash animation
+ *   .ink-written   on a piece of handwriting (an insert, a note, a draft, a +, the work list,
+ *                  the "Since 2014" caret): visible; the pen (js/ink-pen.js) writes it in
+ *   .ink-revealed  on a stet: its double underline and "keep" are visible */
+
+/* Hidden until the cursor arrives. visibility (not display), so nothing reflows: the 2014 text
+   keeps its exact layout whether a mark is showing or not. The + row itself stays (its marks are
+   hidden one by one), since each + is written in turn; so does the work list, whose projects are
+   written one by one. Once the reveal is done (html.ink-reveal-done) nothing is hidden, so a
+   mark made afterwards (a project added to the list) shows at once. */
+.ink-reveal:not(.ink-reveal-done) .red-ink :is(ink-edit, ink-choice, ink-social):not(.ink-struck) .ink-squiggle,
+.ink-reveal:not(.ink-reveal-done) .red-ink ink-photo:not(.ink-struck) .ink-photo-x,
+.ink-reveal:not(.ink-reveal-done) .red-ink :is(ins.ink-insert, ins.ink-insert-icon, .ink-note):not(.ink-written):not(.ink-plus-row),
+.ink-reveal:not(.ink-reveal-done) .red-ink .ink-plus:not(.ink-written),
+.ink-reveal:not(.ink-reveal-done) .red-ink .ink-list > li:not(.ink-written),
+.ink-reveal:not(.ink-reveal-done) .red-ink details.revision-insert > summary:not(.ink-written) { visibility: hidden; }
+.ink-reveal:not(.ink-reveal-done) .red-ink .ink-stet:not(.ink-revealed) { text-decoration-color: transparent; }
+.ink-reveal:not(.ink-reveal-done) .red-ink .ink-stet:not(.ink-revealed)::after { visibility: hidden; }
+
+/* The pen (js/ink-pen.js): while a note is being written its real letters are invisible (the
+   caret ^ and the arrow, made by ::before, stay), and the pen's strokes are drawn in an SVG laid
+   over the note, inside it so it tilts with it. !important: the notes set their colour in many
+   rules of differing weight (css/red-ink.css, css/ink-editor.css); this must win over all of them. */
+.ink-pen-writing,
+.ink-pen-writing * { color: transparent !important; }   /* and what's inside it: a work-list item's x waits for its name */
+.ink-pen-writing::before { color: var(--ink); }
+svg.ink-pen {                                     /* svg.: outranks Bootstrap's svg:not(:root) { overflow: hidden } */
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+.ink-pen path { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+
+/* The stet's "keep" while the pen writes it: a real copy of .ink-stet::after (css/ink-editor.css),
+   same place and size, standing in for it (js/ink-reveal.js writeKeep). */
+.red-ink .ink-stet-keep {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    translate: -50% .35em;
+    rotate: -6deg;
+    color: var(--ink);
+    font-family: var(--ink-font);
+    font-weight: 400;
+    font-size: .85em;
+    line-height: 1;
+    white-space: nowrap;
+}
+.red-ink .ink-stet-writing::after { display: none; }   /* not visibility: the stand-in takes its place, so no room is held twice */
+.red-ink .future .ink-stet-keep { position: static; display: inline-block; margin-left: .4em; translate: none; }   /* the future stet's "keep" sits inline (css/ink-editor.css) */
+
+/* The double check after Jared's name (js/ink-reveal.js addChecks): two small red ticks, like
+   "read" receipts. position: absolute with no offsets keeps it where the name ends without
+   taking room, so the centred heading never moves. Hidden until drawn; gone on Publish. */
+.red-ink .intro .ink-checks {
+    position: absolute;
+    margin-left: .3em;
+    translate: 0 .3em;
+    line-height: 0;
+}
+.red-ink .intro .ink-checks svg { width: 1.1em; height: .6em; overflow: visible; }
+.red-ink .intro .ink-checks path { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.red-ink .intro .ink-checks:not(.ink-struck) { visibility: hidden; }
+body.ink-published .ink-checks,
+.ink-cleared .ink-checks { display: none; }
+/* On a narrow screen the name can fill the line, leaving the checks a few pixels past the edge:
+   clip them there rather than let them add a sideways scroll to the whole page. clip, not hidden,
+   so the intro doesn't become a scroll box of its own. The name is made the checks' containing
+   block (position: relative, which moves nothing): an absolutely placed box is only clipped by
+   ancestors inside its containing block, and otherwise that would be the page itself. */
+.red-ink .intro { overflow-x: clip; }
+.red-ink .intro h1 small { position: relative; }
+
+/* The cursor's selection (js/ink-reveal.js select): the OS's own selection colours, so it looks
+   like someone really selected the words. A highlight, not the page's selection, which stays
+   the visitor's. */
+::highlight(ink-select) { background-color: Highlight; color: HighlightText; }
+
+/* The cursor: a terminal's block cursor, sitting just after the word it has read. It glides
+   from word to word (the transition) and blinks only while it waits: for the visitor to
+   scroll, or once it has read everything. */
+.ink-reveal-cursor {
+    position: absolute;
+    z-index: 900;                                 /* over the page, under the Publish bar (1000) */
+    width: .55em;
+    background: #2b2b2b;
+    pointer-events: none;
+    transition: left 90ms linear, top 90ms linear, height 90ms linear;
+}
+.ink-reveal-cursor.is-waiting { animation: ink-reveal-blink 1s steps(1) infinite; }
+.ink-reveal-cursor.is-done { animation: ink-reveal-blink 1s steps(1) 4, ink-reveal-fade .6s ease-out 4s forwards; }
+@keyframes ink-reveal-blink { 50% { opacity: 0; } }
+@keyframes ink-reveal-fade { to { opacity: 0; } }
+
+/* "Content is being edited" (js/ink-reveal.js aimPointer): shown while the cursor is off screen,
+   pinned to the edge it's beyond, centred: under the header when the edit is above, near the
+   bottom when it's below. An ink-red pill, so it reads as part of the editing, with a drawn
+   arrow that nudges the way to go. A click scrolls to the cursor. */
+.ink-reveal-pointer {
+    position: fixed;
+    left: 50%;
+    z-index: 950;                                 /* over the cursor (900), under the Publish bar (1000) */
+    translate: -50% 0;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink, #d01c1c);
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(208, 28, 28, .35), 0 1px 3px rgba(0, 0, 0, .15);
+    font: 600 .9rem/1 system-ui, sans-serif;
+    letter-spacing: normal;
+    text-transform: none;                         /* the 2014 stylesheet capitalises every button */
+    cursor: pointer;
+}
+.ink-reveal-pointer[hidden] { display: none; }
+.ink-reveal-pointer[data-direction="up"] { top: calc(56px + .75rem); }
+.ink-reveal-pointer[data-direction="down"] { bottom: 1.5rem; }
+.ink-reveal-pointer:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+.ink-reveal-pointer svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ink-reveal-pointer[data-direction="up"] svg { rotate: 180deg; }
+@media (prefers-reduced-motion: no-preference) {
+    .ink-reveal-pointer svg { animation: ink-reveal-nudge 1.2s ease-in-out infinite; }
+}
+@keyframes ink-reveal-nudge { 50% { translate: 0 .2rem; } }   /* along the arrow: down, or (turned) up */
