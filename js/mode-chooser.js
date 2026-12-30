@@ -21,13 +21,15 @@
 
     var MODES_CHOSEN_KEY = 'jagp-modes-chosen';                    // = js/mode-toggle.js MODES_CHOSEN_KEY
 
-    // Jared's copy (2026-11-28). The stop is the slider's label for the mode (the pencil for revisions).
+    // Jared's copy (2026-12-30). The stop is the slider's label for the mode (the pencil for revisions);
+    // emphasis, when an option has one, is the closing words shown in bold italics after its line.
+    // \u00A0 is a space that never breaks across lines, so "NO FUN." stays together.
     var CHOOSER_COPY = {
         heading: 'How would you like to see jagp.me?',
         options: [
-            { mode: '2014', name: 'Wayback Machine', line: 'My site exactly as I left it in 2014.', stop: '2014' },
-            { mode: 'revisions', name: 'Collaborative Revision', line: 'Watch me revise my 2014 site, and try your own edits.', stop: '\u270E' },
-            { mode: '2026', name: 'Refreshed for 2026', line: 'Portfolio site refreshed for 2026. No history (or fun.)', stop: '2026' },
+            { mode: '2014', name: 'Wayback Machine', line: 'Exactly as I left it in 2014... the least informative.', stop: '2014' },
+            { mode: 'revisions', name: 'Collaborative Revision', line: 'An offbeat exercise capturing the anxiety-provoking need to "rebrand" yourself on the web, constantly.', emphasis: 'The most fun.', stop: '\u270E' },
+            { mode: '2026', name: 'Refreshed for 2026', line: 'The one you\'re probably looking for. Just the facts, no confusing creativity. NO\u00A0FUN.', stop: '2026' },
         ],
     };
 
@@ -82,6 +84,11 @@
         var line = document.createElement('span');
         line.className = 'mode-chooser-line';
         line.textContent = option.line;
+        if (option.emphasis) {                                     // the closing words, set apart by a space
+            var emphasis = document.createElement('em');
+            emphasis.textContent = option.emphasis;
+            line.append(' ', emphasis);
+        }
         button.append(stop, name, line);
         button.addEventListener('click', function () {             // 3.
             markChooserSeen(storage);

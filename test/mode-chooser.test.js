@@ -9,16 +9,21 @@ const { CHOOSER_COPY, chooserSeen, markChooserSeen, modeHref } = require('../js/
 
 test('the chooser asks how to see the site, with the three modes in order (Jared\'s copy)', () => {
     assert.equal(CHOOSER_COPY.heading, 'How would you like to see jagp.me?');
-    assert.deepEqual(CHOOSER_COPY.options.map((option) => [option.mode, option.name, option.line]), [
-        ['2014', 'Wayback Machine', 'My site exactly as I left it in 2014.'],
-        ['revisions', 'Collaborative Revision', 'Watch me revise my 2014 site, and try your own edits.'],
-        ['2026', 'Refreshed for 2026', 'Portfolio site refreshed for 2026. No history (or fun.)'],
+    assert.deepEqual(CHOOSER_COPY.options.map((option) => [option.mode, option.name, option.line, option.emphasis]), [
+        ['2014', 'Wayback Machine', 'Exactly as I left it in 2014... the least informative.', undefined],
+        ['revisions', 'Collaborative Revision', 'An offbeat exercise capturing the anxiety-provoking need to "rebrand" yourself on the web, constantly.', 'The most fun.'],
+        ['2026', 'Refreshed for 2026', 'The one you\'re probably looking for. Just the facts, no confusing creativity. NO\u00A0FUN.', undefined],
     ]);
+});
+
+// Jared, 2026-12-30: the open mode's card carries no "you are here" label.
+test('no option is labelled "you are here"', () => {
+    assert.doesNotMatch(read('css/mode-chooser.css') + read('js/mode-chooser.js'), /you are here/i);
 });
 
 // Jared, 2026-11-28: keep the name "Collaborative", but never suggest edits are sent anywhere.
 test('no wording suggests a visitor\'s edits are sent anywhere', () => {
-    const words = [CHOOSER_COPY.heading, ...CHOOSER_COPY.options.flatMap((option) => [option.name, option.line])].join(' ');
+    const words = [CHOOSER_COPY.heading, ...CHOOSER_COPY.options.flatMap((option) => [option.name, option.line, option.emphasis || ''])].join(' ');
     assert.doesNotMatch(words, /send|share|submit|saved for|Jared will|reach me/i);
 });
 

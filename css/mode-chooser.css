@@ -76,7 +76,7 @@
 }
 .mode-chooser-option strong { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .03em; }
 .mode-chooser-line { color: #555555; font-size: .95rem; line-height: 1.35; text-transform: none; }   /* a sentence, not a label (the 2014 stylesheet uppercases buttons) */
-.mode-chooser-option[aria-current="page"] .mode-chooser-stop::after { content: "  \00B7  you are here"; color: #555555; }
+.mode-chooser-line em { color: #2f2f2f; font-style: italic; font-weight: bold; }   /* the line's closing words, e.g. "The most fun." */
 
 @media (max-width: 600px) {
     .mode-chooser-card { padding: 1.2rem 1rem 1rem; }
