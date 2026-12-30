@@ -12,7 +12,13 @@
     background: none;
     overflow: visible;
 }
-.mode-chooser::backdrop { background: rgba(47, 47, 47, .55); }
+/* The page behind the panel: blurred and darkened so its words can't be read until a mode is picked.
+ * The tint is dark enough to help on its own where a browser can't blur. */
+.mode-chooser::backdrop {
+    background: rgba(47, 47, 47, .78);
+    -webkit-backdrop-filter: blur(10px);          /* Safari before 18 */
+    backdrop-filter: blur(10px);
+}
 
 .mode-chooser-card {
     position: relative;
