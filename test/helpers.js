@@ -13,7 +13,7 @@ const listFiles = (folder, extension) =>                       // e.g. listFiles
         .map((name) => `${folder}/${name}`);
 
 /* The site's three pages (docs/superpowers/specs/2026-11-28-single-source-design.md, "Addresses"):
- *   index.html       Refreshed for 2026, the home page at /           (built by tools/build-pages.js)
+ *   index.html       Refreshed for 2027, the home page at /           (built by tools/build-pages.js)
  *   2014to2026.html  Collaborative Revision, the draft, at /2014to2026 (built by tools/build-pages.js)
  *   2014/index.html  the 2014 original, frozen at /2014/ */
 const PAGES = ['index.html', '2014to2026.html', '2014/index.html'];

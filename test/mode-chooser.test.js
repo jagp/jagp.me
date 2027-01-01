@@ -13,8 +13,12 @@ test('the chooser asks how to see the site, with the three modes in order (Jared
     assert.deepEqual(CHOOSER_COPY.options.map((option) => [option.mode, option.name, option.line, option.emphasis]), [
         ['2014', 'Wayback Machine', 'Exactly as I left it in 2014...', 'the least informative.'],
         ['revisions', 'Collaborative Revision', 'An offbeat exercise capturing the anxiety-provoking need to "rebrand" yourself on the web, constantly.', 'The most fun.'],
-        ['2026', 'Refreshed for 2026', 'The one you\'re probably looking for. Just the facts, no confusing creativity.', 'NO\u00A0FUN.'],
+        ['2026', 'Refreshed for 2027', 'The one you\'re probably looking for. Just the facts, no confusing creativity.', 'NO\u00A0FUN.'],
     ]);
+});
+
+test('each option shows the slider\'s own label for its page', () => {
+    assert.deepEqual(CHOOSER_COPY.options.map((option) => option.stop), ['2014', '\u270E', '2027']);
 });
 
 // Jared, 2026-12-30: the open mode's card carries no "you are here" label.

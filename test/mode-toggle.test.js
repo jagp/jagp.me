@@ -93,6 +93,13 @@ for (const [page, hrefs] of Object.entries(STOPS)) {
     });
 }
 
+// Jared, 2027-01-01: the newest edition reads 2027. "2026" stays only as its name in the code (data-stop).
+for (const page of Object.keys(STOPS)) {
+    test(`${page}: the slider's last stop reads 2027`, () => {
+        assert.match(read(page), /<a class="mode-toggle-stop" data-stop="2026"[^>]*>2027<\/a>/);
+    });
+}
+
 test('the "not built yet" routine is gone', () => {
     const js = read('js/mode-toggle.js');
     assert.doesNotMatch(js, /\/api\/site|daysSince|toastHtml|is-struggling/);
