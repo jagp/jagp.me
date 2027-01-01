@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<!-- The 2014 archive, served at /2014/. FROZEN: test/archive.test.js pins this folder, and only the
+     edition toggle (css/mode-toggle.css, js/mode-toggle.js) may change it. Local paths point up a level
+     (../img, ../bower_components) except the frozen copies in 2014/css and 2014/min. -->
+<head>
+    <title>Jared Parmenter | Work</title>
+
+    <!-- Temp Area! -->
+    <script src="https://use.typekit.net/lcj2szs.js"></script>
+    <script>try{Typekit.load();}catch(e){}</script>
+    <link rel="stylesheet" type="text/css" href="css/media-carousel.css">
+    <!--- /Temp -->
+
+    <link rel="stylesheet" href="../bower_components/bootstrap/css/bootstrap.css">
+    <link rel="stylesheet" type="text/css" href="css/portfolio.css">
+    <link rel="stylesheet" href="css/fontello.css">
+    <link rel="stylesheet" href="../css/mode-toggle.css"> <!-- plain CSS, no CodeKit build step -->
+    <script src="../js/mode-toggle.js" defer blocking="render"></script> <!-- render-blocking: see "Landing here through the toggle" in the script -->
+    <link rel="icon" href="../favicon@128x128.png">
+
+    <script src="https://code.jquery.com/jquery.js"></script>
+    <script src="../bower_components/bootstrap/js/modal.js"></script>
+    <script src="../bower_components/bootstrap/js/carousel.js"></script>
+    <script src="../bower_components/animatescroll/animatescroll.js"></script>
+    <script src="min/portfolio-min.js"></script>
+
+    <!-- Fallbacks/Polyfills -->
+    <script src="../bower_components/REM-unit-polyfill/js/rem.min.js"></script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-L3YDQWWWTS"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-L3YDQWWWTS');
+</script>
+    <!-- Closed social accounts in the contact row (added 2026): greyed icons whose reason shows on hover/focus. -->
+    <style>
+        .socialmedia .social-closed { position: relative; display: inline-block; margin: 0 4%; color: #8a8a8a; opacity: .55; cursor: not-allowed; vertical-align: middle; }
+        .social-closed svg { width: 2rem; height: 2rem; }
+        .socialmedia .social-closed:hover, .socialmedia .social-closed:focus { color: #8a8a8a; opacity: 1; outline: none; }
+        .social-closed:hover::after, .social-closed:focus::after { content: attr(data-disabled-reason); position: absolute; bottom: calc(100% + .5rem); left: 50%; transform: translateX(-50%); width: max-content; max-width: 16rem; padding: .35rem .6rem; border-radius: 4px; background: #f2f2f2; color: #1f1f1f; font: 400 .8rem/1.3 sans-serif; text-transform: none; }
+    </style>
+</head>
+
+<body>
+
+    <header class="fixer">
+
+        <!-- Navbar -->
+        <nav class="navbar navbar-inversed" role="navigation">
+            <div class="navbar-header">
+                <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#profile-collapse-navbar">
+                    <span class="sr-only">Toggle navigation</span>
+                    <span class="glyphicon glyphicon-plus-sign">  </span>
+                </button>
+                <div class="navbar-brand" href="#">
+                    <div class="identity">
+                        <a href="#">JAGP.ME</a>
+                    </div>
+                </div>
+            </div>
+            <div class="collapse navbar-collapse" id="profile-collapse-navbar">
+                <ul class="nav navbar-nav navbar-right">
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#work">Work</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul><!-- Navbar Links -->
+            </div> <!-- Navbar-collapse -->
+
+            <!-- Mode toggle: lives outside .navbar-collapse so it stays visible on phones
+                 (collapse.js is never loaded, so the collapsed menu can't open). See js/mode-toggle.js -->
+            <!-- Three stops, each a link to its page: 2014 (this page: the archive), the pencil
+                 (Collaborative Revision, ../2014to2026), 2027 (the refreshed home page, ../; "2026" in the code).
+                 data-stop names this page's stop; src/page.html has the mirror image of this block. -->
+            <div class="mode-toggle" data-stop="2014" role="group" aria-label="Site edition">
+                <a class="mode-toggle-stop" data-stop="2014" href="./" aria-current="page">2014</a>
+                <span class="mode-toggle-track">
+                    <a class="mode-toggle-stop mode-toggle-pencil" data-stop="revisions" href="../2014to2026" aria-label="Revisions">&#x270E;</a>
+                    <span class="mode-toggle-peg" aria-hidden="true"></span>
+                </span>
+                <a class="mode-toggle-stop" data-stop="2026" href="../">2027</a>
+            </div>
+        </nav><!-- Navbar -->
+
+    </header>
+
+    <section class="intro fullscreen">
+        <div class="headshot">
+            <img src="../img/headshot-square.png" alt="My Headshot" />
+        </div>
+        <div class="text">
+            <h1>Hello, <small class="first-letter-bold">I'm Jared Ashton Gourley Parmenter</small></h1>
+            <br />
+            <p>I am a <strong>full stack developer</strong>, <strong>writer</strong>, and <strong>digital media</strong> specialist.</p>
+            <p>I have a passion for minimal, responsive designs which put content first. </p>
+            <p>I love puzzles, problem solving, and bringing technology to life.</p>
+            <a href="#about"><button class="btn btn-info">Meet Me</button></a>
+        </div>
+    </section>
+
+    <section class="past banner" id="about">
+          <h1>In the Past <small> I've created <em>oodles</em> of content for the web.</small></h1>
+          <p>From bringing academic events to life through design, to massaging back-end interfaces, to retrofitting older websites with responsive architecture, and even blogging for hire, my path has meandered quite a bit across the web.</p>
+          <p>My mission is to design creative solutions to complex problems, leveraging a wealth of experience across digital media to exceed my client's expectations.</p>
+    </section>
+
+    <section class="work-grid" id="work">
+        <div class="container">
+            <div class="row">
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#mml-info" data-toggle="modal">
+                        <img src="../img/mml-thumb.jpg">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#hfd-info" data-toggle="modal">
+                        <img src="../img/design-HFD-thumb.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#ufva-website-info" data-toggle="modal">
+                        <img src="../img/design-ufva-website-thumb.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#ufva-mobile-info" data-toggle="modal">
+                        <img src="../img/design-ufva-mobile-thumb-b.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#busanwest-2013-info" data-toggle="modal">
+                        <img src="../img/design-busanwest-2013.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#students-rss-info" data-toggle="modal">
+                        <img src="../img/development-students-rss-thumb.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#writing-dodge-blog-info" data-toggle="modal">
+                        <img src="../img/writing-wordpress-backend-thumb.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#illwatchanything-info" data-toggle="modal">
+                        <img src="../img/writing-illwatchanything-thumb.png">
+                    </a>
+                </figure>
+                <figure class="col-xs-12 col-sm-6 col-lg-4">
+                    <a href="#expertise2000-info" data-toggle="modal">
+                        <img src="../img/writing-expertise-2000.png">
+                    </a>
+                </figure>
+            </div>
+        </div>
+    </section>
+
+    <section class="present banner">
+        <aside>I am in a constant state of learning.</aside>
+        <h1>Presently<small>I'm polishing my web design and development skills.</small></h1>
+        <p>My most recent projects are developing an upbeat, attention-grabbing website for <a href="#work">Mi Mexico Lindo Grill</a>, and overhauling this personal website.</p>
+        <p>After a career in social media, web management, and digital content production from 2010-2014, I'm now taking the time to <b>grow some new synapses</b>.</p>
+        <p>It was a big decision, full of enormous challenges, and exciting opportunities.  But, I love learning, and I'm embracing a life of forward momentum!</p>
+        <p>With that in mind, I'm putting myself through <a href="https://www.codeschool.com/users/580700" target="new">Code School</a>,
+            experiencing the <a href="http://mislav.uniqpath.com/poignant-guide/book/" target="new">Poignant side of Ruby</a>,
+            hacking together new designs at <a href="https://hackdesign.org/" target="new">Hack Design</a>,
+            and exploring typography and design principles at <a href="http://skillshare.com" target="new">Skillshare</a>.</p>
+        <p>I'm currently looking for full-time employment, as of November 2014.  Are you interested in hiring a passionate, bright, energetic, professional <b>Junior Front-End Developer</b>?</p>
+        <a href="#contact"><button class="btn btn-info">Let's connect!</button></a>
+    </section>
+
+    <section class="socialmedia banner" id="contact">
+        <div class="btn-group btn-group-justified">
+            <a href="http://twitter.com/jared_parmenter" target="new"><span class="icon-twitter-bird"></span></a>
+            <a href="https://github.com/jagp" target="new"><span class="icon-github-1"></span></a>
+            <a href="https://www.linkedin.com/profile/view?id=73410531" target="new"><span class="icon-linkedin"></span></a>
+            <a href="mailto:jared.parmenter@gmail.com" target="_blank" onClick="javascript:window.open('mailto:jared.parmenter@gmail.com', 'mail');event.preventDefault()" ><span class="icon-mail-alt"></span></a>
+            <!-- Added later (2026): accounts long since closed, greyed out, each with its reason on hover. -->
+            <span class="social-closed" aria-disabled="true" data-network="facebook" data-disabled-reason="Closed 2014, Facebook is bad for you" tabindex="0"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">f</text></svg><span class="sr-only">Facebook (Closed 2014, Facebook is bad for you)</span></span>
+            <span class="social-closed" aria-disabled="true" data-network="tumblr" data-disabled-reason="RIP Tumblr 8'(" tabindex="0"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">t</text></svg><span class="sr-only">Tumblr (RIP Tumblr 8'()</span></span>
+            <span class="social-closed" aria-disabled="true" data-network="klout" data-disabled-reason="revenue &lt;- social rank was the worst" tabindex="0"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><text x="16" y="22" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="16" fill="currentColor">K</text></svg><span class="sr-only">Klout (revenue &lt;- social rank was the worst)</span></span>
+            <span class="social-closed" aria-disabled="true" data-network="instagram" data-disabled-reason="yawn zzzz" tabindex="0"><svg class="social-svg" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect x="3" y="3" width="26" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="16" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="22.5" cy="9.5" r="1.6" fill="currentColor"/></svg><span class="sr-only">Instagram (yawn zzzz)</span></span>
+        </div>
+    </section>
+
+    <section class="future banner">
+        <h1>In the future<small> I'd love to work with you. </small></h1>
+        <p>Please feel free to reach out on social media, or <a href="mailto:jared.parmenter@gmail.com">contact me directly</a>.</p>
+    </section>
+
+    <!--Modal Contents -->
+    <div class="modal fade" id="mml-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Restaurant Website/Menu</h2>
+                    <h6 class="modal-client"><small>Client: </small>Mi Mexico Lindo Grill</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Website Design & Development</h6>
+                        <h6><small>Year: </small>2014</h6>
+                        <!--<h6><small>Site: </small><a class="h6" href="http://restaurantmimexicolindogrill.com" target="new">restaurantemimexicolindogrill.com</a></h6>-->
+                        <h6><small>Skills:</small></h6>
+                        <h6>Web Design</h6>
+                        <h6>HTML5, CSS3, Javascript</h6>
+                        <h6>Bootstrap</h6>
+                        <h6>SASS</h6>
+                        <h6>jQuery</h6>
+                        <h6>Photoshop/Illustrator</h6>
+                </div>
+                   <div class="modal-body">
+                    <p>Newly opened restaurant "Mi Mexico Lindo Grill" needed a website to advertise their new location.  They needed a design which reflected their committment to authentic Mexican cuisine passed down by the chefs' grandfather, while highlighting their new location to their largely mobile customers.</p>
+                    <p>Additionally, they required a design which melded with assets they had already created at a first location, including bright colors and a festive Mexican-influenced logo.</p>
+                    <p>My solution was a single-page mobile-friendly site which puts their menu first, with an attractive, jubilant energy.</p>
+                    <p>In combination with some custom online reptation management on Yelp and via AdWords, their business is up over 4000%!</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="mml-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/mml-mockup.jpg" alt="Website Mockup Image"/>
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Photoshop Mockup</h4>
+                                                           <p>I created several mockups in Photoshop, presenting different styles and color palettes. These serve as reference points to guide our initial design decisions. </p>
+                                                           <p>The selected mockup is shown on the left.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/mml-map.jpg" alt="Image of Embedded Google Map"/>
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Embedded Interactive Map</h4>
+                                                           <p>The client wanted a simple, accessible map with interactive navigation.</p>
+                                                           <p>Google Maps provides an excellent, fast, personalized embeddable map for easy navigation without leaving the page.</p>
+
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <!--
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Built with Mobile Hooks</h4>
+                                                           <p>@ </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/mml-navigation.jpg" alt="MML Navigation Bar"/>
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Simple, One-Page Navigation</h4>
+                                                           <p>The site uses a single page with all relevant information, for a simple mobile experience.</p>
+                                                           <p>The navigation uses Scrollspy javascript for contextual highlighting.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <!--
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Images for Popular Items</h4>
+                                                           <p>@ </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <!--
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Bold, Enticing Header</h4>
+                                                           <p>@ </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <!--
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>House Specials Featured Prominently</h4>
+                                                           <p>@ </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <!--
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Quick Loading for Mobile</h4>
+                                                           <p>@ </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#mml-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#mml-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" class="btn btn-primary" onclick="window.location.href='http://restaurantmimexicolindogrill.com'"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- template /.modal -->
+    <div class="modal fade" id="hfd-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Public Website</h2>
+                    <h6 class="modal-client"><small>Client: </small>Hollywood Film Directing</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Functionality Upgrade</h6>
+                        <h6><small>Year: </small>2011</h6>
+                        <h6><small>Site: </small><a class="h6" href="http://hollywoodfilmdirecting.com" target="new">hollywoodfilmdirecting.com</a></h6>
+                        <h6><small>Skills:</small></h6>
+                        <h6>Dynamic Payment Processing</h6>
+                        <h6>Social Media</h6>
+                        <h6>Graphic Design </h6>
+                        <h6>Media Management</h6>
+                        <h6>Analytics</h6>
+                        <h6>HTML</h6>
+                        <h6>CSS</h6>
+                        <h6>Javascript</h6>
+                        <h6>Iterating on Others' Designs</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>HollywoodFilmDirecting.com had a website designed by a developer who had abandoned the project after approximately 80% of the original intended design was complete.</p>
+                        <p>I helped them clean up the codebase, modernizing certain elements like the Javascript image sliders, optimizing content and metadata for proactive SEO, and a favicon was deisgned. </p>
+                    <p>Re-designed layout to include buttons and links for social media, and additional video and photographic elements.</p>
+                        <p>Contact and bio pages for each company member were created, with appropriate image and stylistic themes continued from original site.  Payment processing for several products integrated via PayPal and custom navigation and button elements.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="hfd-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-about.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>About Us Pages</h4>
+                                                           <p>Added explanatory details, including updated templates, reworked images, quotes, and background material. </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-analytics.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Intergrated Payment Processing</h4>
+                                                           <p>Developed a payment processing system, utilizing PayPal, and embedded the necessary buttons and graphc elements to direct the user's attetion to them on each relevant page.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-captions.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Reworked Image Layers</h4>
+                                                           <p>Undid the previous graphic designer's Photoshop layer issues, creating clean images with clear explanatory text for each of the site's overlaid photographs.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-dvds.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Product Pages</h4>
+                                                           <p>Added product pages to the website, clearly explaining the contents and layout of each DVD the client sold through the updated website.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-sidebar.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Developed Advanced Sidebars</h4>
+                                                           <p>Iterated on the previous sidebar designs, integrating new elements and streamlining the old ones.  Pictured: an audio widget selector.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/hfd-sm-icons.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>New Icons</h4>
+                                                           <p>Implemented brand new icons for each of the page's essential elements, selecting and enhancing an array of images to complement the site's graphic design.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#hfd-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#hfd-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" class="btn btn-primary" onclick="window.location.href='http://hollywoodfilmdirecting.com'" target="new"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #hfd-info /.modal -->
+
+    <div class="modal fade" id="ufva-website-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Event Registration Website</h2>
+                    <h6 class="modal-client"><small>Client: </small>University Film and Video Association</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Site Design</h6>
+                        <h6><small>Year: </small>2013</h6>
+                        <h6><small>Site: </small><a class="h6" href="http://ufva2013.com" target="new">ufva2013.com</a></h6>
+                        <h6><small>Skills:</small></h6>
+                        <h6>Mobile design</h6>
+                        <h6>WordPress</h6>
+                        <h6>Cvent Regstration Backend</h6>
+                        <h6>Graphic Design</h6>
+                        <h6>Organizational Design</h6>
+                        <h6>Email Management</h6>
+                        <h6>Photography</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>Chapman Unviversity hosted the 2013 UFVA conference in Orange, CA, and I was responsible for designing the implementing the registration website.</p>
+                        <p>We used a backend software package called Cvent to manage registration, which was also used as a very design-limiting CMS.</p>
+                    <p>As the site did not allow images, mobile responsive designs, file hosting, or theme customization, I implemented all of these manually via clever CSS.</p>
+                    <p>Additionally, I designed a template for digital slide displays, color-corrected and laid out the conference group photo, and mocked up a pure-WordpPress treatment of the site in the planning stages.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="ufva-website-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-attractions.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Custom Pages</h4>
+                                                           <p>Pages beyond the default scope of the CVENT software had to be created by hand, including this Attractions page.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-contact-us.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Custom Pages</h4>
+                                                           <p>Another example of a custom page.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-custom-css.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Custom CSS</h4>
+                                                           <p>The registration software's theming options were extremely limited, and would reject new makrup insertions.  I hacked their packaged and inaccessible branding and icons to use as placeholders, which their backend <em>would</em> read.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-faq.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>FAQ Page</h4>
+                                                           <p>Even the utility classes which were included in their CSS had to be hacked, since there was no access to them in the backend.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-google-map.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Maps Page</h4>
+                                                           <p>I created a list of important Conference locations in a Google map, and hacked their default Bing map to load a thumbanil of mine instead.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-group-photo.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Group Photo</h4>
+                                                           <p>The professional photgrapher's group photo was extremely contrasty, so I color-corrected it and added our logos, then framed it all in a bold layout and distributed it to 500 guests.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#ufva-website-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#ufva-website-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                   <!--
+                        <div class="btn-group pull-left">
+                             <button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                   -->
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #ufva-website-info /.modal -->
+
+    <div class="modal fade" id="busanwest-2013-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Event Website</h2>
+                    <h6 class="modal-client"><small>Client: </small>BusanWest International Film Festival</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Redesign</h6>
+                        <h6><small>Year: </small>2013</h6>
+                        <h6><small>Site: </small><a class="h6" href="http://jagp.me/busanwest-2013/" target="new">busanwest.com</a></h6>
+                        <h6><small>Skills:</small></h6>
+                        <h6>PHP</h6>
+                        <h6>Javascript</h6>
+                        <h6>Photoshop</h6>
+                        <h6>Illustrator</h6>
+                        <h6>Code Modernization</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>In its third year, the BusanWest Film Festival wanted a quick, impactful graphical redesign, a handful of new pages, and enhanced functionality.</p>
+                        <p>I designed new background images, navigation links, logo and identity, to fit into the existing layout.</p>
+                    <p>To make upgrading the site in the future easier, I gutted site navigation and file structure, separating recurring elements from annual content.  Dynamic sidebars, updated CSS3, and better-commented code make updating the site a breeze.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="busanwest-2013-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-films-events.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Redesigned "Films & Events" Page</h4>
+                                                           <p>The main landing page for the films played at the festival was completely retuned to match the site's new look and feel.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-film-thumbnail-and-trailer.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Added Functionality to Film Detail</h4>
+                                                           <p>Each film's details page was updated with lightweight javascript to allow for automatically resized pop-up boxes containing a variety of multimedia content.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-sidebar.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Dynamic Sidebar Implemented</h4>
+                                                           <p>The site's navigation elements were a patchwork of mismatched site/document-relative filenames.  The system was overhauled by dynamically including the sidebar content at runtime via PHP. </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-schedule.png"  />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Schedule of Events</h4>
+                                                           <p>In addition to updating the schedule to the site's new style, the layout's markup was overhauled to rely less on tables and more on fluid columns, making the codebase easier to maintain.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-header-footer.png"  />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Eye-catching Headers & Footer</h4>
+                                                           <p>Each page header was redesigned to be visually stunning, the parent festival's branding.</p>
+                                                           <p>The previous eyesore of a footer was replaced by one using clean lines and a more legible font.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/busan-signture.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Programmer's Signature</h4>
+                                                           <p>A custom graphic element was added to the Programmer's Note page, to give the message a more personal touch.  It was designed using an electronic stylus, to capture the fluidity of writing. </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#busanwest-2013-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#busanwest-2013-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" class="btn btn-primary" onclick="window.location.href='http://jagp.me/busanwest-2013/'" target="new"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #busanwest-2013-info /.modal -->
+
+    <div class="modal fade" id="ufva-mobile-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Mobile Event Website Treatments</h2>
+                    <h6 class="modal-client"><small>Client: </small>University Film and Video Association</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Mobile WordPress Theme</h6>
+                        <h6><small>Year: </small>2013</h6>
+                        <h6><small>Site: </small><a class="h6" href="#">ufva2013.com</a></h6>
+                        <h6><small>Skills:</small></h6>
+                        <h6>Mobile design</h6>
+                        <h6>Custom WordPress Theming</h6>
+                        <h6>Responsive CSS</h6>
+                        <h6>Graphic Design</h6>
+                </div>
+                   <div class="modal-body">
+                    <p>Before contracting with the proprietary CVENT registration software, Dodge College sought to design a custom website for the UFVA conference.</p>
+                        <p>I created a handful of layout mockups, featuring responsive, fluid layouts created with advanced CSS techniques.</p>
+                        <p>Once a general layout was selected, I created another batch of color treatments, exposing the responsive functionality of various elements throughout the site.</p>
+                        <p>While a final design was approved, site construction stopped once the CVENT system was selected to administer the event registration, as the software did not support media queries, advanced css, or even editing its default HTMl templates.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="ufva-mobile-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-treatment-1.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Treatment 1</h4>
+                                                           <p>Presented with a full-width, fixed background image of the school at night, with darker colors and enhanced contrast.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-treatment-2.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Treatment 2</h4>
+                                                           <p>Similar to Treatment 1, this version used a different photo for the background, and experimented with larger szes for mobile viewing.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-treatment-3.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Treatment 3</h4>
+                                                           <p>A radical change from the colorful treatments, this design was an attempt to streamline the information a viewer would be presented with on a mobile screen, and would better match our original school colors.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/ufva-treatment-4.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Treatment 4</h4>
+                                                           <p>This treatment replaced the Dodge College color palette with Chapman University's, referencing the primary maroon color, and a toned-down shade of light gold.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#ufva-mobile-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#ufva-mobile-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <!--<div class="btn-group pull-left"><button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button></div> -->
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #ufva-mobile-info /.modal -->
+
+    <div class="modal fade" id="students-rss-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Plasma Screen Integration </h2>
+                    <h6 class="modal-client"><small>Client: </small>Dodge College of Film and Media Arts</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Data Management</h6>
+                        <h6><small>Year: </small>2013</h6>
+                        <h6><small>Applied Skills:</small></h6>
+                        <h6>ExpressionEngine CMS</h6>
+                        <h6>RSS</h6>
+                        <h6>XML</h6>
+                        <h6>PHP</h6>
+                        <h6>mySQL</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>Dodge College needed a way to show off the awesome content they were creating for students and alumni on the Students Website. </p>
+                        <p>I designed a multi-stage process to funnel information from the Announcements, Congratulations, Events, Jobs, and Internships databases to plasma screens running proprietary display software.</p>
+                    <p>The data was exported to XML and RSS streams, parsing database entries into layout elements. </p>
+                        <p>Working with an AV technician, we developed a template to display the dynamic content in a static layout at plasma screen resolution.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="plasma-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/rss-ee-backend-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>XML/RSS Exporting</h4>
+                                                           <p>The ExpressionEngine interface I use to create custom RSS feeds. The bulk of the coding involves simple string substitutions to fix a bug in the way PHP and ExpressionEngine interpret each others' reserved symbol tags.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/rss-feed.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>RSS Feed</h4>
+                                                           <p> The routine pulls selected sets of data a SQL database, as dynamically specified by PHP intermediary files, and exports them into a structured data feed.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/rss-plasma-screen.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Plasma Screen Output</h4>
+                                                           <p>Pictured here, plasma screens scattered throughout the building rotate through informational slides all day, one of which is created dynamically from the feed.  It updates in real-time, and ignores items whose date has passed.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#plasma-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#plasma-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" onclick="window.location.href='http://ftvstudents.chapman.edu/data_export/announcements/rg3hj4jwj3'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> See the XML Feed</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #students-rss-info /.modal -->
+
+    <div class="modal fade" id="writing-dodge-blog-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Dodge College Blog</h2>
+                    <h6 class="modal-client"><small>Client: </small>Chapman University</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Lead Author</h6>
+                        <h6><small>Year: </small>2010-2014</h6>
+                        <h6><small>Site: </small><a class="h6" href="http://blogs.chapman.edu/dodge" target="new">blogs.chapman.edu</a></h6>
+                        <h6><small>Applied Skills:</small></h6>
+                        <h6>Event Reporting</h6>
+                        <h6>News and Press Release Copy</h6>
+                        <h6>Scheduling</h6>
+                        <h6>Social Media Updates</h6>
+                        <h6>Author Management</h6>
+                        <h6>Graphic Design</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>I have been the lead author and chief editor on the Dodge College Blog since I joined Chapman University in 2010.</p>
+                        <p>I produce daily content, highlighting the activities and successes of Dodge College students, alumni, faculty, and staff.</p>
+                    <p>I recruit and manage guest authors, assigning tasks, scheduling posts on a communal calendar, and editing all posts.</p>
+                        <p>I have written over 750 posts.  My speciality is longform content, but I'm no stranger to brevity.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="dodge-blog-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/dodge-blog-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Chief Editor</h4>
+                                                           <p>I oversee all the content and authors on the Dodge College blog. <br />Here you can see recent headlines, a timeline of stories, and a widget aggregating a variety of social feeds.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/dodge-blog-author-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Lead Author</h4>
+                                                           <p>I am also the primary content contributor, writing on everything from school events, students awards, industry news, and more.  <br />I've written about 750 posts in three years.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#dodge-blog-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#dodge-blog-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" onclick="window.location.href='http://blogs.chapman.edu/dodge'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #writing-dodge-blog-info /.modal -->
+
+    <div class="modal fade" id="illwatchanything-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">I'll Watch Anything</h2>
+                    <h6 class="modal-client"><small>Client: </small>Personal Project</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Criticism, Editing</h6>
+                        <h6><small>Year: </small>2010-2014</h6>
+                        <h6><small>Site: </small><a class="h6" href="http://illwatchanything.com" target="new">illwatchanything.com</a></h6>
+                        <h6><small>Applied Skills:</small></h6>
+                        <h6>Critical Writing</h6>
+                        <h6>Humor</h6>
+                        <h6>Graphic Design</h6>
+                        <h6>Editing</h6>
+                        <h6>Site Administration</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>After graduating college, I began a WordPress blog with my friends, to share our thoughts on film and film criticism.  Our basic motto is, "anything is worth watching."</p>
+                        <p>I set up the site, including all the graphic design, layout, theme customization, DNS management, analytics, and general site administration.</p>
+                        <p>Although I don't write as much now that my daily job includes daily writing, I'm still watching anything I can.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="illwatchanything-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/illwatchanything-design.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Site Design</h4>
+                                                           <p>I hacked a popular WordPress theme with advanced functionality for displaying post metadata which was being discarded, customizing code for each of the index, post, and landing page templates.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/illwatchanything-bad-lieutenant-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Movie Reviews</h4>
+                                                           <p>When I was writing regularly, I embraced the "I'll Watch Anything" philosophy, writing about under-represented, misunderstood, overlooked, or unfarily panned films. </p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/illwatchanything-telluride-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Event Reporting</h4>
+                                                           <p>I also reviewed film events, for example the Telluride Film Festival, one post of which is pictured here.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#illwatchanything-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#illwatchanything-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" onclick="window.location.href='http://illwatchanything.com'" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> Visit Site</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #illwatchanything-info /.modal -->
+
+    <div class="modal fade" id="expertise2000-info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+         <div class="modal-dialog">
+              <div class="modal-content">
+                   <div class="modal-header">
+                        <h2 class="modal-title">Expertise2000 User Manual</h2>
+                    <h6 class="modal-client"><small>Client: </small>MSP, Inc.</h6>
+                   </div>
+                   <div class="modal-sidebar well pull-right">
+                        <h6><small>Work: </small>Technical Writing</h6>
+                        <h6><small>Year: </small>2004</h6>
+                        <h6><small>Applied Skills:</small></h6>
+                        <h6>User-friendly technical writing</h6>
+                        <h6>Graphic Design</h6>
+                        <h6>Typesetting</h6>
+                        <h6>Robust Document Styles</h6>
+                        <h6>Print Layout</h6>
+                        <h6>Bug Testing</h6>
+                </div>
+                   <div class="modal-body">
+                        <p>In the summer of my Senior year in high school, I was contracted by a private company to produce a user's manual for their software product, Expertise2000.</p>
+                        <p>I was the sole bug tester, responsible for investigating and documenting interface and operational bugs as I encountered them.</p>
+                        <p>I developed the look and feel of the manual, including all the grahic design elements and copy layout.  I primarily used robust, cascading Word styles.  </p>
+                        <p>All told, the manual was 50 pages, including examples, practical exercises, and reference appendices.</p>
+                   </div>
+                   <div class="modal-images container">
+                        <div class="row">
+                             <div class="col-xs-4 col-xs-offset-1">
+                                  <h4>Project Elements</h4>
+                             </div>
+                        </div>
+                        <div class="row">
+                             <div class="col-md-12">
+                                  <div class="carousel slide media-carousel" id="expertise-carousel" data-interval="0">
+                                       <div class="carousel-inner">
+                                            <div class="item active">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/expertise-2000-page3.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Fictional Case Study</h4>
+                                                           <p>To illustrate many of the concepts I explained in the introductory sections of the manual, I used the metaphor of a fictional business.  This technique grounded the concepts, and remained a touchpoint throughout the manual.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/expertise-2000-page4-thumb.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Information Flow</h4>
+                                                           <p>As the software produced not just forms but a set of rules which described a group of forms, the program used a level of abstraction which was often challenging to describe.  Diagrams helped.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                            <div class="item">
+                                                 <div class="row">
+                                                      <div class="col-md-6 element-image-holder">
+                                                           <img src="../img/elements/expertise-2000-page5.png" />
+                                                      </div>
+                                                      <div class="col-md-6">
+                                                           <h4>Layout</h4>
+                                                           <p>I laid out the entire manual's page design, from recurring styles to images to tables and appendices.</p>
+                                                      </div>
+                                                 </div>
+                                            </div><!--item-->
+                                       </div><!--carousel-inner -->
+                                       <a data-slide="prev" href="#expertise-carousel" class="left carousel-control">&#8249;</a>
+                                       <a data-slide="next" href="#expertise-carousel" class="right carousel-control">&#8250;</a>
+                                   </div><!-- carousel -->
+                             </div><!-- col -->
+                        </div><!-- row -->
+                   </div>
+                   <div class="modal-footer">
+                        <div class="btn-group pull-left">
+                             <button type="button" class="btn btn-primary"><span class="glyphicon glyphicon-new-window"></span> View Manual</button>
+                        </div>
+                        <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                   </div>
+              </div><!-- /.modal-content -->
+         </div><!-- /.modal-dialog -->
+    </div><!-- #expertise2000-info/.modal -->
+</body>

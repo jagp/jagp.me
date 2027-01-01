@@ -1,13 +1,26 @@
 {
-  // jagp.me — static site served as an assets-only Cloudflare Worker.
+  // jagp.me — the static site, served by a Cloudflare Worker's assets, plus one route: the
+  // contact form's POST /api/contact (worker/index.js; it needs three secrets, listed there).
   // The name must match the Worker in the Cloudflare dashboard.
   "name": "jagp-me",
   "compatibility_date": "2026-11-01",
+  "main": "worker/index.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    // Only /api/* reaches the script; every other request is the site's files, as before.
+    "run_worker_first": ["/api/*"],
+    // Serve /2014to2026 from 2014to2026.html (the revisions page). This is Cloudflare's default,
+    // pinned here so a change of default can't break the address (single-source design).
+    "html_handling": "auto-trailing-slash"
+  },
+  // Every `wrangler deploy` (and Workers Builds) runs the tests first, so a stale built page
+  // (test/pages-fresh.test.js) or any failing test stops the deploy. Also runs on `wrangler dev`.
+  "build": {
+    "command": "npm test"
   },
   // Required by `npx wrangler preview`, which Workers Builds runs on
-  // non-production branches. Empty is fine: an assets-only Worker has no
-  // vars or bindings for Previews to re-declare.
+  // non-production branches. Empty is fine: the contact form's secrets are
+  // the only config, and a preview without them just answers 503.
   "previews": {}
 }

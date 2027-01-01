@@ -1,0 +1,84 @@
+/* GitHub repos as work items (js/ink-repos.js): their grid thumbnails and the three "images" in
+ * their pop-ups, all drawn in HTML/CSS from the repo's data (a repo found live has no PNGs).
+ *   .repo-thumb            the grid tile: a dark terminal title card, like img/work-*-thumb.png
+ *   .repo-mock-page        slide 1: a GitHub-style repo header over the top of its README
+ *   .repo-mock-terminal    slide 2: the README's opening in a terminal
+ *   .repo-mock-profile     slide 3: Jared's profile, this repo's pinned card bolded and outlined */
+
+/* --- The grid tile: sized and framed exactly like the hand-made thumbnails (css/portfolio.css
+       .work-grid img: full width, 4px grey frame, dimmed until hovered) ----------------------- */
+.work-grid .repo-thumb,
+.ink-work-art .repo-thumb {                  /* and its copy in the work picker (css/ink-editor.css) */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1.6cqi;
+    width: 100%;
+    aspect-ratio: 1200 / 624;
+    margin-top: 15px;
+    padding: 0 8%;
+    position: relative;
+    overflow: hidden;
+    border: 4px solid #555;
+    background: #18191d;
+    color: #e8e8ec;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    text-align: left;
+    opacity: .7;
+    container-type: inline-size;                 /* type below scales with the tile, like the PNG cards */
+}
+.work-grid a:hover .repo-thumb,
+.work-grid a:focus-visible .repo-thumb { opacity: 1; border-color: #1295ff; transition: border .4s ease-in-out, opacity .4s; }
+.work-grid a:active .repo-thumb { border-color: #0a5c86; }
+.repo-thumb strong { font-size: 8.6cqi; line-height: 1.15; font-weight: 600; overflow-wrap: anywhere; }
+.repo-thumb-description { color: #8fa3bf; font-size: 4.1cqi; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.repo-thumb code { background: none; padding: 0; color: #ff6b6b; font-size: 3.5cqi; }
+.repo-thumb .repo-dots { font-size: 2.6cqi; }
+
+/* The three window dots, shared by the thumbnail and the terminal slide. */
+.repo-dots { display: flex; gap: .35em; }
+.repo-thumb .repo-dots { position: absolute; top: 6%; left: 4%; }
+.repo-dots i { width: .6em; height: .6em; border-radius: 50%; background: #ff5f57; }
+.repo-dots i + i { background: #febc2e; }
+.repo-dots i + i + i { background: #28c840; }
+
+/* --- The pop-up slides: each fills the 200px-tall image column (css/portfolio.css .modal .col-md-6) */
+.repo-mock {
+    height: 190px;
+    overflow: hidden;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    font-family: -apple-system, "Segoe UI", system-ui, sans-serif;
+    font-size: 11px;
+    line-height: 1.45;
+    text-align: left;
+}
+.repo-mock p { margin: 0 0 .4em; }
+
+/* 1. Repo page */
+.repo-mock-page { padding: 10px 12px; background: #fff; color: #1f2328; }
+.repo-mock-head { font-size: 13px; margin-bottom: 6px; color: #0969da; }
+.repo-mock-head strong { font-weight: 600; }
+.repo-mock-head em { margin-left: 6px; padding: 0 6px; border: 1px solid #d0d7de; border-radius: 999px; color: #59636e; font-style: normal; font-size: 10px; }
+.repo-mock-meta { color: #59636e; }
+.repo-mock-readme { margin-top: 6px; padding: 6px 8px; border: 1px solid #d0d7de; border-radius: 6px; display: flex; flex-direction: column; }
+.repo-mock-readme b { margin-bottom: 3px; font-size: 10px; color: #59636e; }
+.repo-mock-readme span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 2. Terminal */
+.repo-mock-terminal { padding: 10px 12px; background: #18191d; color: #c9d1d9; border-color: #18191d; display: flex; flex-direction: column; gap: 2px; }
+.repo-mock-terminal .repo-dots { margin-bottom: 6px; font-size: 11px; }
+.repo-mock-terminal code { background: none; padding: 0; color: inherit; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repo-mock-terminal .repo-mock-command { color: #ff6b6b; }
+
+/* 3. Profile */
+.repo-mock-profile { padding: 10px 12px; background: #f6f8fa; color: #1f2328; }
+.repo-mock-person { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.repo-mock-avatar { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #1295ff; color: #fff; font-size: 11px; font-weight: 700; }
+.repo-mock-profile > b { display: block; margin-bottom: 4px; font-size: 10px; color: #59636e; font-weight: 400; }
+.repo-mock-pins { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.repo-mock-pin { padding: 5px 7px; border: 1px solid #d0d7de; border-radius: 6px; background: #fff; overflow: hidden; }
+.repo-mock-pin strong { display: block; color: #0969da; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repo-mock-pin span { display: block; color: #59636e; font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.repo-mock-pin.is-this { border: 2px solid #1295ff; box-shadow: 0 0 0 3px rgba(18, 149, 255, .2); }
+.repo-mock-pin.is-this strong { font-weight: 700; }

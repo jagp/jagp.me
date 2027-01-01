@@ -1,0 +1,128 @@
+/* The finished look of every revised part: loaded by BOTH pages, the 2026 home page (index.html)
+ * and the revisions page (2014to2026.html), so a part looks the same once published on one and as
+ * built on the other. Spec: docs/superpowers/specs/2026-11-28-single-source-design.md
+ * ("Styles: a shared finished stylesheet").
+ * Rule: anything visible on the 2026 page is styled here or by the 2014 stylesheets, never by an
+ * editor stylesheet (css/red-ink.css, ink-editor.css, revisions.css, ink-window.css, ink-reveal.css). */
+
+/* --- The social row (moved from css/ink-editor.css) ----------------------------------------
+
+   One flex row, space shared evenly, so any number of icons fits (it replaces Bootstrap's
+   table-style justified group). Icons: the 2014 font glyphs (2rem) and the new SVG ones, the
+   same size. */
+.socialmedia .social-row { display: flex; flex-wrap: wrap; justify-content: space-evenly; align-items: center; gap: .75rem 0; }
+/* margin: 0 undoes the 2014 `.socialmedia span { margin: 0 4% }` (css/portfolio.css), which would
+   otherwise pad only the <span> icons (the disabled ones) and make the spacing uneven. */
+.socialmedia .social-link { position: relative; display: inline-flex; align-items: center; justify-content: center; margin: 0; text-decoration: none; }
+.socialmedia .social-link > span[class^="icon-"] { margin: 0; }
+.social-svg { width: 2rem; height: 2rem; }
+.social-link > span > .social-svg { display: block; }     /* Facebook, Tumblr, Klout: solid marks drawn to sit beside the 2014 font icons */
+
+/* A disabled account: greyed, and its reason shows on hover or keyboard focus. */
+/* .socialmedia prefix: outranks the 2014 `.socialmedia span:hover { color: blue }`, so a disabled
+   icon stays grey under the pointer. */
+.socialmedia .social-link.is-disabled { color: #8a8a8a; opacity: .55; cursor: not-allowed; }
+.social-link.is-disabled > span[class^="icon-"] { color: inherit; }
+.social-link[data-disabled-reason]:hover::after,
+.social-link[data-disabled-reason]:focus-visible::after {
+    content: attr(data-disabled-reason);
+    position: absolute;
+    bottom: calc(100% + .5rem);
+    left: 50%;
+    translate: -50% 0;
+    z-index: 3;
+    width: max-content;
+    max-width: 16rem;
+    padding: .35rem .6rem;
+    border-radius: 4px;
+    background: #f2f2f2;
+    color: #1f1f1f;
+    font: 400 .8rem/1.3 system-ui, sans-serif;
+    text-align: center;
+    text-transform: none;
+    opacity: 1;
+    white-space: normal;
+}
+.social-link.is-disabled:hover,
+.social-link.is-disabled:focus-visible { opacity: 1; outline: none; }
+/* Phones: an icon near the edge would push its tooltip off the screen, so the reason is placed
+   from the whole row instead (the icon stops being its positioning box): centered just under the
+   row, never wider than the screen. */
+@media (max-width: 600px) {
+    .socialmedia .social-row { position: relative; }
+    .socialmedia .social-link[data-disabled-reason] { position: static; }
+    .social-link[data-disabled-reason]:hover::after,
+    .social-link[data-disabled-reason]:focus-visible::after { bottom: auto; top: calc(100% + .4rem); max-width: 90vw; }
+}
+
+
+/* --- Project pop-ups when Bootstrap isn't there (js/modals-ready.js) -----------------------
+   Each tile links to its pop-up's id, so with JavaScript off, or jQuery or Bootstrap failing to
+   load, the browser jumps to it and :target opens it. Bootstrap's own look is kept; only what its
+   script would do is done here: show the modal (display), undo its fade (opacity) and its slide
+   (the .modal-dialog transform), and dim the page behind. A direct visit to a pop-up's address
+   opens it only in this fallback state (with Bootstrap working, nothing reads the hash, as in 2014). */
+html:not(.modals-ready) .modal:target { display: block; overflow-y: auto; background: rgba(0, 0, 0, .5); }
+html:not(.modals-ready) .modal.fade:target { opacity: 1; }
+html:not(.modals-ready) .modal.fade:target .modal-dialog { transform: none; }
+/* Closing: Bootstrap's Close button needs its script, so in the fallback a plain link back to the
+   grid (each pop-up's twin of it, src/page.html) takes its place; following it clears :target. */
+.modal-fallback-close { display: none; }
+html:not(.modals-ready) .modal-fallback-close { display: inline-block; }
+html:not(.modals-ready) .modal [data-dismiss="modal"] { display: none; }
+
+/* --- The 2026 page's call to action ---------------------------------------------------------
+   The finished Publish bar's "Meet me!", standing alone: a solid red pill, fixed at the bottom
+   right where the bar sits on the revisions page, above Bootstrap's modals' backdrop (1040). */
+.site-cta {
+    position: fixed;
+    right: 1.5rem;
+    bottom: 1.5rem;
+    z-index: 1000;
+    padding: .7rem 1.6rem;
+    border-radius: 999px;
+    background: #d01c1c;
+    color: #fff;
+    font: 600 1.05rem system-ui, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 4px 14px rgba(208, 28, 28, .45);
+    transition: transform .15s ease-out, box-shadow .15s ease-out;
+}
+.site-cta:hover,
+.site-cta:focus-visible { transform: translateY(-1px); box-shadow: 0 8px 22px rgba(208, 28, 28, .55); color: #fff; text-decoration: none; }
+.site-cta:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+
+/* --- A section the 2014 page never had (js/ink-final.js finalInsert) -----------------------
+   On the 2026 page it is an ordinary section, titled, in the 2014 light section colour. On the
+   revisions page the same section sits inside its fold (<details class="revision-insert">),
+   styled by css/revisions.css, before and after Publish. */
+.revision-inserted {
+    background: #EDEDED;                          /* the 2014 light section colour ($offwhite) */
+    color: #2f2f2f;
+}
+
+/* --- The intro's text column (above the fold) ----------------------------------------------
+
+   The 2014 column (css/portfolio.css .intro .text: max-width 34em, about 544px) was sized for
+   the 2014 lines. The revised lines run longer (up to ~90 characters), so at 34em they broke
+   awkwardly: "open-" at a line's end, "their own lives." alone below. Wider (46em, about 736px:
+   each revised line fits on one line on a desktop screen) and balanced, so a line that must
+   wrap splits into two even halves instead of a full line and a stub (Jared, 2026-12-21). */
+.intro .text { max-width: 46em; text-wrap: balance; }
+
+/* --- The name's first letters ----------------------------------------------------------------
+
+   portfolio.js wraps each word's first letter in span.first-letter, which takes the intro's span
+   colour (#2f2f2f, css/portfolio.css) against the name's #555. That gap was 1.80:1; Jared
+   (2026-12-21) asked for 25% more: 2.25:1, so the first letters go to #1e1e1e. The rest of the
+   name stays #555, which keeps it well readable on the intro's #ededed. */
+.intro h1 small .first-letter { color: #1e1e1e; }
+
+/* --- The work grid ---------------------------------------------------------------------------
+   The thumbnails' shapes differ by a fraction of a pixel (.5198 to .5203 as tall as wide), and
+   Bootstrap's floated columns catch on a taller one: the next row starts beside it and leaves
+   holes. As a wrapping flex row every tile starts a clean line; the column widths are unchanged.
+   Bootstrap's clearfix pseudo-elements go, or some browsers count them as tiles. */
+.work-grid .container > .row { display: flex; flex-wrap: wrap; }
+.work-grid .container > .row::before,
+.work-grid .container > .row::after { content: none; }
