@@ -47,7 +47,7 @@ it shows, and the navbar slider offers the same three at any time.
 |---|---|---|
 | Wayback (2014) | `/2014/` | left pole, "2014" |
 | Collaborative Revision | `/?2014to2026` | center, the pen |
-| Refreshed for 2026 | `/` (the home page) | right pole, "2026" |
+| Refreshed for 2027 | `/` (the home page) | right pole, "2027" |
 
 Jared, 2026-11-28: "Make revisions /?2014to2026 and 2026 be /". The home page is the refreshed
 site; the revisions experience is the one with its own address. `?2014to2026` is a bare flag
@@ -66,9 +66,10 @@ site; the revisions experience is the one with its own address. `?2014to2026` is
     "rebrand" yourself on the web, constantly. ***The most fun.***"
     Jared, 2026-11-28: keep the name "Collaborative", but visitors' edits are never sent anywhere,
     and no copy may suggest they will be (they stay in the visitor's own browser, as today).
-  - **Refreshed for 2026** (2026): "The one you're probably looking for. Just the facts, no confusing
+  - **Refreshed for 2027** (2027): "The one you're probably looking for. Just the facts, no confusing
     creativity. ***NO FUN.***"
-  (Jared's wording, 2026-12-30. The open mode's option no longer says "you are here".)
+  (Jared's wording, 2026-12-30. The open mode's option no longer says "you are here".
+  2027-01-01: visitors read 2027; the code still calls this page "2026", and /2014to2026 keeps its address.)
 
   Heading (Claude's call): "How would you like to see jagp.me?"
 - Collaborative Revision is focused by default (Claude's call: it's the one worth showing off).

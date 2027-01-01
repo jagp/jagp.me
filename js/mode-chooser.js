@@ -23,13 +23,14 @@
 
     // Jared's copy (2026-12-30). The stop is the slider's label for the mode (the pencil for revisions);
     // emphasis is the closing words, shown in bold italics after the line (all three share the style).
+    // mode '2026' is only the code's name for the newest page (as in data-stop); visitors read 2027.
     // \u00A0 is a space that never breaks across lines, so "NO FUN." stays together.
     var CHOOSER_COPY = {
         heading: 'How would you like to see jagp.me?',
         options: [
             { mode: '2014', name: 'Wayback Machine', line: 'Exactly as I left it in 2014...', emphasis: 'the least informative.', stop: '2014' },
             { mode: 'revisions', name: 'Collaborative Revision', line: 'An offbeat exercise capturing the anxiety-provoking need to "rebrand" yourself on the web, constantly.', emphasis: 'The most fun.', stop: '\u270E' },
-            { mode: '2026', name: 'Refreshed for 2026', line: 'The one you\'re probably looking for. Just the facts, no confusing creativity.', emphasis: 'NO\u00A0FUN.', stop: '2026' },
+            { mode: '2026', name: 'Refreshed for 2027', line: 'The one you\'re probably looking for. Just the facts, no confusing creativity.', emphasis: 'NO\u00A0FUN.', stop: '2027' },
         ],
     };
 

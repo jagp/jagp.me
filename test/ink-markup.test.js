@@ -313,3 +313,11 @@ test('the Revisions page tells phones to use their own width; 2014 does not', ()
     assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1">/);
     assert.doesNotMatch(read('2014/index.html'), /name="viewport"/);
 });
+
+// 1.4.0's review: these widened the page on phones, which slid Publish off the screen.
+test('on phones the closing notes and the work list stay inside the page', () => {
+    const css = read('css/ink-editor.css');
+    assert.match(css, /@media \(max-width: 800px\) \{\s*\.red-ink \.future h1 ink-edit ins\.ink-insert \{\s*position: static;\s*inset: auto;/);
+    assert.match(css, /max-width: min\(36rem, 100%\)/);
+    assert.match(read('js/ink-reveal.js'), /Math\.min\(rect\.right \+ 2, edge\)/);
+});

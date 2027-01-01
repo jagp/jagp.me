@@ -3,7 +3,7 @@
  *
  * Spec: docs/superpowers/specs/2026-11-28-single-source-design.md.
  *     src/page.html  +  content/revisions.js   ->   2014to2026.html   Collaborative Revision (the draft)
- *                                              ->   index.html        Refreshed for 2026 (finished)
+ *                                              ->   index.html        Refreshed for 2027 (finished)
  * Run: `npm run build` (node tools/build-pages.js). test/pages-fresh.test.js fails if the committed
  * pages differ from a fresh build, so a data or template edit can't ship half-applied.
  *
@@ -26,7 +26,7 @@ const { listOrder } = require('../js/ink-grid.js');
 const esc = InkFinal.escapeText;
 
 const PAGES = {
-    draft: { file: '2014to2026.html', title: 'Jared Parmenter | 2014 to 2026, revised', stop: 'revisions',
+    draft: { file: '2014to2026.html', title: 'Jared Parmenter | 2014 to 2027, revised', stop: 'revisions',
         description: 'Watch Jared Parmenter revise his 2014 portfolio in red pen, and try edits of your own.' },
     final: { file: 'index.html', title: 'Jared Parmenter | Portfolio', stop: '2026',
         description: 'Jared Parmenter: full-stack developer, AI consultant and open-source toolmaker. Websites, internal tools and Claude Code plugins.' },

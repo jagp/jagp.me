@@ -127,7 +127,7 @@ has markup in it (bold, links).
 
 - `index.html`: title "Jared Parmenter | Portfolio", a meta description, canonical
   `https://jagp.me/`.
-- `2014to2026.html`: title "Jared Parmenter | 2014 to 2026, revised", canonical to
+- `2014to2026.html`: title "Jared Parmenter | 2014 to 2027, revised", canonical to
   `https://jagp.me/` (absolute, v2 minor).
 
 ## No-JS (v1 blocker 3)

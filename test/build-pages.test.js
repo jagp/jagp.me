@@ -29,7 +29,7 @@ test('draft-only blocks reach only the revisions page, final-only blocks only th
 });
 
 test('each page has its own title and its own stop on the slider', () => {
-    assert.match(pages.draft, /<title>Jared Parmenter \| 2014 to 2026, revised<\/title>/);
+    assert.match(pages.draft, /<title>Jared Parmenter \| 2014 to 2027, revised<\/title>/);
     assert.match(pages.final, /<title>Jared Parmenter \| Portfolio<\/title>/);
     assert.match(pages.draft, /class="mode-toggle" data-stop="revisions"/);
     assert.match(pages.final, /class="mode-toggle" data-stop="2026"/);

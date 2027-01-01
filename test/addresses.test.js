@@ -3,7 +3,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { read } = require('./helpers');
+const { read, exists } = require('./helpers');
 
 // wrangler.jsonc allows comments; strip them before parsing (no string in it contains //).
 const wrangler = JSON.parse(read('wrangler.jsonc').replace(/^\s*\/\/.*$/gm, ''));
@@ -31,4 +31,16 @@ test('the home page forwards /?2014to2026 to /2014to2026, keeping the hash', () 
 test('the local dev server serves an extensionless page from its .html file, like Cloudflare', () => {
     assert.match(read('tools/serve.py'), /\.html/);
     assert.match(read('tools/serve.py'), /def translate_path/);
+});
+
+// The three settings the contact form hangs on; a typo in any of them breaks it only once deployed.
+test('the Worker script exists, gets /api/* first, and finds the site files under the name it uses', () => {
+    assert.ok(exists(wrangler.main), wrangler.main);
+    assert.deepEqual(wrangler.assets.run_worker_first, ['/api/*']);
+    assert.match(read(wrangler.main), new RegExp(`env\\.${wrangler.assets.binding}\\.fetch\\(`));
+});
+
+// The release script doesn't know the VERSION file, so 1.4.0 nearly shipped still saying 1.3.0.
+test('VERSION is the newest release in the changelog', () => {
+    assert.equal(read('VERSION').trim(), read('CHANGELOG.md').match(/^## (\d+\.\d+\.\d+)/m)[1]);
 });

@@ -7,8 +7,10 @@
  *   npx wrangler secret put RESEND_API_KEY   a Resend API key with sending access
  *   npx wrangler secret put CONTACT_TO       where messages go (your inbox)
  *   npx wrangler secret put CONTACT_FROM     a sender on a domain verified in Resend, e.g. "jagp.me <contact@jagp.me>"
- * Until all three exist the route answers 503, and the form offers a plain email link instead.
+ * Until all three exist the page keeps its plain email link: js/contact-form.js asks first (GET), and
+ * only opens the form where the answer is ready. A POST meanwhile answers 503.
  *
+ * GET /api/contact: 200 { ready: true | false }, whether a message could be sent.
  * POST /api/contact, JSON in (worker/contact.js validate), JSON out:
  *   200 { ok: true }              sent (or a honeypot hit, quietly dropped)
  *   400 { ok: false, error }      something to fix in the form; error is shown to the visitor
@@ -21,6 +23,7 @@ const json = (status, body) => new Response(JSON.stringify(body), {
 });
 
 async function contact(request, env) {
+    if (request.method === 'GET') return json(200, { ready: configured(env) });
     if (request.method !== 'POST') return json(405, { ok: false, error: 'Use the form to send a message.' });
     if (!(request.headers.get('Content-Type') || '').includes('application/json')) return json(415, { ok: false, error: 'The form sent something unexpected.' });
     if (!configured(env)) return json(503, { ok: false, error: 'The form isn\u2019t set up yet.' });

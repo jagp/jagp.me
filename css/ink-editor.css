@@ -112,6 +112,20 @@ ink-edit ins.ink-insert[tabindex]:focus-visible { outline: 2px solid var(--ink);
 }
 .future h1 small ink-edit ins.ink-insert { font-size: 1.15em; max-width: min(24em, 48vw); }   /* of the subtitle */
 .future h1 ink-edit ins.ink-insert::before { content: none; }   /* no caret: it's beside its line, not over it */
+/* Up to 800px there's no room beside the lines: written there, the notes ran off the screen, the
+   page widened to fit them, and Publish slid out of view (1.4.0's review). So each goes in the
+   page, on its own line under the words it replaces. */
+@media (max-width: 800px) {
+    .red-ink .future h1 ink-edit ins.ink-insert {
+        position: static;
+        inset: auto;                             /* js/ink-pen.js makes it relative while it's written: no leftover offsets then */
+        display: block;
+        translate: none;
+        width: auto;
+        max-width: 100%;
+        margin-top: .5em;
+    }
+}
 /* The paragraph's edit ("reach out and say hello") sits beside its line too, wherever that line has
    room to its right; on phones it stays under the paragraph (the rules above). */
 @media (min-width: 801px) {
@@ -393,7 +407,7 @@ ink-grid { display: block; position: relative; margin: 0 15px 1.5rem; }   /* 15p
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: .1rem 1.1rem;
-    max-width: 36rem;
+    max-width: min(36rem, 100%);                 /* never wider than the page, even before js/ink-grid.js places it */
     padding: 0;
     list-style: none;
     font-size: 1.25rem;

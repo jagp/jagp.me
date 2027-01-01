@@ -3,7 +3,7 @@
  * Spec: docs/superpowers/specs/2026-11-28-single-source-design.md ("The data").
  * tools/build-pages.js compiles this file, with the template src/page.html, into both pages:
  *   2014to2026.html  the marked-up draft (Collaborative Revision)
- *   index.html       the finished site (Refreshed for 2026)
+ *   index.html       the finished site (Refreshed for 2027)
  * Edit here, then run `npm run build`; test/pages-fresh.test.js fails until you do.
  *
  * Entry kinds (one per id; the id is the part's id on the revisions page):
